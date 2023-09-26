@@ -2,12 +2,18 @@
   text-transform: uppercase;
   opacity: 0.5;
   font-family: "GenshinFont";
-  font-size: 15px;
-  width: 13ch;
+  font-size: 12px;
+  // width: 125px;
+  width: 193px;
   display: flex;
   justify-content: space-between;
   pointer-events: none;
+  align-items: center;  
+  margin-right: 5px;
   &.no-label {
-    width: 3.8ch;
+    width: 41px;
+  }
+  .value {
+    font-size: 15px;
   }
 }
