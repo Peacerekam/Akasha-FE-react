@@ -1,7 +1,5 @@
 import "./index.scss";
 
-import * as React from "react";
-
 import { AdProviderContext } from "../../context/AdProvider/AdProviderContext";
 import { cssJoin } from "../../utils/helpers";
 import { useContext } from "react";
