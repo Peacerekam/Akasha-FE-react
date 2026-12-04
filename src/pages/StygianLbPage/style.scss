@@ -166,3 +166,15 @@
     }
   }
 }
+
+// score cell: icon when the player uploaded the fights of this rotation
+.stygian-lb-score-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  .stygian-lb-details-icon {
+    font-size: 12px;
+    opacity: 0.75;
+  }
+}

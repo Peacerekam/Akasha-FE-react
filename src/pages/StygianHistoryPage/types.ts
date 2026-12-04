@@ -1,0 +1,126 @@
+// Response types of /api/stygianHistory/player/:uid and /api/stygianHistory/bosses
+
+export type StygianMode = "solo" | "coop";
+export type GearAttribution = "snapshot" | "equipped" | "deduced";
+export type BuildSource = GearAttribution | "none";
+
+export type StygianSubstat = {
+  key: string;
+  name: string; // English stat name, added by the player endpoint
+  value: number;
+  initialValue?: number;
+};
+
+export type StygianArtifact = {
+  setKey: string;
+  setName: string; // English, added by the player endpoint
+  slotKey: string;
+  level: number;
+  rarity: number;
+  mainStatKey: string;
+  mainStatName: string; // English, added by the player endpoint
+  substats: StygianSubstat[];
+  totalRolls: number;
+  astralMark: boolean;
+  elixirCrafted: boolean;
+  unactivatedSubstats: StygianSubstat[];
+  attribution?: GearAttribution;
+};
+
+export type StygianWeapon = {
+  key: string;
+  name: string; // English, added by the player endpoint
+  level: number;
+  ascension: number;
+  refinement: number;
+  rarity: number;
+  attribution?: GearAttribution;
+};
+
+export type StygianCharacter = {
+  key: string;
+  name: string; // English, added by the player endpoint
+  avatarId: number;
+  level: number;
+  constellation: number;
+  element: string;
+  costumeId?: number;
+  ascension?: number; // current rotation only
+  talent?: { auto: number; skill: number; burst: number }; // current rotation only
+  weapon: StygianWeapon | null;
+  artifacts: StygianArtifact[];
+  icon: string | null; // added by the player endpoint
+  sideIcon?: string | null; // added by the player endpoint, side profile (UI_AvatarIcon_Side_*)
+  rarity: number | null; // added by the player endpoint
+};
+
+export type StygianTeam = {
+  uid?: number; // solo only
+  isPlayer?: boolean; // co-op only
+  characters: StygianCharacter[];
+};
+
+export type StygianDamageStat = {
+  character: string;
+  avatarId: number;
+  value: number;
+};
+
+export type StygianBattleBoss = {
+  bossId: string;
+  name: string;
+  icon: string; // leyline challenge image
+  monsterIcon: string | null; // UI_MonsterIcon_*, null for bosses newer than the game data
+  levelName: string | null;
+  monsterLevel: number | null;
+} | null;
+
+export type StygianBattle = {
+  mode: StygianMode;
+  scheduleId: number;
+  difficulty: number;
+  battlefield: number;
+  bossId: string | null;
+  boss: StygianBattleBoss;
+  battleTime: number;
+  clearedAt: string;
+  characterKeys: string[];
+  teamKey: string;
+  buildSource: BuildSource;
+  strongestSingleStrike: StygianDamageStat;
+  highestTotalDamage: StygianDamageStat;
+  teams: StygianTeam[];
+};
+
+export type StygianRun = {
+  runId?: string; // solo only
+  mode: StygianMode;
+  scheduleId: number;
+  difficulty: number;
+  totalTime: number;
+  clearedAt: string;
+  battles: StygianBattle[];
+};
+
+export type StygianPlayerData = {
+  uid: number;
+  solo: StygianRun[];
+  coop: StygianRun[];
+};
+
+export type StygianStage = {
+  version: string;
+  start: string;
+  end: string;
+  solo: (string | null)[];
+  coop: (string | null)[];
+  difficulties: {
+    monsterLevel: number;
+    battlefields: { levelName: string; icon: string }[];
+  }[];
+};
+
+export type StygianBossesData = {
+  bosses: Record<string, { name: string; icon: string; monsterIcon?: string }>;
+  stages: Record<string, StygianStage>;
+};

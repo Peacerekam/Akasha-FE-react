@@ -1,5 +1,5 @@
 import { AdProviderContext } from "../../context/AdProvider/AdProviderContext";
-import { IS_PRODUCATION } from "../../utils/maybeEnv";
+import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { cssJoin } from "../../utils/helpers";
 import { useContext } from "react";
 
@@ -12,7 +12,7 @@ export const ContentWrapper: React.FC<ContentWrapperProps> = ({ children }) => {
 
   const classNames = cssJoin([
     "content-wrapper",
-    IS_PRODUCATION ? "" : "dev-indicator",
+    IS_PRODUCTION ? "" : "dev-indicator",
   ]);
 
   const style = { maxWidth: contentWidth } as React.CSSProperties;

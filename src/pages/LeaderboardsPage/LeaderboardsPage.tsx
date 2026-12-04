@@ -45,7 +45,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { BuildsColumns } from "../BuildsPage";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { HoverElementContext } from "../../context/HoverElement/HoverElementContext";
-import { IS_PRODUCATION } from "../../utils/maybeEnv";
+import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
 import { Line } from "react-chartjs-2";
 import { TableColumn } from "../../types/TableColumn";
@@ -574,8 +574,8 @@ export const LeaderboardsPage: React.FC = () => {
               style={{
                 opacity: isCategoryNiche ? 0.5 : 1,
                 outline:
-                  !IS_PRODUCATION && _cat?.hidden ? "2px dashed #ff00ff44" : "",
-                display: IS_PRODUCATION
+                  !IS_PRODUCTION && _cat?.hidden ? "2px dashed #ff00ff44" : "",
+                display: IS_PRODUCTION
                   ? _cat?.hidden
                     ? "none"
                     : "block"
@@ -617,8 +617,8 @@ export const LeaderboardsPage: React.FC = () => {
                       href={`/${leaderboardPath}`}
                       style={{
                         background:
-                          !IS_PRODUCATION && _weapon?.hidden ? "#ff00ff44" : "",
-                        display: IS_PRODUCATION
+                          !IS_PRODUCTION && _weapon?.hidden ? "#ff00ff44" : "",
+                        display: IS_PRODUCTION
                           ? _weapon?.hidden
                             ? "none"
                             : "block"

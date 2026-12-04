@@ -1,0 +1,33 @@
+// expanded row of the /leaderboards/stygian table (fights of an uploaded run)
+.custom-table .expanded-tr > td:has(.sl-expanded-fights) {
+  white-space: normal;
+}
+
+.stygian-history-page.sl-expanded-fights {
+  display: block;
+  padding: 10px;
+  text-align: left;
+
+  width: calc(100% - 150px) !important;
+  margin: 0 auto;
+
+  font-family: "GenshinFont";
+
+  .sh-best {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+
+  .sl-best-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .sl-history-link {
+    font-size: 14px;
+    font-weight: 400;
+
+    color: orange;
+  }
+}

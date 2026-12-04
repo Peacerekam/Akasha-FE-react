@@ -7,6 +7,8 @@ import {
   FAQPage,
   LeaderboardsPage,
   ProfilePage,
+  StygianClearsPage,
+  StygianHistoryPage,
   StygianLbPage,
 } from "./pages";
 import {
@@ -18,7 +20,7 @@ import {
   NavbarTabs,
   PageMessage,
 } from "./components";
-import { BASENAME, IS_PRODUCATION, MAINTENANCE_MODE } from "./utils/maybeEnv";
+import { BASENAME, IS_PRODUCTION, MAINTENANCE_MODE } from "./utils/maybeEnv";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import React, { useEffect } from "react";
 import { clearFiltersFromLS, domainRedirect } from "./utils/helpers";
@@ -37,7 +39,7 @@ import axios from "axios";
 // import { QueryClient, QueryClientProvider } from "react-query";
 
 const getApiBaseURL = () => {
-  const hostname = IS_PRODUCATION ? window.location.hostname : "development";
+  const hostname = IS_PRODUCTION ? window.location.hostname : "development";
 
   return {
     // local endpoint
@@ -113,6 +115,8 @@ const appRoutes: {
   { path: "/leaderboards", Element: CategorySelectionPage },
   { path: "/leaderboards/stygian/", Element: StygianLbPage },
   { path: "/leaderboards/stygian/:version", Element: StygianLbPage },
+  { path: "/stygian", Element: StygianClearsPage },
+  { path: "/stygian/u/:uid", Element: StygianHistoryPage },
   { path: "/leaderboards/:calculationId", Element: LeaderboardsPage },
   { path: "/leaderboards/:calculationId/:variant", Element: LeaderboardsPage },
   { path: "/settings", Element: SettingsPage },

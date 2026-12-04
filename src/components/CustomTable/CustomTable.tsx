@@ -42,6 +42,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AdProviderContext } from "../../context/AdProvider/AdProviderContext";
 import { ArtifactDetails } from "../ArtifactDetails";
 import { ExpandedRowBuilds } from "../ExpandedRowBuilds";
+import { ExpandedRowStygianClear } from "../ExpandedRowStygianClear";
+import { ExpandedRowStygianLb } from "../ExpandedRowStygianLb";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { HoverElementContext } from "../../context/HoverElement/HoverElementContext";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
@@ -463,11 +465,19 @@ export const CustomTable: React.FC<CustomTableProps> = ({
 
     const getSetData = async () => {
       const response = await axios.get(fetchURL, opts);
-      const { data, totalRowsHash } = response.data;
+      const { data, totalRowsHash, totalRows } = response.data;
 
       setExpandedRows([]);
-      setRows(data || []);
+      // rows are tracked by _id (expanding, keys): fall back to the position
+      // for rows that have none, e.g. co-op stygian clears
+      setRows(
+        (data || []).map((row: any, i: number) =>
+          row._id ? row : { ...row, _id: `row-${i}` },
+        ),
+      );
       setTotalRowsHash(totalRowsHash);
+      // endpoints that count rows themselves instead of a totalRowsHash
+      if (typeof totalRows === "number") setTotalRowsCount(totalRows);
     };
 
     await abortSignalCatcher(getSetData);
@@ -622,6 +632,11 @@ export const CustomTable: React.FC<CustomTableProps> = ({
 
   const renderExpandRow = useCallback(
     (row: any) => {
+      // stygianLb rows also carry achievements: [], check them first
+      if (fetchURL === FETCH_STYGIAN_LB_URL) {
+        return <ExpandedRowStygianLb row={row} />;
+      }
+
       const isProfileRow = !!row.achievements;
 
       if (isProfileRow) {
@@ -773,7 +788,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
                       >
                         <img
                           style={{ height: 100, width: 100 }}
-                          src={enemy.icon}
+                          src={enemy.image}
                           alt=""
                         />
                         <div>
@@ -791,6 +806,12 @@ export const CustomTable: React.FC<CustomTableProps> = ({
         );
       }
 
+      const isStygianClearRow = !!row.battlefield && Array.isArray(row.teams);
+
+      if (isStygianClearRow) {
+        return <ExpandedRowStygianClear row={row} />;
+      }
+
       const isArtifactRow = !!row.equipType;
 
       if (isArtifactRow) {
@@ -805,7 +826,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
         />
       );
     },
-    [translate, rows],
+    [translate, rows, fetchURL],
   );
 
   const shouldHighlightRows = useMemo(
