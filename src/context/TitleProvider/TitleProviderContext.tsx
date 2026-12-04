@@ -1,6 +1,6 @@
 import React, { createContext, useEffect, useState } from "react";
 
-import { IS_PRODUCATION } from "../../utils/maybeEnv";
+import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { useLocation } from "react-router-dom";
 
 type TitleProviderContextType = {
@@ -68,7 +68,7 @@ const TitleContextProvider: React.FC<{ children: any }> = ({ children }) => {
   useEffect(() => {
     if (document.title === title) return;
 
-    if (!IS_PRODUCATION) {
+    if (!IS_PRODUCTION) {
       setDocumentTitle(`DEV | ${title}`);
       return;
     }

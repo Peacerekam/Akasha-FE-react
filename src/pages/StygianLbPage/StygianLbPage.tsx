@@ -30,7 +30,11 @@ import React, {
   useState,
 } from "react";
 import axios, { AxiosRequestConfig } from "axios";
-import { faChevronLeft, faUser } from "@fortawesome/free-solid-svg-icons";
+import {
+  faChevronLeft,
+  faScroll,
+  faUser,
+} from "@fortawesome/free-solid-svg-icons";
 
 import Achievevement from "../../assets/icons/Achievement.webp";
 import { BuildsColumns } from "../BuildsPage";
@@ -287,7 +291,18 @@ export const StygianLbPage: React.FC = () => {
               stygianScore: row.stygianScore,
             },
           };
-          return <StygianRankText row={profile} useReplaceRowDataOnHover />;
+          return (
+            <span className="stygian-lb-score-cell">
+              <StygianRankText row={profile} useReplaceRowDataOnHover />
+              {row.hasDetails && (
+                <FontAwesomeIcon
+                  className="stygian-lb-details-icon"
+                  icon={faScroll}
+                  title="Fight details uploaded, expand the row to see them"
+                />
+              )}
+            </span>
+          );
         },
       },
     ],

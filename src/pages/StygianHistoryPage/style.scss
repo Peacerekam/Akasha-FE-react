@@ -1,0 +1,1182 @@
+$sh-panel: rgba(32, 37, 37, 0.45);
+$sh-line: rgba(255, 255, 255, 0.08);
+$sh-gold: #e9d7a6;
+$sh-ink: #e8eff0;
+// $sh-dim: #a99fbf;
+$sh-dim: #e8eff0;
+$sh-red: #ff6a5a;
+$sh-yellow: #ffd34d;
+// $sh-selected: #e8e0cf; 
+$sh-selected: rgba(112, 129, 129, 0.55);
+$sh-bright: #5f97a5;
+
+// shared between the page and its modals (which render outside .stygian-history-page)
+%sh-mini {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #395b64;
+  font-size: 10px;
+  line-height: 1.1;
+  text-align: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+%sh-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 400;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #444;
+  color: #fff;
+  vertical-align: middle;
+  text-transform: none;
+
+  &.snapshot {
+    background: #2d5d9a;
+  }
+  &.equipped {
+    background: #2e7d4f;
+  }
+  &.deduced {
+    background: #9a6a2d;
+  }
+  &.none {
+    background: #555;
+  }
+}
+
+
+
+.stygian-history-page {
+  color: $sh-ink;
+
+  .sh-inner {
+    padding: 10px;
+  }
+
+  .sh-mini {
+    @extend %sh-mini;
+  }
+  .sh-tag {
+    @extend %sh-tag;
+  }
+
+  .sh-muted {
+    color: $sh-dim;
+    font-size: 13px;
+  }
+
+  .sh-empty {
+    padding: 30px 10px;
+    text-align: center;
+    color: $sh-dim;
+  }
+
+  .sh-loading {
+    display: flex;
+    justify-content: center;
+    padding: 50px 0;
+  }
+
+  .sh-icon-fallback {
+    color: $sh-dim;
+    font-size: 11px;
+    padding: 2px;
+    text-align: center;
+  }
+
+  .clickable {
+    cursor: pointer;
+  }
+
+  // ---------------- header, tabs, upload ----------------
+
+  .sh-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+
+    h1 {
+      margin: 0;
+      flex: 1;
+      font-size: 24px;
+      font-weight: 600;
+      // color: $sh-gold;
+    }
+
+    .sh-uid {
+      margin-left: 12px;
+      font-size: 14px;
+      font-weight: 400;
+      color: $sh-dim;
+
+      a {
+        color: $sh-ink;
+      }
+    }
+  }
+
+  .sh-tabs,
+  .sh-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+
+    button {
+      background: rgba(255, 255, 255, 0.08);
+      color: $sh-ink;
+      border: 1px solid $sh-line;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font: inherit;
+      cursor: pointer;
+
+      &.active {
+        background: $sh-selected;
+        // color: #3a2f22;
+      }
+    }
+  }
+
+  .sh-chips {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: $sh-dim;
+
+    button {
+      padding: 4px 12px;
+    }
+  }
+
+  .sh-upload {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+
+    .sh-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed $sh-dim;
+      border-radius: 6px;
+      padding: 6px 14px;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      &.disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      input {
+        display: none;
+      }
+    }
+
+    .sh-upload-status {
+      font-size: 13px;
+
+      &.success {
+        color: #5fe08a;
+      }
+      &.error {
+        color: $sh-red;
+      }
+      &.pending {
+        color: $sh-dim;
+      }
+    }
+  }
+
+  // ---------------- runs ----------------
+
+  .sh-runs {
+    // display: grid;
+    // grid-template-columns: 140px minmax(0, 1fr);
+    gap: 20px;
+
+    display: flex;
+    flex-direction: column;
+
+    font-family: "GenshinFont";
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .sh-run-list {
+    // display: flex;
+    // flex-direction: column;
+    gap: 5px;
+    max-height: calc(100vh - 120px);
+    overflow: auto;
+
+    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+    display: grid;
+
+    @media (max-width: 900px) {
+      flex-direction: row;
+      max-height: none;
+    }
+  }
+
+  .sh-run-item {
+    text-align: left;
+    background: $sh-panel;
+    color: $sh-ink;
+    border: 1px solid $sh-line;
+    border-left: 4px solid transparent;
+    padding: 5px 7px;
+    cursor: pointer;
+    font: inherit;
+    flex-shrink: 0;
+
+    &.active {
+      background: $sh-selected;
+      // color: #4a3e30;
+      border-left-color: $sh-bright;
+      // @TODO: some different kind of active style prob
+    }
+
+    .sh-run-month {
+      font-size: 14px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sh-run-time {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 14px;
+    }
+  }
+
+  .sh-version {
+    font-size: 12px;
+    font-weight: 400;
+    background: $sh-bright;
+    color: #fff;
+    margin-left: auto;
+
+    // padding: 1px 8px;
+    // border-radius: 999px;
+    border-radius: 5px;  
+    padding: 2px 6px;
+    font-family: "GenshinFont";
+    width: 22px;
+    text-align: center;
+
+    // per major version series, see versionPillClass() (index = major % 4)
+    &.sh-version-s1 { background: $sh-bright; } // 5.x
+    &.sh-version-s2 { background: #8a6db8; } // 6.x
+    &.sh-version-s3 { background: #b07c3e; } // 7.x
+    &.sh-version-s0 { background: #5e9a5a; } // 8.x
+  }
+
+  .sh-difficulty {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    vertical-align: middle;
+  }
+
+  .sh-run-header,
+  .sh-view-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    justify-content: space-between;
+    align-items: baseline;
+    color: $sh-gold;
+    font-size: 19px;
+    margin: 4px 0 8px;
+  }
+
+  .sh-best {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(90deg, #426a7466, #395b6459);
+    padding: 10px 18px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .sh-battlefield {
+    margin-top: 14px;
+    background: rgba(0, 0, 0, 0.18);
+
+    h3 {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0;
+      padding: 8px 18px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 17px;
+      color: $sh-red;
+      // font-weight: 600;
+      font-weight: 400;
+
+      .sh-battle-time {
+        color: $sh-yellow;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .sh-battle-row {
+    // display: grid;
+    // grid-template-columns: auto minmax(0, 1fr) 300px;
+    // gap: 18px;
+
+    display: flex;
+    justify-content: space-evenly;
+
+    align-items: center;
+    padding: 14px 18px;
+
+    @media (max-width: 1200px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .sh-build-source {
+    padding: 0 18px 12px;
+    font-size: 13px;
+    color: $sh-dim;
+  }
+
+  .sh-boss {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 3px #000,
+      0 0 0 6px #426a74;
+    background: radial-gradient(#395b64, #202525);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-right: 20px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    &.small {
+      width: 56px;
+      height: 56px;
+      box-shadow:
+        0 0 0 1px #000,
+        0 0 0 3px #426a74;
+    }
+
+    .sh-boss-lv {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #222222c5;
+      color: #fff;
+      font-size: 14px;
+      // font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-family: "GenshinFont";
+    }
+  }
+
+  .sh-teams {
+    display: flex;
+    gap: 18px;
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+
+  .sh-team {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    .sh-team-who {
+      width: 100%;
+      font-size: 12px;
+      color: $sh-dim;
+    }
+  }
+
+  .sh-card {
+    position: relative;
+    width: 96px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ddd5c4;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    transition: transform 0.12s;
+
+    &.clickable:hover {
+      transform: translateY(-3px);
+    }
+
+    .sh-card-img {
+      height: 96px;
+      background: linear-gradient(160deg, #9c6a3c, #d9a35c);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+
+    &.r4 .sh-card-img {
+      background: linear-gradient(160deg, #5e4a8e, #9a7cc9);
+    }
+
+    .sh-card-lv {
+      padding: 3px 0;
+      color: #4a3e30;
+      font-size: 14px;
+      text-align: center;
+      font-family: "GenshinFont";
+    }
+
+    .sh-card-const {
+      position: absolute;
+      left: 2px;
+      bottom: 25px;
+      background: #222222c5;
+      color: #fff;
+      font-size: 14px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: "GenshinFont";
+      width: 10px;
+
+      &.is-c6 {
+        background-color: #f2cf4e;
+        color: #8d5326;
+      }
+    }
+
+    .sh-card-element {
+      position: absolute;
+      left: 0px;
+      top: 0px;
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+
+      &.fallback {
+        left: 4px;
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        filter: none;
+        box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    .sh-card-warn {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      background: #c0392b;
+      color: #fff;
+      font-size: 11px;
+      padding: 0 5px;
+      border-radius: 3px;
+    }
+  }
+
+  .sh-damage-stats {
+    margin-left: 20px;
+    max-width: 300px;
+  }
+
+  .sh-damage-stats > div {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid $sh-line;
+    font-family: "GenshinFont";
+
+    $font-size: 15px;
+
+    &:last-child {
+      border: 0;
+    }
+    // side profile icons: let the head pop out above the circle
+    .sh-mini.side {
+      overflow: visible;
+
+      img {
+        width: 125%;
+        height: 125%;
+        margin-top: -25%;
+        max-width: none;
+      }
+    }
+    b {
+      font-weight: 500;
+      font-size: $font-size;
+    }
+    i {
+      font-style: normal;
+      font-size: $font-size;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // ---------------- stats views ----------------
+
+  .sh-note {
+    color: $sh-dim;
+    font-size: 13px;
+    margin: 0 0 10px;
+  }
+
+  .sh-mini-team {
+    display: flex;
+    gap: 3px;
+    margin-top: 5px;
+  }
+
+  .sh-tier {
+    // the list inside keeps its full-size layout and is scaled down with the
+    // corner handle (see useFitTierTiles in StatsViews.tsx, which sets the
+    // scale, this wrapper's height, the handle's position and the min size)
+    position: relative;
+
+    .sh-tier-content {
+      box-sizing: border-box;
+      border: 1px solid #000;
+      // background: #1a1a17;
+      background: #1a1a17cb;
+      transform-origin: top left;
+    }
+
+    // pinned to the scaled list's bottom-right corner
+    .sh-tier-handle {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      transform: translate(-100%, -100%);
+      cursor: nwse-resize;
+      touch-action: none;
+      z-index: 1;
+      background: linear-gradient(
+        135deg,
+        transparent 0 45%,
+        $sh-gold 45% 52%,
+        transparent 52% 68%,
+        $sh-gold 68% 75%,
+        transparent 75%
+      );
+      opacity: 0.6;
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+
+    .sh-tier-row {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr);
+      border-bottom: 1px solid #000;
+      min-height: 80px;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+    }
+    .sh-tier-label {
+      display: grid;
+      place-items: center;
+      color: #222;
+      font-size: 20px;
+      border-right: 1px solid #000;
+      font-weight: 600;
+    }
+    .sh-tier-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+    }
+    .sh-tier-tile {
+      width: 80px;
+      height: 80px;
+      border: 0;
+      padding: 0;
+      // background: #22221f;
+      background: transparent;
+      cursor: pointer;
+
+      .sh-mini {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        background: transparent;
+      }
+      &:hover {
+        outline: 2px solid $sh-gold;
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  .sh-rematches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+    gap: 16px;
+
+    @media (max-width: 700px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .sh-rematch {
+    background: $sh-panel;
+    border: 1px solid $sh-line;
+    border-radius: 10px;
+    padding: 14px 16px;
+
+    header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding-bottom: 10px;
+    }
+    h4 {
+      margin: 0;
+      color: $sh-red;
+      font-size: 16px;
+      font-weight: 600;
+      margin-left: 5px;
+
+      b {
+        display: block;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .sh-boss-subname {
+        display: block;
+        font-size: 14px;
+        font-weight: 400;
+      }
+    }
+    .sh-rematch-summary {
+      margin-left: auto;
+      text-align: right;
+      font-size: 13px;
+      color: $sh-dim;
+      white-space: nowrap;
+    }
+  }
+
+  .sh-rematch-row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) 70px;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 0;
+    border-top: 1px solid $sh-line;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .sh-when {
+      font-size: 13px;
+      line-height: 1.25;
+
+      b {
+        display: block;
+        font-size: 15px;
+        color: $sh-gold;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .sh-bar {
+    position: relative;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+
+    i {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #426a74, #7fb3c0);
+
+      &.best {
+        background: linear-gradient(90deg, #c99a2e, $sh-yellow);
+      }
+    }
+    span {
+      position: absolute;
+      right: 6px;
+      top: 2px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: -3px;
+      bottom: -3px;
+      border-right: 2px dashed rgba(255, 106, 90, 0.7);
+    }
+  }
+
+  .sh-delta {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+
+    &.up {
+      color: #5fe08a;
+    }
+    &.dn {
+      color: $sh-red;
+    }
+    &.eq {
+      color: $sh-dim;
+    }
+  }
+
+  .sh-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: $sh-dim;
+    margin: 0 0 10px;
+    align-items: center;
+
+    i {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      vertical-align: -2px;
+      margin-right: 5px;
+    }
+  }
+
+  .sh-table-wrap {
+    overflow: auto;
+    border: 1px solid $sh-line;
+    border-radius: 8px;
+    max-height: calc(100vh - 200px);
+  }
+
+  .sh-heatmap,
+  .sh-pairs {
+    border-collapse: separate;
+    font-size: 12px;
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #202525;
+      z-index: 2;
+      font-weight: 600;
+      color: $sh-gold;
+      white-space: nowrap;
+
+      small {
+        display: block;
+        color: $sh-dim;
+        font-weight: 400;
+      }
+      &.corner {
+        left: 0;
+        z-index: 3;
+      }
+    }
+
+    td.name {
+      position: sticky;
+      left: 0;
+      background: #1b2020;
+      z-index: 1;
+      white-space: nowrap;
+      padding: 2px 8px 2px 2px;
+
+      > div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      em {
+        font-style: normal;
+        color: $sh-dim;
+        margin-left: auto;
+        padding-left: 10px;
+      }
+    }
+  }
+
+  .sh-heatmap {
+    border-spacing: 3px;
+
+    th {
+      padding: 6px 4px;
+    }
+    td.name {
+      height: 46px;
+    }
+    td.cell {
+      width: 46px;
+      height: 46px;
+      padding: 3px;
+      border-radius: 7px;
+      text-align: center;
+      font-weight: 700;
+      color: #101414;
+      position: relative;
+
+      &.empty {
+        background: rgba(255, 255, 255, 0.04);
+      }
+      &.filled {
+        cursor: pointer;
+
+        &:hover {
+          outline: 2px solid #fff;
+        }
+      }
+      sup {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        font-size: 11px;
+        line-height: 16px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: $sh-yellow;
+        color: #101414;
+      }
+    }
+    .sh-cell-boss {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #1b2020;
+      display: grid;
+      place-items: center;
+      color: #ddd;
+      margin: auto;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+  }
+
+  .sh-pairs {
+    border-spacing: 2px;
+
+    th {
+      padding: 3px 0;
+    }
+    td.pair {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      text-align: center;
+      border-radius: 5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+
+      &.filled {
+        cursor: pointer;
+
+        &:hover {
+          outline: 2px solid #fff;
+        }
+      }
+      &.self {
+        background: #395b64;
+        color: $sh-gold;
+      }
+    }
+    tr:hover td.name {
+      color: $sh-gold;
+    }
+  }
+
+  .sh-top-pairs {
+    background: $sh-panel;
+    border: 1px solid $sh-line;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+
+    h4 {
+      margin: 0 0 10px;
+      color: $sh-gold;
+      font-weight: 600;
+    }
+    .sh-top-pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+
+      @media (max-width: 1000px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      @media (max-width: 600px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    button {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid $sh-line;
+      border-radius: 8px;
+      color: $sh-ink;
+      font: inherit;
+      padding: 6px 10px;
+      cursor: pointer;
+      text-align: left;
+
+      &:hover {
+        color: $sh-gold;
+        border-color: $sh-gold;
+      }
+      b {
+        font-size: 16px;
+      }
+    }
+    .sh-two {
+      display: flex;
+
+      .sh-mini + .sh-mini {
+        margin-left: -8px;
+      }
+    }
+  }
+}
+
+// ---------------- modals ----------------
+
+.modal-wrapper .modal.sh-modal {
+  width: min(900px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  background: #202525;
+  color: $sh-ink;
+
+  .sh-mini {
+    @extend %sh-mini;
+  }
+  .sh-tag {
+    @extend %sh-tag;
+  }
+  .sh-muted {
+    color: $sh-dim;
+    font-size: 13px;
+  }
+  .sh-block {
+    display: block;
+  }
+  .clickable {
+    cursor: pointer;
+  }
+
+  .sh-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sh-modal-subtitle {
+    display: block;
+    font-weight: 400;
+  }
+
+  .sh-build {
+    display: grid;
+    gap: 14px;
+    padding: 4px 0;
+  }
+
+  .sh-build-note {
+    font-size: 13px;
+    line-height: 1.6;
+    color: $sh-dim;
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 3px solid $sh-yellow;
+    padding: 8px 12px;
+  }
+
+  .sh-weapon {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .sh-artifacts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+  }
+
+  .sh-artifact {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 12px 14px;
+    border-top: 3px solid #d9a35c;
+
+    &.empty {
+      opacity: 0.45;
+      border-top-color: #666;
+    }
+    h4 {
+      margin: 0 0 2px;
+      font-size: 14px;
+      color: $sh-gold;
+      text-transform: capitalize;
+    }
+    .sh-set {
+      font-size: 12px;
+      color: $sh-dim;
+      margin-bottom: 6px;
+    }
+    .sh-main-stat {
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+
+      &.inactive {
+        color: $sh-dim;
+        font-style: italic;
+      }
+    }
+    .sh-artifact-footer {
+      margin-top: 6px;
+    }
+  }
+
+  .sh-uses {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 8px 12px;
+      border-radius: 6px;
+
+      &.clickable:hover {
+        background: rgba(255, 255, 255, 0.09);
+      }
+    }
+  }
+
+  .sh-uses-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sh-uses-boss {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(#395b64, #202525);
+    box-shadow:
+      0 0 0 1px #000,
+      0 0 0 2px #426a74;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .sh-mini-team {
+    display: flex;
+    gap: 3px;
+  }
+}
+
+// while dragging the tier list's resize handle
+body.sh-tier-resizing {
+  cursor: nwse-resize;
+  user-select: none;
+}

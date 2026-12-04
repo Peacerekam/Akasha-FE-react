@@ -1,0 +1,272 @@
+import {
+  ATTRIBUTION_INFO,
+  ELEMENT_COLORS,
+  findBattleCharacter,
+  getGearStatus,
+  getSeasonMonth,
+  getVersion,
+  versionPillClass,
+} from "./stygianHistoryUtils";
+import {
+  BossIcon,
+  CharacterIcon,
+  DifficultyBadge,
+  MiniCharacter,
+  useStygianTranslate,
+} from "./StygianHistoryParts";
+import {
+  StygianBattle,
+  StygianBossesData,
+  StygianCharacter,
+  StygianDamageStat,
+  StygianMode,
+  StygianRun,
+} from "./types";
+import { applyModalBodyStyle, cssJoin, getRelativeCoords } from "../../utils/helpers";
+
+import React from "react";
+import { STAT_KEYS } from "../../components/StatIcon";
+
+type CharacterCardProps = {
+  character: StygianCharacter;
+  mode: StygianMode;
+  onOpen: (character: StygianCharacter) => void;
+};
+
+const CharacterCard: React.FC<CharacterCardProps> = ({ character, mode, onOpen }) => {
+  const isSolo = mode === "solo";
+  const { translate, characterName } = useStygianTranslate();
+  const name = characterName(character);
+  const { artifactsCount, hasWeapon, isComplete } = getGearStatus(character);
+
+  const content = (
+    <>
+      <div className="sh-card-img">
+        <CharacterIcon character={character} />
+      </div>
+      {STAT_KEYS[character.element] ? (
+        <img
+          className="sh-card-element"
+          src={STAT_KEYS[character.element]}
+          alt={character.element}
+          title={character.element}
+        />
+      ) : (
+        <span
+          className="sh-card-element fallback"
+          style={{ background: ELEMENT_COLORS[character.element] || "#888" }}
+          title={character.element}
+        />
+      )}
+      {character.constellation > 0 && (
+        <span className={cssJoin(["sh-card-const", character.constellation === 6 ? "is-c6" : ""])}>{character.constellation}</span>
+      )}
+      {isSolo && !isComplete && (
+        <span
+          className="sh-card-warn"
+          title={`Incomplete gear: ${hasWeapon ? "weapon matched" : "no weapon"}, ${artifactsCount}/5 artifacts`}
+        >
+          {hasWeapon ? "" : "W✗ "}
+          {artifactsCount}/5
+        </span>
+      )}
+      <div className="sh-card-lv">{translate("Lv.")} {character.level}</div>
+    </>
+  );
+
+  const className = cssJoin(["sh-card", character.rarity === 4 ? "r4" : ""]);
+
+  // co-op records have no gear, so there is nothing to open
+  if (!isSolo) {
+    return (
+      <div className={className} title={name}>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <button
+      className={cssJoin([className, "clickable"])}
+      title={name}
+      onClick={(event) => {
+        onOpen(character);
+        const offsets = getRelativeCoords(event);
+        applyModalBodyStyle(offsets);
+      }}
+    >
+      {content}
+    </button>
+  );
+};
+
+const DamageStat: React.FC<{
+  label: string;
+  stat: StygianDamageStat;
+  battle: StygianBattle;
+}> = ({ label, stat, battle }) => {
+  const character = findBattleCharacter(battle, stat?.avatarId);
+  return (
+    <div>
+      <MiniCharacter
+        className={character?.sideIcon ? "side" : undefined}
+        character={character ?? { key: stat?.character || "?" }}
+        icon={character?.sideIcon || character?.icon}
+      />
+      <b>{label}</b>
+      <i>{stat?.value}</i>
+    </div>
+  );
+};
+
+export const BattleSection: React.FC<{
+  battle: StygianBattle;
+  playerName?: string;
+  onOpenCharacter: (character: StygianCharacter) => void;
+}> = ({ battle, playerName, onOpenCharacter }) => {
+  const { translate, bossName: getBossName } = useStygianTranslate();
+  const bossName = getBossName(battle);
+  const isCoop = battle.mode === "coop";
+  const teams = isCoop
+    ? [...battle.teams].sort((a, b) => Number(!!b.isPlayer) - Number(!!a.isPlayer))
+    : battle.teams;
+
+  return (
+    <section className="sh-battlefield">
+      <h3>
+        <span>
+          {translate("Battlefield")} {battle.battlefield}
+          {bossName ? `: ${bossName}` : ""}
+        </span>
+        <span className="sh-battle-time">{translate("Battle Time")}: {battle.battleTime}s</span>
+      </h3>
+      <div className="sh-battle-row">
+        <div className="sh-boss" title={bossName || "Boss not mapped yet"}>
+          <BossIcon boss={battle.boss} />
+          {battle.boss?.monsterLevel && (
+            <span className="sh-boss-lv">{translate("Lv.")} {battle.boss.monsterLevel}</span>
+          )}
+        </div>
+        <div className="sh-teams">
+          {teams.map((team, i) => (
+            <div className="sh-team" key={i}>
+              {isCoop && (
+                <div className="sh-team-who">
+                  {team.isPlayer === undefined
+                    ? `Player ${i + 1}` // lists across players have no "player" side
+                    : team.isPlayer
+                      ? playerName || "Player"
+                      : "Partner"}
+                </div>
+              )}
+              {team.characters.map((character) => (
+                <CharacterCard
+                  key={character.key}
+                  character={character}
+                  mode={battle.mode}
+                  onOpen={onOpenCharacter}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="sh-damage-stats">
+          <DamageStat
+            label={translate("Strongest Single Strike")}
+            stat={battle.strongestSingleStrike}
+            battle={battle}
+          />
+          <DamageStat
+            label={translate("Highest Total Damage Dealt")}
+            stat={battle.highestTotalDamage}
+            battle={battle}
+          />
+        </div>
+      </div>
+      {!isCoop && battle.buildSource !== "snapshot" && (
+        <div className="sh-build-source">
+          Builds: <span className={`sh-tag ${battle.buildSource}`}>{battle.buildSource}</span>{" "}
+          {ATTRIBUTION_INFO[battle.buildSource]}
+          {battle.buildSource !== "none" ? " (for at least one item)" : ""}
+        </div>
+      )}
+    </section>
+  );
+};
+
+type RunsViewProps = {
+  runs: StygianRun[];
+  mode: StygianMode;
+  bosses?: StygianBossesData;
+  playerName?: string;
+  selectedIndex: number;
+  onSelect: (index: number) => void;
+  onOpenCharacter: (character: StygianCharacter) => void;
+};
+
+export const RunsView: React.FC<RunsViewProps> = ({
+  runs,
+  mode,
+  bosses,
+  playerName,
+  selectedIndex,
+  onSelect,
+  onOpenCharacter,
+}) => {
+  const { translate } = useStygianTranslate();
+  if (!runs.length) {
+    return <p className="sh-muted sh-empty">No {mode === "solo" ? "solo" : "co-op"} records.</p>;
+  }
+
+  const run = runs[selectedIndex] || runs[0];
+  const version = getVersion(bosses, run);
+
+  return (
+    <div className="sh-runs">
+      <nav className="sh-run-list">
+        {runs.map((r, i) => {
+          const v = getVersion(bosses, r);
+          return (
+            <button
+              key={`${r.scheduleId}-${i}`}
+              className={cssJoin(["sh-run-item", r === run ? "active" : ""])}
+              onClick={() => onSelect(i)}
+            >
+              <div className="sh-run-month">
+                {getSeasonMonth(bosses, r)}
+                {v && <span className={versionPillClass(v)}>{v}</span>}
+              </div>
+              <div className="sh-run-time">
+                <DifficultyBadge difficulty={r.difficulty} totalTime={r.totalTime} />
+                {r.totalTime}s
+              </div>
+            </button>
+          );
+        })}
+      </nav>
+      <div className="sh-run-detail">
+        <div className="sh-run-header">
+          <span>
+            Stygian Onslaught{version ? ` · Version ${version}` : ""} ·{" "}
+            {mode === "solo" ? "Solo" : "Co-Op"}
+          </span>
+          <span>{getSeasonMonth(bosses, run)}</span>
+        </div>
+        <div className="sh-best">
+          <span>{translate("Best Record")}</span>
+          <span>
+            <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} /> {run.totalTime}s
+          </span>
+        </div>
+        {run.battles.map((battle) => (
+          <BattleSection
+            key={battle.battlefield}
+            battle={battle}
+            playerName={playerName}
+            onOpenCharacter={onOpenCharacter}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,197 @@
+// builds on top of ../StygianHistoryPage/style.scss (the page also has .stygian-history-page)
+$sc-line: rgba(255, 255, 255, 0.12);
+$sc-field: rgba(0, 0, 0, 0.3);
+
+.stygian-clears-page {
+  .sc-intro {
+    margin: 0 0 12px;
+  }
+
+  // ---------------- filters ----------------
+
+  .sc-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 6px;
+    background: transparent;
+  }
+
+  .sc-filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    select,
+    input {
+      background: $sc-field;
+      color: inherit;
+      border: 1px solid $sc-line;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font: inherit;
+      font-size: 13px;
+
+      option {
+        background: #202525;
+      }
+    }
+  }
+
+  .sc-filters-label {
+    font-size: 13px;
+  }
+
+  .sc-reset {
+    margin-left: auto;
+    background: none;
+    border: 1px solid $sc-line;
+    border-radius: 999px;
+    color: inherit;
+    padding: 5px 14px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  .sc-character-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 4px 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid $sc-line;
+    font-size: 13px;
+
+    b {
+      font-weight: 600;
+    }
+
+    select {
+      padding: 1px 4px;
+    }
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+    }
+  }
+
+  .sc-character-search {
+    position: relative;
+
+    input {
+      width: 190px;
+    }
+  }
+
+  .sc-suggestions {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 2px);
+    left: 0;
+    min-width: 100%;
+    max-height: 320px;
+    overflow-y: auto;
+    background: #202525;
+    border: 1px solid $sc-line;
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+
+    button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      white-space: nowrap;
+      padding: 6px 10px;
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+
+  // ---------------- table ----------------
+
+  // expanded row: the battlefield view of the /stygian/u/:uid page
+  .custom-table .expanded-tr > td {
+    white-space: normal;
+  }
+
+  .sc-expanded-clear .sh-battlefield {
+    margin-top: 0;
+  }
+
+  .sc-rotation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+
+    .sh-version {
+      margin-left: 0;
+    }
+  }
+
+  // mirrors the boss columns of the stygian table on /leaderboards
+  .sc-boss {
+    align-items: center;
+
+    .sc-boss-prefix {
+      font-size: 10px;
+      color: gray;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sc-boss-name {
+      font-size: 13px;
+
+      &.has-prefix {
+        position: relative;
+        top: -5px;
+        font-size: 12px;
+      }
+    }
+  }
+
+  // TeammatesCompact per team, co-op has two
+  .sc-team {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}

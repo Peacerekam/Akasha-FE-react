@@ -310,6 +310,10 @@ export const Pagination: React.FC<PaginationProps> = ({
     lastArtifactUpdate: "Last Artifact Update",
     constellation: "Constellation",
     _id: "_id",
+    clearedAt: "Cleared",
+    battleTime: "Time",
+    scheduleId: "Stygian ID",
+    playerUids: "Player UID"
     // crappy columns
     // "sortableType": "Build Name",
     // "name": "Character Name",

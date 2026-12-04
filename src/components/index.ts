@@ -44,4 +44,6 @@ export * from "./AbyssRankText";
 export * from "./TheaterRankText";
 export * from "./ProfileSelector";
 export * from "./ExpandedRowBuilds";
+export * from "./ExpandedRowStygianClear";
+export * from "./ExpandedRowStygianLb";
 export * from "./StygianRankText";

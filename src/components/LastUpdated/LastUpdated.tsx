@@ -11,6 +11,11 @@ type LastUpdatedProps = {
   format?: "rawText" | "fancy";
 };
 
+const formatDate = (value: string) => {
+  const date = new Date(value);
+  return isNaN(+date) ? "" : date.toLocaleDateString();
+};
+
 export const LastUpdated: React.FC<LastUpdatedProps> = ({
   lastProfileUpdate,
   label,
@@ -73,9 +78,11 @@ export const LastUpdated: React.FC<LastUpdatedProps> = ({
   if (!timestamp[0]) return null;
 
   const isRawText = format === "rawText";
-
+  const isoDate = new Date(+(lastProfileUpdate || 0)).toISOString();
+  
   return (
     <span
+      title={formatDate(isoDate)}
       className={isRawText ? "last-profile-update-raw" : "last-profile-update"}
       translate="no"
     >

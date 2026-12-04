@@ -71,12 +71,16 @@ type StygianRankTextProps = {
   row?: any;
   badge?: boolean;
   useReplaceRowDataOnHover?: boolean;
+  // time that decides the fast Dire medal (180s or less), when it differs from
+  // the shown time, e.g. a single boss clear shown with its whole run's time
+  medalSeconds?: number;
 };
 
 export const StygianRankText: React.FC<StygianRankTextProps> = ({
   row,
   badge,
   useReplaceRowDataOnHover = false,
+  medalSeconds,
 }) => {
   const { translate } = useContext(TranslationContext);
 
@@ -90,7 +94,8 @@ export const StygianRankText: React.FC<StygianRankTextProps> = ({
   const diffText = STYGIAN_DIFF_TO_NAME[diff] || "-";
   const diffRoman = NUM_TO_ROMAN[diff] || "-";
   const color = stygianProgressToColor(diff, badge);
-  const icon = STYGIAN_DIFF_TO_ICON[diff === 6 && seconds <= 180 ? 7 : diff];
+  const isFastDire = diff === 6 && (medalSeconds ?? seconds) <= 180;
+  const icon = STYGIAN_DIFF_TO_ICON[isFastDire ? 7 : diff];
   // const susLevel = row?.isCheating ? 2 : row?.susLevel || 0;
   const susLevel = row?.susLevel || 0;
   const isSuspicious = susLevel > 0;
