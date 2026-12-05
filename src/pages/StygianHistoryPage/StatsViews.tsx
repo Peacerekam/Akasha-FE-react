@@ -2,6 +2,7 @@ import {
   BATTLEFIELD_COLORS,
   BATTLE_TIME_LIMIT,
   CharacterUsage,
+  DIFFICULTY_NAMES,
   PairsData,
   chronological,
   getCharacterUsage,
@@ -37,7 +38,8 @@ type StatsViewProps = {
 
 const seasonLabel = (bosses: StygianBossesData | undefined, run: StygianRun) => {
   const version = getVersion(bosses, run);
-  return `${getSeasonMonth(bosses, run)}${version ? ` · ${version}` : ""}`;
+  // return `${getSeasonMonth(bosses, run)}${version ? ` · ${version}` : ""}`;
+  return `${version}${version ? ` · ${getSeasonMonth(bosses, run)}` : ""}`;
 };
 
 const TeamMinis: React.FC<{ battle: StygianBattle }> = ({ battle }) => (
@@ -197,8 +199,33 @@ const useFitTierTiles = (deps: unknown[]) => {
 
 export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) => {
   const [opened, setOpened] = useState<CharacterUsage>();
-  const { translate, characterName, bossName: getBossName } = useStygianTranslate();
-  const usage = useMemo(() => Object.values(getCharacterUsage(runs)), [runs]);
+  const { characterName, bossName: getBossName } = useStygianTranslate();
+  // difficulties toggled off; anything not listed here is included, so
+  // difficulties that show up later (new upload) default to "on"
+  const [hiddenDifficulties, setHiddenDifficulties] = useState<Set<number>>(
+    () => new Set()
+  );
+  const difficultyCounts = useMemo(() => {
+    const counts = new Map<number, number>();
+    runs.forEach((r) => counts.set(r.difficulty, (counts.get(r.difficulty) || 0) + 1));
+    return counts;
+  }, [runs]);
+  const filteredRuns = useMemo(
+    () => runs.filter((r) => !hiddenDifficulties.has(r.difficulty)),
+    [runs, hiddenDifficulties]
+  );
+  const toggleDifficulty = (difficulty: number) =>
+    setHiddenDifficulties((prev) => {
+      const next = new Set(prev);
+      if (next.has(difficulty)) next.delete(difficulty);
+      else next.add(difficulty);
+      return next;
+    });
+
+  const usage = useMemo(
+    () => Object.values(getCharacterUsage(filteredRuns)),
+    [filteredRuns]
+  );
   const { boxRef, contentRef, handleRef } = useFitTierTiles([usage]);
 
   const max = Math.max(0, ...usage.map((u) => u.seasons.size));
@@ -222,12 +249,33 @@ export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) 
     <>
       <div className="sh-view-header">
         <span>Tier List · cycles used (solo)</span>
-        <span>{runs.length} cycles</span>
+        <span>{filteredRuns.length} cycles</span>
       </div>
       <p className="sh-note">
         Each character counts once per cycle, whichever battlefield they were on.
         Click a character to see which cycles.
       </p>
+      <div className="sh-chips sh-difficulty-chips">
+        Difficulties:
+        {[6, 5, 4, 3, 2, 1].map((d) => {
+          const count = difficultyCounts.get(d) || 0;
+          const available = count > 0;
+          return (
+            <button
+              key={d}
+              className={cssJoin([
+                available && !hiddenDifficulties.has(d) ? "active" : "",
+              ])}
+              disabled={!available}
+              title={available ? undefined : "No records at this difficulty"}
+              onClick={() => toggleDifficulty(d)}
+            >
+              <DifficultyBadge difficulty={d} />
+              {DIFFICULTY_NAMES[d]} {count > 0 ? `(${count})` : ""}
+            </button>
+          );
+        })}
+      </div>
       <div className="sh-tier" ref={boxRef}>
         <div className="sh-tier-content" ref={contentRef}>
         {tiers.map(({ n, items }) => (
@@ -256,7 +304,11 @@ export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) 
             </div>
           </div>
         ))}
-        {!tiers.length && <p className="sh-muted sh-empty">No solo records.</p>}
+        {!tiers.length && (
+          <p className="sh-muted sh-empty">
+            {runs.length ? "No solo records for selected difficulties." : "No solo records."}
+          </p>
+        )}
         </div>
         <div
           className="sh-tier-handle"
@@ -283,30 +335,39 @@ export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) 
           <ul className="sh-uses">
             {Array.from(opened.seasons.values())
               .sort((a, b) => b.run.scheduleId - a.run.scheduleId)
-              .map(({ run, battlefields }) => {
-                const fights = battlefields
+              .flatMap(({ run, battlefields }) =>
+                battlefields
                   .map((bf) => run.battles.find((b) => b.battlefield === bf))
-                  .filter((b): b is StygianBattle => !!b);
-                const bossName = fights[0] ? getBossName(fights[0]) : null;
+                  .filter((b): b is StygianBattle => !!b)
+                  .map((battle) => ({ run, battle }))
+              )
+              .map(({ run, battle }) => {
+                const bossName = getBossName(battle);
                 return (
                   <li
-                    key={run.scheduleId}
+                    key={`${run.scheduleId}-${battle.battlefield}`}
                     className="clickable"
                     onClick={() => {
                       setOpened(undefined);
                       onGoToRun(run);
                     }}
                   >
-                    <span>{seasonLabel(bosses, run)}</span>
                     <span className="sh-uses-main">
+                      <DifficultyBadge
+                        difficulty={run.difficulty}
+                        totalTime={run.totalTime}
+                      />
+                      <ModalBossIcon battle={battle} />
                       <span>
-                        {translate("Battlefield")} {battlefields.join(", ")}
-                        {bossName ? ` · ${bossName}` : ""}
+                        {seasonLabel(bosses, run)} · {battle.battleTime}s
+                        <span className="sh-muted sh-block">
+                          {/* {translate("Battlefield")} {battle.battlefield} */}
+                          {/* {bossName ? ` · ${bossName}` : ""} */}
+                          {bossName ? `${bossName}` : ""}
+                        </span>
                       </span>
-                      {fights.map((b) => (
-                        <ModalBossIcon key={b.battlefield} battle={b} />
-                      ))}
                     </span>
+                    <TeamMinis battle={battle} />
                   </li>
                 );
               })}
@@ -337,13 +398,13 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
   return (
     <>
       <div className="sh-view-header">
-        <span>Rematches · same boss, different rotation (solo)</span>
+        <span>Rematches · same boss, different version (solo)</span>
         <span>{groups.length} bosses</span>
       </div>
       <p className="sh-note">
         {faster} faster on the latest attempt than the first, {slower} slower. Bars are
         battle time out of the {BATTLE_TIME_LIMIT}s limit; gold is the best attempt.
-        Change is against the previous attempt. Click a row to open that rotation.
+        Change is against the previous attempt. Click a row to open that cycle.
       </p>
       <div className="sh-rematches">
         {groups.map((group) => {
@@ -698,9 +759,13 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
                   }}
                 >
                   <span className="sh-uses-main">
+                    <DifficultyBadge
+                      difficulty={run.difficulty}
+                      totalTime={run.totalTime}
+                    />
                     <ModalBossIcon battle={battle} />
                     <span>
-                      {seasonLabel(bosses, run)} · BF{battle.battlefield} · {battle.battleTime}s
+                      {seasonLabel(bosses, run)} · {battle.battleTime}s
                       {bossName && <span className="sh-muted sh-block">{bossName}</span>}
                     </span>
                   </span>

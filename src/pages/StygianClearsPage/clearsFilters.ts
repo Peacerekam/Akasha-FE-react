@@ -2,13 +2,6 @@ import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
 
 export const MAX_CHARACTERS = 8; // backend limit of the characters filter
 
-// clear times are only comparable within one mode and difficulty, so both
-// are always set: solo records are Dire (6), co-op ones Menacing (4)
-export const DEFAULT_DIFFICULTY: Record<StygianMode, number> = {
-  solo: 6,
-  coop: 4,
-};
-
 export type CharacterFilter = {
   key: string;
   min?: number; // constellation range, both unset = any
@@ -17,7 +10,7 @@ export type CharacterFilter = {
 
 export type ClearsFilters = {
   mode: StygianMode;
-  difficulty: number;
+  difficulty?: number; // unset = all difficulties
   scheduleId?: number;
   bossId?: string;
   characters: CharacterFilter[];
@@ -57,7 +50,7 @@ export const parseFilters = (search: URLSearchParams): ClearsFilters => {
   const difficultyParam = search.get("difficulty") || "";
   const difficulty = /^[1-6]$/.test(difficultyParam)
     ? +difficultyParam
-    : DEFAULT_DIFFICULTY[mode];
+    : undefined;
   const scheduleIdParam = search.get("scheduleId") || "";
 
   return {
@@ -73,9 +66,7 @@ export const parseFilters = (search: URLSearchParams): ClearsFilters => {
 export const filtersToSearch = (filters: ClearsFilters) => {
   const search = new URLSearchParams();
   if (filters.mode !== "solo") search.set("mode", filters.mode);
-  if (filters.difficulty !== DEFAULT_DIFFICULTY[filters.mode]) {
-    search.set("difficulty", `${filters.difficulty}`);
-  }
+  if (filters.difficulty) search.set("difficulty", `${filters.difficulty}`);
   if (filters.scheduleId) search.set("scheduleId", `${filters.scheduleId}`);
   if (filters.bossId) search.set("bossId", filters.bossId);
   if (filters.characters.length) {
