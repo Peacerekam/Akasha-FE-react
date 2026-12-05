@@ -1,7 +1,6 @@
 import {
   CharacterFilter,
   ClearsFilters,
-  DEFAULT_DIFFICULTY,
   MAX_CHARACTERS,
 } from "./clearsFilters";
 import { DIFFICULTY_NAMES } from "../StygianHistoryPage/stygianHistoryUtils";
@@ -210,7 +209,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
 
   const isDefault =
     mode === "solo" &&
-    difficulty === DEFAULT_DIFFICULTY.solo &&
+    !difficulty &&
     !scheduleId &&
     !bossId &&
     characters.length === 0;
@@ -225,7 +224,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
               className={cssJoin([m.mode === mode ? "active" : ""])}
               onClick={() => {
                 if (m.mode === mode) return;
-                onChange({ mode: m.mode, difficulty: DEFAULT_DIFFICULTY[m.mode] });
+                onChange({ mode: m.mode });
               }}
             >
               {m.label}
@@ -236,9 +235,14 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
         <label>
           <span>Difficulty</span>
           <select
-            value={difficulty}
-            onChange={(event) => onChange({ difficulty: +event.target.value })}
+            value={difficulty ?? ""}
+            onChange={(event) =>
+              onChange({
+                difficulty: event.target.value ? +event.target.value : undefined,
+              })
+            }
           >
+            <option value="">All difficulties</option>
             {DIFFICULTY_NAMES.map((name, i) =>
               i === 0 ? null : (
                 <option key={i} value={i}>

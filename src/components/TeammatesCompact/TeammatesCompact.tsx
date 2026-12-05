@@ -56,7 +56,7 @@ const getBgColor = (teammate: CalculationTeammate) => {
 
   const elementColor = ELEMENT_TO_COLOR[teammate?.character?.element || ""];
 
-  if (!teammate.character.rarity) {
+  if (!teammate.character.rarity && teammate.character.name !== "Traveler") {
     const col = elementColor || "gray";
     return ["rgb(81, 81, 81)", col, `${col}85`, null, shadeColor(col, -30)];
 
@@ -74,7 +74,7 @@ const getBgColor = (teammate: CalculationTeammate) => {
     const colorsByRarity = {
       "5": "#BF8C40",
       "4": "#9F74AA",
-    }[teammate.character.rarity];
+    }[teammate.character.rarity || "5"];
 
     // return [
     //   colorsByRarity,
@@ -96,7 +96,7 @@ const getBgColor = (teammate: CalculationTeammate) => {
   const colorsByRarity = {
     "5": "#BF8C40",
     "4": "#9F74AA",
-  }[teammate.character.rarity];
+  }[teammate.character.rarity || "5"];
 
   return [colorsByRarity, "transparent"];
 };

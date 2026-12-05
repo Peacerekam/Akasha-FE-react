@@ -133,7 +133,7 @@ export const BattleSection: React.FC<{
 
   return (
     <section className="sh-battlefield">
-      <h3>
+      <h3 className={battle.difficulty >= 6 ? "dire" : ""}>
         <span>
           {translate("Battlefield")} {battle.battlefield}
           {bossName ? `: ${bossName}` : ""}
