@@ -138,9 +138,10 @@ type ModalProps = {
   title: React.ReactNode;
   onClose: () => void;
   children: React.ReactNode;
+  className?: string;
 };
 
-export const StygianModal: React.FC<ModalProps> = ({ title, onClose, children }) => {
+export const StygianModal: React.FC<ModalProps> = ({ title, onClose, children, className }) => {
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -159,7 +160,7 @@ export const StygianModal: React.FC<ModalProps> = ({ title, onClose, children })
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="modal sh-modal">
+      <div className={["modal sh-modal", className].filter(Boolean).join(" ")}>
         <div className="modal-header">
           <span className="modal-title">{title}</span>
           <button className="close-btn" onClick={onClose}>

@@ -445,6 +445,8 @@ $hardcoded-scale: 1;
       padding: 10px;
       position: relative;
 
+      width: unset !important;
+
       &:hover {
         color: orange;
       }
@@ -1719,6 +1721,8 @@ $hardcoded-scale: 1;
     .bg-as-canvas {
       border-radius: 5px * $hardcoded-scale;
       pointer-events: none;
+      width: 100% !important;
+      height: 100% !important;
     }
   }
 }

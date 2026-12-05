@@ -52,6 +52,7 @@ export type StygianCharacter = {
   icon: string | null; // added by the player endpoint
   sideIcon?: string | null; // added by the player endpoint, side profile (UI_AvatarIcon_Side_*)
   rarity: number | null; // added by the player endpoint
+  md5?: string; // the matching saved build (/api/builds?uid&md5), when one was found
 };
 
 export type StygianTeam = {

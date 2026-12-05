@@ -1,6 +1,7 @@
 import "../../pages/StygianHistoryPage/style.scss";
 import "./style.scss";
 
+import { RankModeToggle, StygianRanksProvider } from "../../pages/StygianHistoryPage/stygianRanks";
 import React, { useEffect, useState } from "react";
 import { StygianCharacter, StygianRun } from "../../pages/StygianHistoryPage/types";
 
@@ -85,14 +86,17 @@ export const ExpandedRowStygianLb: React.FC<ExpandedRowStygianLbProps> = ({ row 
             </Link>
           </span>
         </div>
-        {run.battles.map((battle) => (
-          <BattleSection
-            key={battle.battlefield}
-            battle={battle}
-            playerName={row.playerInfo?.nickname}
-            onOpenCharacter={setOpenedCharacter}
-          />
-        ))}
+        <RankModeToggle />
+        <StygianRanksProvider uid={row.uid} battles={run.battles}>
+          {run.battles.map((battle) => (
+            <BattleSection
+              key={battle.battlefield}
+              battle={battle}
+              playerName={row.playerInfo?.nickname}
+              onOpenCharacter={setOpenedCharacter}
+            />
+          ))}
+        </StygianRanksProvider>
       </>
     );
   };

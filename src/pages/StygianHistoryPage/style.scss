@@ -6,7 +6,7 @@ $sh-ink: #e8eff0;
 $sh-dim: #e8eff0;
 $sh-red: #ff6a5a;
 $sh-yellow: #ffd34d;
-// $sh-selected: #e8e0cf; 
+// $sh-selected: #e8e0cf;
 $sh-selected: rgba(112, 129, 129, 0.55);
 $sh-bright: #5f97a5;
 
@@ -56,8 +56,6 @@ $sh-bright: #5f97a5;
     background: #555;
   }
 }
-
-
 
 .stygian-history-page {
   color: $sh-ink;
@@ -310,17 +308,25 @@ $sh-bright: #5f97a5;
 
     // padding: 1px 8px;
     // border-radius: 999px;
-    border-radius: 5px;  
+    border-radius: 5px;
     padding: 2px 6px;
     font-family: "GenshinFont";
     width: 22px;
     text-align: center;
 
     // per major version series, see versionPillClass() (index = major % 4)
-    &.sh-version-s1 { background: $sh-bright; } // 5.x
-    &.sh-version-s2 { background: #8a6db8; } // 6.x
-    &.sh-version-s3 { background: #b07c3e; } // 7.x
-    &.sh-version-s0 { background: #5e9a5a; } // 8.x
+    &.sh-version-s1 {
+      background: $sh-bright;
+    } // 5.x
+    &.sh-version-s2 {
+      background: #8a6db8;
+    } // 6.x
+    &.sh-version-s3 {
+      background: #b07c3e;
+    } // 7.x
+    &.sh-version-s0 {
+      background: #5e9a5a;
+    } // 8.x
   }
 
   .sh-difficulty {
@@ -500,6 +506,29 @@ $sh-bright: #5f97a5;
       }
     }
 
+    // saved build available (character.md5): hint shown over the portrait
+    .sh-card-show-build {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 14px;
+      font-family: "GenshinFont";
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      transition: opacity 0.12s;
+      pointer-events: none;
+      font-weight: 400;
+    }
+    &.has-build:hover .sh-card-show-build {
+      opacity: 1;
+    }
+
     &.r4 .sh-card-img {
       background: linear-gradient(160deg, #5e4a8e, #9a7cc9);
     }
@@ -560,7 +589,41 @@ $sh-bright: #5f97a5;
       font-size: 11px;
       padding: 0 5px;
       border-radius: 3px;
+
+      display: none; // dont show this for now
     }
+
+    // top % rank of the build (stygianRanks.tsx), across from the constellation
+    .sh-card-rank {
+      background: #222222c5;
+      color: #fff;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: "GenshinFont";
+      white-space: nowrap;
+
+      position: absolute;
+      right: 2px;
+      top: 2px;
+      font-size: 10px;
+
+      // -- top 10%
+      // &.is-top10 {
+      //   background-color: #6b4fa3e0;
+      // }
+
+      // -- top 1%
+      &.is-top1 {
+        background-color: #f2cf4e;
+        color: #8d5326;
+        box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.5);
+      }
+    }
+  }
+
+  .sh-rank-toggle {
+    justify-content: flex-end;
+    margin: 10px 0 0;
   }
 
   .sh-damage-stats {
@@ -1083,6 +1146,30 @@ $sh-bright: #5f97a5;
   .sh-modal-subtitle {
     display: block;
     font-weight: 400;
+  }
+
+  // a saved build (character.md5) shown as the profile page's character card
+  &.sh-modal-card {
+    width: min(1320px, 96vw);
+    .modal-content {
+      min-height: 720px;
+    }
+    button:not(.toggled-conf-btn):hover {
+      background-color: transparent !important;
+    }
+  }
+  .sh-saved-build {
+    > .custom-table > .expanded-row,
+    > .custom-table > .expanded-row > .expanded-row,
+    .responsive-components > .expanded-row {
+      animation: none !important;
+    }
+
+    overflow-x: auto;
+  }
+
+  .buttons-row button {
+    overflow: initial;
   }
 
   .sh-build {
