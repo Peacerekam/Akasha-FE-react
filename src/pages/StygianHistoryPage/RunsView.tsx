@@ -14,6 +14,7 @@ import {
   MiniCharacter,
   useStygianTranslate,
 } from "./StygianHistoryParts";
+import { RankBadge, RankModeToggle } from "./stygianRanks";
 import {
   StygianBattle,
   StygianBossesData,
@@ -27,13 +28,13 @@ import { applyModalBodyStyle, cssJoin, getRelativeCoords } from "../../utils/hel
 import React from "react";
 import { STAT_KEYS } from "../../components/StatIcon";
 
-type CharacterCardProps = {
+type CharacterTileProps = {
   character: StygianCharacter;
   mode: StygianMode;
   onOpen: (character: StygianCharacter) => void;
 };
 
-const CharacterCard: React.FC<CharacterCardProps> = ({ character, mode, onOpen }) => {
+const CharacterTile: React.FC<CharacterTileProps> = ({ character, mode, onOpen }) => {
   const isSolo = mode === "solo";
   const { translate, characterName } = useStygianTranslate();
   const name = characterName(character);
@@ -43,6 +44,9 @@ const CharacterCard: React.FC<CharacterCardProps> = ({ character, mode, onOpen }
     <>
       <div className="sh-card-img">
         <CharacterIcon character={character} />
+        {isSolo && character.md5 && (
+          <span className="sh-card-show-build">{translate("Show card")}</span>
+        )}
       </div>
       {STAT_KEYS[character.element] ? (
         <img
@@ -61,6 +65,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({ character, mode, onOpen }
       {character.constellation > 0 && (
         <span className={cssJoin(["sh-card-const", character.constellation === 6 ? "is-c6" : ""])}>{character.constellation}</span>
       )}
+      {isSolo && <RankBadge character={character} />}
       {isSolo && !isComplete && (
         <span
           className="sh-card-warn"
@@ -87,7 +92,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({ character, mode, onOpen }
 
   return (
     <button
-      className={cssJoin([className, "clickable"])}
+      className={cssJoin([className, "clickable", character.md5 ? "has-build" : ""])}
       title={name}
       onClick={(event) => {
         onOpen(character);
@@ -160,7 +165,7 @@ export const BattleSection: React.FC<{
                 </div>
               )}
               {team.characters.map((character) => (
-                <CharacterCard
+                <CharacterTile
                   key={character.key}
                   character={character}
                   mode={battle.mode}
@@ -258,6 +263,8 @@ export const RunsView: React.FC<RunsViewProps> = ({
             <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} /> {run.totalTime}s
           </span>
         </div>
+        {/* maybe move this above the header */}
+        {mode === "solo" && <RankModeToggle />}
         {run.battles.map((battle) => (
           <BattleSection
             key={battle.battlefield}

@@ -1,7 +1,7 @@
 import "./style.scss";
 
 import { HeatmapView, PairsView, RematchView, TierView } from "./StatsViews";
-import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Spinner, StylizedContentBlock } from "../../components";
 import { StygianBossesData, StygianCharacter, StygianPlayerData, StygianRun } from "./types";
 import { cssJoin, getSessionIdFromCookie } from "../../utils/helpers";
@@ -10,6 +10,7 @@ import { fetchStygianBosses } from "./stygianHistoryUtils";
 import { CharacterBuildModal } from "./CharacterBuildModal";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { RunsView } from "./RunsView";
+import { StygianRanksProvider } from "./stygianRanks";
 import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
 import { TitleContext } from "../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
@@ -238,6 +239,7 @@ export const StygianHistoryPage: React.FC = () => {
   );
 
   const statsProps = { runs: soloRuns, bosses, onGoToRun: goToRun };
+  const soloBattles = useMemo(() => soloRuns.flatMap((run) => run.battles), [soloRuns]);
 
   const content = (() => {
     if (isLoading && !playerData) {
@@ -270,15 +272,18 @@ export const StygianHistoryPage: React.FC = () => {
         return <PairsView {...statsProps} />;
       default:
         return (
-          <RunsView
-            runs={listedRuns}
-            mode={tab === "coop" ? "coop" : "solo"}
-            bosses={bosses}
-            playerName={nickname}
-            selectedIndex={selectedIndex}
-            onSelect={selectRun}
-            onOpenCharacter={setOpenedCharacter}
-          />
+          // ranks of every solo run in one request, so switching runs needs none
+          <StygianRanksProvider uid={uid} battles={soloBattles}>
+            <RunsView
+              runs={listedRuns}
+              mode={tab === "coop" ? "coop" : "solo"}
+              bosses={bosses}
+              playerName={nickname}
+              selectedIndex={selectedIndex}
+              onSelect={selectRun}
+              onOpenCharacter={setOpenedCharacter}
+            />
+          </StygianRanksProvider>
         );
     }
   })();
@@ -324,6 +329,7 @@ export const StygianHistoryPage: React.FC = () => {
       {openedCharacter && (
         <CharacterBuildModal
           character={openedCharacter}
+          uid={uid}
           onClose={() => setOpenedCharacter(undefined)}
         />
       )}
