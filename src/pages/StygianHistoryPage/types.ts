@@ -77,6 +77,7 @@ export type StygianBattleBoss = {
 } | null;
 
 export type StygianBattle = {
+  _id?: string; // solo only
   mode: StygianMode;
   scheduleId: number;
   difficulty: number;
@@ -124,4 +125,31 @@ export type StygianStage = {
 export type StygianBossesData = {
   bosses: Record<string, { name: string; icon: string; monsterIcon?: string }>;
   stages: Record<string, StygianStage>;
+};
+
+// A character opened in CharacterBuildModal, with the battle it fought in
+export type OpenedCharacter = {
+  character: StygianCharacter;
+  battleId?: string; // solo battles only
+};
+
+// Response of /api/stygianHistory/gear/:battleId/:avatarId: the character's
+// gear in the format of the build pages (artifacts as /api/artifacts/:uid/:md5)
+export type StygianGearWeapon = {
+  key: string;
+  name: string;
+  weaponId: number | null;
+  icon: string | null;
+  rarity: number;
+  level: number;
+  ascension: number;
+  refinement: number;
+  baseAttack: number | null;
+  mainstat: { name: string; value: number } | null; // name is a FIGHT_PROP_*
+  attribution?: GearAttribution;
+};
+
+export type StygianGear = {
+  weapon: StygianGearWeapon | null;
+  artifacts: any[];
 };

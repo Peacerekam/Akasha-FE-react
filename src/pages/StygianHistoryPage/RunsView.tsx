@@ -14,8 +14,8 @@ import {
   MiniCharacter,
   useStygianTranslate,
 } from "./StygianHistoryParts";
-import { RankBadge, RankModeToggle } from "./stygianRanks";
 import {
+  OpenedCharacter,
   StygianBattle,
   StygianBossesData,
   StygianCharacter,
@@ -23,6 +23,7 @@ import {
   StygianMode,
   StygianRun,
 } from "./types";
+import { RankBadge, RankModeToggle } from "./stygianRanks";
 import { applyModalBodyStyle, cssJoin, getRelativeCoords } from "../../utils/helpers";
 
 import React from "react";
@@ -44,8 +45,8 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, mode, onOpen }
     <>
       <div className="sh-card-img">
         <CharacterIcon character={character} />
-        {isSolo && character.md5 && (
-          <span className="sh-card-show-build">{translate("Show card")}</span>
+        {isSolo && (
+          <span className="sh-card-show-build">Show card</span>
         )}
       </div>
       {STAT_KEYS[character.element] ? (
@@ -127,7 +128,7 @@ const DamageStat: React.FC<{
 export const BattleSection: React.FC<{
   battle: StygianBattle;
   playerName?: string;
-  onOpenCharacter: (character: StygianCharacter) => void;
+  onOpenCharacter: (opened: OpenedCharacter) => void;
 }> = ({ battle, playerName, onOpenCharacter }) => {
   const { translate, bossName: getBossName } = useStygianTranslate();
   const bossName = getBossName(battle);
@@ -169,7 +170,7 @@ export const BattleSection: React.FC<{
                   key={character.key}
                   character={character}
                   mode={battle.mode}
-                  onOpen={onOpenCharacter}
+                  onOpen={(c) => onOpenCharacter({ character: c, battleId: battle._id })}
                 />
               ))}
             </div>
@@ -206,7 +207,7 @@ type RunsViewProps = {
   playerName?: string;
   selectedIndex: number;
   onSelect: (index: number) => void;
-  onOpenCharacter: (character: StygianCharacter) => void;
+  onOpenCharacter: (opened: OpenedCharacter) => void;
 };
 
 export const RunsView: React.FC<RunsViewProps> = ({

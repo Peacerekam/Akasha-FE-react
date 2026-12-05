@@ -2,7 +2,7 @@ import "../../pages/StygianHistoryPage/style.scss";
 
 import { RankModeToggle, StygianRanksProvider } from "../../pages/StygianHistoryPage/stygianRanks";
 import React, { useMemo, useState } from "react";
-import { StygianBattle, StygianCharacter } from "../../pages/StygianHistoryPage/types";
+import { OpenedCharacter, StygianBattle } from "../../pages/StygianHistoryPage/types";
 
 import { BattleSection } from "../../pages/StygianHistoryPage/RunsView";
 import { CharacterBuildModal } from "../../pages/StygianHistoryPage/CharacterBuildModal";
@@ -15,7 +15,7 @@ type ExpandedRowStygianClearProps = {
 // Expanded row of a Stygian Onslaught clear (/api/stygianHistory/clears):
 // the same battlefield view as the /stygian/u/:uid page.
 export const ExpandedRowStygianClear: React.FC<ExpandedRowStygianClearProps> = ({ row }) => {
-  const [openedCharacter, setOpenedCharacter] = useState<StygianCharacter>();
+  const [openedCharacter, setOpenedCharacter] = useState<OpenedCharacter>();
   const uid = row.teams[0]?.uid ?? row.playerUids?.[0];
   const battles = useMemo(() => [row], [row]);
 
@@ -29,7 +29,8 @@ export const ExpandedRowStygianClear: React.FC<ExpandedRowStygianClearProps> = (
       {openedCharacter &&
         createPortal(
           <CharacterBuildModal
-            character={openedCharacter}
+            character={openedCharacter.character}
+            battleId={openedCharacter.battleId}
             uid={uid}
             onClose={() => setOpenedCharacter(undefined)}
           />,

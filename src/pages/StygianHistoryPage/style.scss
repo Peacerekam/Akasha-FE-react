@@ -525,7 +525,9 @@ $sh-bright: #5f97a5;
       pointer-events: none;
       font-weight: 400;
     }
-    &.has-build:hover .sh-card-show-build {
+
+    // &.has-build:hover .sh-card-show-build {
+    :hover .sh-card-show-build {
       opacity: 1;
     }
 
@@ -1138,6 +1140,13 @@ $sh-bright: #5f97a5;
     cursor: pointer;
   }
 
+  .modal-content {
+    @media (max-width: 1100px) {
+      max-height: calc(100dvh - 84px);
+      height: 100dvh;
+    }
+  }
+
   .sh-modal-title {
     display: flex;
     align-items: center;
@@ -1151,11 +1160,17 @@ $sh-bright: #5f97a5;
   // a saved build (character.md5) shown as the profile page's character card
   &.sh-modal-card {
     width: min(1320px, 96vw);
-    .modal-content {
-      min-height: 720px;
-    }
     button:not(.toggled-conf-btn):hover {
       background-color: transparent !important;
+    }
+
+    @media (max-width: 1100px) {
+      @media (orientation: portrait) {
+
+          width: 100dvw;
+          height: 100dvh;  
+          max-height: 100dvh !important;
+      }
     }
   }
   .sh-saved-build {
@@ -1165,7 +1180,8 @@ $sh-bright: #5f97a5;
       animation: none !important;
     }
 
-    overflow-x: auto;
+    // overflow-x: auto;
+    width: fit-content;
   }
 
   .buttons-row button {
@@ -1187,61 +1203,189 @@ $sh-bright: #5f97a5;
     padding: 8px 12px;
   }
 
-  .sh-weapon {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    padding: 12px 14px;
+  .sh-modal-section-title {
+    margin: 6px 0 0;
+    font-size: 16px;
+    font-family: "GenshinFont";
+    font-weight: 400;
+    color: $sh-gold;
+    // text-align: center;
   }
 
-  .sh-artifacts {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 12px;
+  // no saved build card to show, but 5 compact artifacts still need the room
+  &.sh-modal-wide {
+    width: min(1100px, 96vw);
   }
 
-  .sh-artifact {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    padding: 12px 14px;
-    border-top: 3px solid #d9a35c;
+  .sh-weapon-artifacts-wrapper {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    font-size: 16px;
+    gap: 15px;
+  }
 
-    &.empty {
-      opacity: 0.45;
-      border-top-color: #666;
-    }
-    h4 {
-      margin: 0 0 2px;
-      font-size: 14px;
-      color: $sh-gold;
-      text-transform: capitalize;
-    }
-    .sh-set {
-      font-size: 12px;
-      color: $sh-dim;
-      margin-bottom: 6px;
-    }
-    .sh-main-stat {
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    ul {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      font-size: 13px;
-    }
-    li {
-      display: flex;
-      justify-content: space-between;
-      padding: 2px 0;
+  // the weapon, sized like one of the artifacts next to it (.compact-artifact:
+  // 135px tall, ~180px wide)
+  .sh-weapon-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    min-width: 180px;
+    height: 135px;
+    flex-shrink: 0;
+    // line up with the top of the artifacts, not the middle of artifacts + rolls
+    align-self: flex-start;
+    font-family: "GenshinFont";
+    background: #1f2323;
+    padding: 6px 8px 8px 6px;
+    overflow: hidden;
 
-      &.inactive {
-        color: $sh-dim;
-        font-style: italic;
+    position: relative;
+
+    .sh-tag {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      font-family:
+        "SegoeUI",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        "Roboto",
+        "Oxygen",
+        "Ubuntu",
+        "Cantarell",
+        "Fira Sans",
+        "Droid Sans",
+        "Helvetica Neue",
+        sans-serif;
+    }
+
+    // the frames of the artifacts' quality classes (components/Artifact:
+    // .diamond-artifact etc.); those draw the outer rings with ::before/::after,
+    // box-shadow gives the same rings without being clipped by overflow: hidden
+    @mixin weapon-frame($color, $rings: 1) {
+      border: 1px solid $color;
+      @if $rings == 2 {
+        box-shadow:
+          0 0 0 3px rgba($color, 0.5),
+          0 0 0 5px rgba($color, 0.25);
+      } @else if $rings == 1 {
+        box-shadow: 0 0 0 3px rgba($color, 0.5);
       }
     }
-    .sh-artifact-footer {
-      margin-top: 6px;
+    @include weapon-frame(gray, 0); // 2* and below: .poo-artifact
+    &.rarity-3 {
+      @include weapon-frame(rgb(102, 163, 255)); // .ok-artifact
+    }
+    &.rarity-4 {
+      @include weapon-frame(rgb(194, 102, 255)); // .good-artifact
+    }
+    &.rarity-5 {
+      @include weapon-frame(orange, 2); // .diamond-artifact
+    }
+
+    .sh-weapon-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .sh-weapon-icon {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      > img {
+        width: 60px;
+        height: 60px;
+      }
+    }
+
+    .sh-weapon-rarity {
+      display: flex;
+      position: absolute;
+      bottom: -2px;
+
+      img {
+        width: 11px;
+        height: 11px;
+      }
+    }
+
+    .sh-weapon-title {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .sh-weapon-name {
+      max-width: 125px;
+      font-size: 14px;
+      line-height: 1.15;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-shadow:
+        0 0.08em 0.1em black,
+        0 0.1em 0.3em rgba(0, 0, 0, 0.4);
+    }
+
+    .sh-weapon-data {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sh-weapon-stats {
+      display: flex;
+      font-size: 13px;
+      gap: 6px;
+
+      > div {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        background-color: rgba(black, 0.4);
+        padding: 2px 6px;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      &.lighter > div {
+        background-color: rgba(white, 0.15);
+      }
+    }
+  }
+
+  // the artifacts as the /builds page's expanded rows show them
+  .sh-gear-artifacts {
+    display: grid;
+    gap: 14px;
+
+    .artifacts-row {
+      margin: 0;
+      justify-content: center;
+    }
+  }
+
+  .sh-gear-artifact {
+    position: relative;
+
+    > .sh-tag {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      z-index: 2;
     }
   }
 

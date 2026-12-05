@@ -3,7 +3,7 @@ import "./style.scss";
 
 import { RankModeToggle, StygianRanksProvider } from "../../pages/StygianHistoryPage/stygianRanks";
 import React, { useEffect, useState } from "react";
-import { StygianCharacter, StygianRun } from "../../pages/StygianHistoryPage/types";
+import { OpenedCharacter, StygianRun } from "../../pages/StygianHistoryPage/types";
 
 import { BattleSection } from "../../pages/StygianHistoryPage/RunsView";
 import { CharacterBuildModal } from "../../pages/StygianHistoryPage/CharacterBuildModal";
@@ -29,7 +29,7 @@ export const ExpandedRowStygianLb: React.FC<ExpandedRowStygianLbProps> = ({ row 
   // undefined = loading, null = nothing found
   const [run, setRun] = useState<StygianRun | null>();
   const [error, setError] = useState<string>();
-  const [openedCharacter, setOpenedCharacter] = useState<StygianCharacter>();
+  const [openedCharacter, setOpenedCharacter] = useState<OpenedCharacter>();
 
   const canFetch = !!row.hasDetails && !!row.stygianId;
 
@@ -108,7 +108,9 @@ export const ExpandedRowStygianLb: React.FC<ExpandedRowStygianLbProps> = ({ row 
       {openedCharacter &&
         createPortal(
           <CharacterBuildModal
-            character={openedCharacter}
+            character={openedCharacter.character}
+            battleId={openedCharacter.battleId}
+            uid={row.uid}
             onClose={() => setOpenedCharacter(undefined)}
           />,
           document.body

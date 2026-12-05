@@ -1,8 +1,9 @@
-// Top % rank badges of the character tiles on Stygian battles.
+// Top % ranks of the saved builds of Stygian battle characters: the badges of
+// the character tiles, and the closest saved build the character modal shows.
 //
-// One request per player (/api/getCalculationsForUser/:uid?characterIds&md5s)
-// returns both what a tile can show, so switching modes needs no new request:
-// - builds: the rank of each build listed in md5s (the build the character had equipped)
+// One request per player (/api/getCalculationsForUser/:uid?characterIds=)
+// returns everything a tile can show, so switching modes needs no new request:
+// - builds: the rank of every build of these characters, by md5
 // - data: the best rank per character, the same as the profile page shows
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
@@ -31,6 +32,8 @@ export type BuildRank = {
   weapon: { name: string; icon: string; refinement?: number };
   ranking: number | string; // can be "~123" for approximate ranks
   outOf: number;
+  characterId: number; // builds entries only
+  buildWeaponKey: string; // builds entries only: GOOD key of the build's weapon
 };
 
 type RanksData = {
@@ -87,6 +90,20 @@ const getCharacterRank = (character: StygianCharacter, mode: RankMode, data?: Ra
   return md5 ? data.builds[md5] ?? null : null;
 };
 
+// The saved build closest to a character that has none matched (no md5): the
+// best ranked one with the same weapon, else the best ranked one.
+export const pickClosestBuild = (character: StygianCharacter, builds: Record<string, BuildRank>) => {
+  const ranked = Object.values(builds).filter(
+    (build) => build.characterId === character.avatarId && build.outOf && toRankNumber(build.ranking)
+  );
+  const sameWeapon = ranked.filter((build) => build.buildWeaponKey === character.weapon?.key);
+  const candidates = sameWeapon.length ? sameWeapon : ranked;
+  if (!candidates.length) return null;
+
+  const build = candidates.reduce((best, b) => (getTop(b) < getTop(best) ? b : best));
+  return { build, isSameWeapon: sameWeapon.length > 0 };
+};
+
 // getCalculationsForUser's data has one entry per character, plus one more
 // when its best rank is on a niche leaderboard: keep the better of the two
 const getBestRanks = (rows: any[]) => {
@@ -98,6 +115,42 @@ const getBestRanks = (rows: any[]) => {
     if (!current || getTop(fit) < getTop(current)) best[row.characterId] = fit;
   }
   return best;
+};
+
+const fetchRanks = async (
+  uid: string | number,
+  characterIds: string, // comma separated
+  signal: AbortSignal
+): Promise<RanksData> => {
+  const response = await axios.get(`/api/getCalculationsForUser/${encodeURIComponent(`${uid}`)}`, {
+    params: { characterIds },
+    signal,
+  });
+  const { data, builds } = response.data;
+  return { builds: builds || {}, best: getBestRanks(data || []) };
+};
+
+// closest saved build of one character (pickClosestBuild):
+// undefined = loading, null = none
+export const useClosestBuild = (character: StygianCharacter, uid?: string | number) => {
+  const [closest, setClosest] = useState<ReturnType<typeof pickClosestBuild>>();
+
+  useEffect(() => {
+    if (!uid) {
+      setClosest(null);
+      return;
+    }
+    setClosest(undefined);
+    const controller = new AbortController();
+    fetchRanks(uid, `${character.avatarId}`, controller.signal)
+      .then((data) => setClosest(pickClosestBuild(character, data.builds)))
+      .catch(() => {
+        if (!controller.signal.aborted) setClosest(null);
+      });
+    return () => controller.abort();
+  }, [uid, character]);
+
+  return closest;
 };
 
 // ------------------------------------------------------------------
@@ -123,26 +176,18 @@ export const StygianRanksProvider: React.FC<StygianRanksProviderProps> = ({
   const mode = useRankMode();
   const [result, setResult] = useState<{ key: string; data: RanksData }>();
 
-  const { characterIds, md5s } = useMemo(() => {
+  const characterIds = useMemo(() => {
     const ids = new Set<number>();
-    const builds = new Set<string>();
     for (const battle of battles) {
       if (battle.mode !== "solo") continue;
       for (const team of battle.teams) {
-        for (const character of team.characters) {
-          ids.add(character.avatarId);
-          const md5 = getEquippedBuildMd5(character);
-          if (md5) builds.add(md5);
-        }
+        for (const character of team.characters) ids.add(character.avatarId);
       }
     }
-    return {
-      characterIds: Array.from(ids).sort().join(","),
-      md5s: Array.from(builds).sort().join(","),
-    };
+    return Array.from(ids).sort().join(",");
   }, [battles]);
 
-  const requestKey = `${uid}|${characterIds}|${md5s}`;
+  const requestKey = `${uid}|${characterIds}`;
   const isEnabled = mode !== "hide" && !!uid && !!characterIds;
   const hasResult = result?.key === requestKey;
 
@@ -150,21 +195,11 @@ export const StygianRanksProvider: React.FC<StygianRanksProviderProps> = ({
     if (!isEnabled || hasResult) return;
 
     const controller = new AbortController();
-    axios
-      .get(`/api/getCalculationsForUser/${encodeURIComponent(`${uid}`)}`, {
-        params: { characterIds, ...(md5s ? { md5s } : {}) },
-        signal: controller.signal,
-      })
-      .then((response) => {
-        const { data, builds } = response.data;
-        setResult({
-          key: requestKey,
-          data: { builds: builds || {}, best: getBestRanks(data || []) },
-        });
-      })
+    fetchRanks(uid!, characterIds, controller.signal)
+      .then((data) => setResult({ key: requestKey, data }))
       .catch(() => {}); // no badges then
     return () => controller.abort();
-  }, [isEnabled, hasResult, requestKey, uid, characterIds, md5s]);
+  }, [isEnabled, hasResult, requestKey, uid, characterIds]);
 
   const value = useMemo(
     () => ({ mode, data: hasResult ? result?.data : undefined }),

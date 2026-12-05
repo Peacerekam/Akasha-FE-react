@@ -31,18 +31,11 @@ export const ELEMENT_COLORS: Record<string, string> = {
 
 export const BATTLEFIELD_COLORS = ["", "#ffb36b", "#7fd6ff", "#c79bff"];
 
-export const ARTIFACT_SLOTS = ["flower", "plume", "sands", "goblet", "circlet"];
-
 export const ATTRIBUTION_INFO: Record<string, string> = {
   snapshot: "Exact build at clear time",
   equipped: "Right item, but with today's stats",
   deduced: "Inferred by elimination, least reliable",
   none: "No gear recorded",
-};
-
-export const formatStatValue = (key: string, value?: number) => {
-  if (value === undefined || value === null) return "";
-  return key.endsWith("_") ? `${value.toFixed(1)}%` : `${Math.round(value)}`;
 };
 
 // boss data does not change between rotations, keep it for the session

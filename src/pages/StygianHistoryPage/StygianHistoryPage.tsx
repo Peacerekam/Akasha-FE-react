@@ -3,7 +3,7 @@ import "./style.scss";
 import { HeatmapView, PairsView, RematchView, TierView } from "./StatsViews";
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Spinner, StylizedContentBlock } from "../../components";
-import { StygianBossesData, StygianCharacter, StygianPlayerData, StygianRun } from "./types";
+import { OpenedCharacter, StygianBossesData, StygianPlayerData, StygianRun } from "./types";
 import { cssJoin, getSessionIdFromCookie } from "../../utils/helpers";
 import { fetchStygianBosses } from "./stygianHistoryUtils";
 
@@ -39,7 +39,7 @@ export const StygianHistoryPage: React.FC = () => {
   const [bosses, setBosses] = useState<StygianBossesData>();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string>();
-  const [openedCharacter, setOpenedCharacter] = useState<StygianCharacter>();
+  const [openedCharacter, setOpenedCharacter] = useState<OpenedCharacter>();
   const [uploadStatus, setUploadStatus] = useState<UploadStatus>();
   // undefined = still fetching, null = no namecard
   const [namecardURL, setNamecardURL] = useState<string | null>();
@@ -328,7 +328,8 @@ export const StygianHistoryPage: React.FC = () => {
 
       {openedCharacter && (
         <CharacterBuildModal
-          character={openedCharacter}
+          character={openedCharacter.character}
+          battleId={openedCharacter.battleId}
           uid={uid}
           onClose={() => setOpenedCharacter(undefined)}
         />
