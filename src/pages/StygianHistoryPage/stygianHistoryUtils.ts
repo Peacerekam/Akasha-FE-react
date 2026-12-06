@@ -1,11 +1,13 @@
-import axios from "axios";
 import {
   StygianBattle,
   StygianBattleBoss,
   StygianBossesData,
   StygianCharacter,
+  StygianEminenceCharacter,
   StygianRun,
 } from "./types";
+
+import axios from "axios";
 
 export const DIFFICULTY_NAMES = [
   "",
@@ -34,7 +36,9 @@ export const BATTLEFIELD_COLORS = ["", "#ffb36b", "#7fd6ff", "#c79bff"];
 export const ATTRIBUTION_INFO: Record<string, string> = {
   snapshot: "Exact build at clear time",
   equipped: "Right item, but with today's stats",
-  deduced: "Inferred by elimination, least reliable",
+  deduced: "Inferred by elimination",
+  matched: "Placed by Akasha based on the player's other gear",
+  guessed: "Placed by Akasha to complete a 4-piece set, least reliable",
   none: "No gear recorded",
 };
 
@@ -63,6 +67,13 @@ type Rotation = Pick<StygianRun, "scheduleId" | "clearedAt">;
 
 export const getVersion = (bosses: StygianBossesData | undefined, run: Rotation) =>
   bosses?.stages?.[run.scheduleId]?.version;
+
+// "6.10" > "6.9" > "6.2" - I don't think we will ever get to x.10 but who knows lol
+export const compareVersions = (a: string, b: string) => {
+  const [aMajor = 0, aMinor = 0] = a.split(".").map(Number);
+  const [bMajor = 0, bMinor = 0] = b.split(".").map(Number);
+  return aMajor - bMajor || aMinor - bMinor;
+};
 
 // "6.2" -> "sh-version sh-version-s2": each major series (5.x, 6.x, 7.x...) gets its own pill color
 const VERSION_SERIES_COLORS = 4;
@@ -149,26 +160,44 @@ export const chronological = (runs: StygianRun[]) =>
   [...runs].sort((a, b) => a.scheduleId - b.scheduleId);
 
 export type CharacterUsage = {
-  character: StygianCharacter;
+  character: StygianCharacter | StygianEminenceCharacter;
+  // battlefields the character fought on in the run; empty when the cycle only
+  // counts because of Eminence (a Dire clear outside the best run)
   seasons: Map<number, { run: StygianRun; battlefields: number[] }>;
 };
 
-// in how many rotations each character was used, whichever battlefield
-export const getCharacterUsage = (runs: StygianRun[]) => {
+// in how many rotations each character was used, whichever battlefield;
+// with includeEminence, also the rotations they got Eminence in
+export const getCharacterUsage = (runs: StygianRun[], includeEminence = false) => {
   const usage: Record<string, CharacterUsage> = {};
+
+  const getSeason = (
+    character: CharacterUsage["character"],
+    run: StygianRun
+  ) => {
+    if (!usage[character.key]) {
+      usage[character.key] = { character, seasons: new Map() };
+    }
+    const entry = usage[character.key];
+    if (!entry.seasons.has(run.scheduleId)) {
+      entry.seasons.set(run.scheduleId, { run, battlefields: [] });
+    }
+    return entry.seasons.get(run.scheduleId)!;
+  };
 
   for (const run of runs) {
     for (const battle of run.battles) {
       for (const character of getPlayerCharacters(battle)) {
-        if (!usage[character.key]) {
-          usage[character.key] = { character, seasons: new Map() };
-        }
-        const entry = usage[character.key];
-        if (!entry.seasons.has(run.scheduleId)) {
-          entry.seasons.set(run.scheduleId, { run, battlefields: [] });
-        }
-        entry.seasons.get(run.scheduleId)!.battlefields.push(battle.battlefield);
+        getSeason(character, run).battlefields.push(battle.battlefield);
       }
+    }
+  }
+
+  // after the teams, so a character that fought anywhere keeps that version
+  // (with its costume) as the one shown
+  if (includeEminence) {
+    for (const run of runs) {
+      for (const character of run.eminence || []) getSeason(character, run);
     }
   }
 

@@ -196,7 +196,6 @@ const GearArtifacts: React.FC<{ artifacts: any[]; characterName: string }> = ({
           </div>
         ))}
       </div>
-      <RollList artifacts={ordered} character={characterName} />
     </div>
   );
 };
@@ -227,19 +226,23 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
   const renderGear = () => {
     if (gear === undefined) return <Spinner />;
     if (!gear) return <p className="sh-muted">Could not load the gear.</p>;
+    const ordered = getArtifactsInOrder(gear.artifacts, true);
     return (
-      <div className="sh-weapon-artifacts-wrapper">
-        {gear.weapon ? (
-          <WeaponBlock weapon={gear.weapon} />
-        ) : (
-          <div className="sh-muted">Weapon could not be matched.</div>
-        )}
-        {gear.artifacts.length > 0 ? (
-          <GearArtifacts artifacts={gear.artifacts} characterName={character.name} />
-        ) : (
-          <div className="sh-muted">Artifacts could not be matched.</div>
-        )}
-      </div>
+      <>
+        <div className="sh-weapon-artifacts-wrapper">
+          {gear.weapon ? (
+            <WeaponBlock weapon={gear.weapon} />
+          ) : (
+            <div className="sh-muted">Weapon could not be matched.</div>
+          )}
+          {gear.artifacts.length > 0 ? (
+            <GearArtifacts artifacts={gear.artifacts} characterName={character.name} />
+          ) : (
+            <div className="sh-muted">Artifacts could not be matched.</div>
+          )}
+        </div>
+        <RollList artifacts={ordered} character={character.name} />
+      </>
     );
   };
 
@@ -271,8 +274,10 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
           <div className="sh-build-note">
             This is not guaranteed to be the exact build used in the clear. Gear marked{" "}
             <AttributionTag attribution="equipped" /> is the right item with today's stats,{" "}
-            <AttributionTag attribution="deduced" /> was inferred by elimination, and missing
-            pieces could not be matched.
+            <AttributionTag attribution="deduced" /> was inferred by elimination,{" "}
+            <AttributionTag attribution="matched" /> was placed by Akasha based on the player's
+            other gear, <AttributionTag attribution="guessed" /> was placed by Akasha to complete a
+            4-piece set, and missing pieces could not be matched.
           </div>
         )}
         {renderGear()}
