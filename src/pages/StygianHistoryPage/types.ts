@@ -1,7 +1,8 @@
 // Response types of /api/stygianHistory/player/:uid and /api/stygianHistory/bosses
 
 export type StygianMode = "solo" | "coop";
-export type GearAttribution = "snapshot" | "equipped" | "deduced";
+// matched and guessed: gear Irminsul could not attribute, placed by Akasha
+export type GearAttribution = "snapshot" | "equipped" | "deduced" | "matched" | "guessed";
 export type BuildSource = GearAttribution | "none";
 
 export type StygianSubstat = {
@@ -94,6 +95,13 @@ export type StygianBattle = {
   teams: StygianTeam[];
 };
 
+// A character granted "Eminence" in a cycle: cleared that cycle's Dire with,
+// in any run, not only the best one
+export type StygianEminenceCharacter = Pick<
+  StygianCharacter,
+  "key" | "name" | "avatarId" | "icon" | "rarity"
+> & { sideIcon?: string | null };
+
 export type StygianRun = {
   runId?: string; // solo only
   mode: StygianMode;
@@ -102,12 +110,16 @@ export type StygianRun = {
   totalTime: number;
   clearedAt: string;
   battles: StygianBattle[];
+  eminence?: StygianEminenceCharacter[]; // solo only, missing in older uploads
 };
 
 export type StygianPlayerData = {
   uid: number;
   solo: StygianRun[];
   coop: StygianRun[];
+  // character key -> game version it came out in ("6.7"), for every character of
+  // the solo runs; null for characters newer than the backend's game data
+  releaseVersions?: Record<string, string | null>;
 };
 
 export type StygianStage = {

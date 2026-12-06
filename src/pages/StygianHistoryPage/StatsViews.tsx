@@ -5,6 +5,7 @@ import {
   DIFFICULTY_NAMES,
   PairsData,
   chronological,
+  compareVersions,
   getCharacterUsage,
   getPairs,
   getPlayerCharacters,
@@ -33,6 +34,7 @@ import { cssJoin } from "../../utils/helpers";
 type StatsViewProps = {
   runs: StygianRun[]; // solo runs
   bosses?: StygianBossesData;
+  releaseVersions?: Record<string, string | null>; // character key -> "6.7"
   onGoToRun: (run: StygianRun) => void;
 };
 
@@ -197,8 +199,34 @@ const useFitTierTiles = (deps: unknown[]) => {
   return { boxRef, contentRef, handleRef };
 };
 
-export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) => {
-  const [opened, setOpened] = useState<CharacterUsage>();
+type TierMode = "count" | "release";
+
+// "% since release" rows: 100%, then 90%+ down to 10%+, then <10%
+const PERCENT_ROWS = 11;
+const percentRow = (share: number) => (share >= 1 ? 10 : Math.floor(share * 10));
+const percentLabel = (row: number) =>
+  row === 10 ? "100%" : row === 0 ? "<10%" : `${row * 10}%`;
+
+type RankedUsage = CharacterUsage & {
+  used: number; // cycles used in
+  possible: number; // cycles since release
+  share: number; // used / possible
+  release?: string;
+};
+
+type Tier = { id: number; label: string; color: string; items: RankedUsage[] };
+// a row of the character modal: a battle, or a cycle counted for Eminence only
+type UseEntry = { run: StygianRun; battle?: StygianBattle };
+
+export const TierView: React.FC<StatsViewProps> = ({
+  runs,
+  bosses,
+  releaseVersions,
+  onGoToRun,
+}) => {
+  const [opened, setOpened] = useState<RankedUsage>();
+  const [mode, setMode] = useState<TierMode>("count");
+  const [withEminence, setWithEminence] = useState(false);
   const { characterName, bossName: getBossName } = useStygianTranslate();
   // difficulties toggled off; anything not listed here is included, so
   // difficulties that show up later (new upload) default to "on"
@@ -222,41 +250,140 @@ export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) 
       return next;
     });
 
-  const usage = useMemo(
-    () => Object.values(getCharacterUsage(filteredRuns)),
-    [filteredRuns]
-  );
-  const { boxRef, contentRef, handleRef } = useFitTierTiles([usage]);
+  // runs uploaded before Eminence was exported have none
+  const hasEminence = useMemo(() => runs.some((r) => r.eminence?.length), [runs]);
+  const includeEminence = withEminence && hasEminence;
 
-  const max = Math.max(0, ...usage.map((u) => u.seasons.size));
+  const usage = useMemo(
+    () => Object.values(getCharacterUsage(filteredRuns, includeEminence)),
+    [filteredRuns, includeEminence]
+  );
+
+  // version each character came out in; characters newer than the backend's
+  // game data count from the first cycle they show up in (any run, any list)
+  const releaseOf = useMemo(() => {
+    const firstSeen: Record<string, string> = {};
+    for (const run of runs) {
+      const version = getVersion(bosses, run);
+      if (!version) continue;
+      const keys = [
+        ...run.battles.flatMap((b) => getPlayerCharacters(b).map((c) => c.key)),
+        ...(run.eminence || []).map((c) => c.key),
+      ];
+      for (const key of keys) {
+        if (!firstSeen[key] || compareVersions(version, firstSeen[key]) < 0) {
+          firstSeen[key] = version;
+        }
+      }
+    }
+    return (key: string) => releaseVersions?.[key] || firstSeen[key];
+  }, [runs, bosses, releaseVersions]);
+
+  const ranked = useMemo(
+    () =>
+      usage.map((u): RankedUsage => {
+        const used = u.seasons.size;
+        const release = releaseOf(u.character.key);
+        // a cycle missing from the boss data is newer than every release
+        const available = filteredRuns.filter((r) => {
+          const version = getVersion(bosses, r);
+          return !release || !version || compareVersions(version, release) >= 0;
+        }).length;
+        const possible = Math.max(used, available);
+        return { ...u, used, possible, share: possible ? used / possible : 0, release };
+      }),
+    [usage, filteredRuns, bosses, releaseOf]
+  );
+
+  const { boxRef, contentRef, handleRef } = useFitTierTiles([ranked, mode]);
+
   const latest = (u: CharacterUsage) =>
     Math.max(...Array.from(u.seasons.keys()));
+  const byRarity = (a: RankedUsage, b: RankedUsage) =>
+    (b.character.rarity || 0) - (a.character.rarity || 0) ||
+    latest(b) - latest(a) ||
+    a.character.key.localeCompare(b.character.key);
 
-  const tiers = [];
-  for (let n = max; n >= 1; n--) {
-    const items = usage
-      .filter((u) => u.seasons.size === n)
-      .sort(
-        (a, b) =>
-          (b.character.rarity || 0) - (a.character.rarity || 0) ||
-          latest(b) - latest(a) ||
-          a.character.key.localeCompare(b.character.key)
-      );
-    tiers.push({ n, items });
+  const tiers: Tier[] = [];
+  if (mode === "count") {
+    const max = Math.max(0, ...ranked.map((u) => u.used));
+    for (let n = max; n >= 1; n--) {
+      tiers.push({
+        id: n,
+        label: `${n}`,
+        color: getTierColor(n, max),
+        items: ranked.filter((u) => u.used === n).sort(byRarity),
+      });
+    }
+  } else {
+    // from 100% down to the lowest row that has anyone
+    const lowest = Math.min(PERCENT_ROWS, ...ranked.map((u) => percentRow(u.share)));
+    for (let row = PERCENT_ROWS - 1; row >= lowest; row--) {
+      tiers.push({
+        id: row,
+        label: percentLabel(row),
+        color: getTierColor(row + 1, PERCENT_ROWS),
+        items: ranked
+          .filter((u) => percentRow(u.share) === row)
+          .sort((a, b) => b.share - a.share || b.used - a.used || byRarity(a, b)),
+      });
+    }
   }
+
+  const percent = (u: RankedUsage) => Math.round(u.share * 100);
+  const sinceRelease = (u: RankedUsage) =>
+    u.release ? `since its release in ${u.release}` : "since release";
+  const tileTitle = (u: RankedUsage) =>
+    mode === "count"
+      ? `${characterName(u.character)} · ${u.used} rotation${u.used > 1 ? "s" : ""}`
+      : `${characterName(u.character)} · ${u.used} of ${u.possible} cycles ${sinceRelease(u)} (${percent(u)}%)`;
 
   return (
     <>
       <div className="sh-view-header">
-        <span>Tier List · cycles used (solo)</span>
+        <span>
+          Tier List ·{" "}
+          {mode === "count" ? "cycles used" : "share of cycles since release"} (solo)
+        </span>
         <span>{filteredRuns.length} cycles</span>
       </div>
       <p className="sh-note">
-        Each character counts once per cycle, whichever battlefield they were on.
+        {mode === "count"
+          ? "Each character counts once per cycle, whichever battlefield they were on."
+          : "Cycles each character was used in, out of your cycles since the version they came out in, so recent characters used every time rank at the top."}
         Click a character to see which cycles.
       </p>
+      <div className="sh-chips sh-tier-options">
+        <span className="label-for-toggles">Rank by:</span>
+        <button
+          className={cssJoin([mode === "count" ? "active" : ""])}
+          onClick={() => setMode("count")}
+        >
+          Total used
+        </button>
+        <button
+          className={cssJoin([mode === "release" ? "active" : ""])}
+          onClick={() => setMode("release")}
+        >
+          % since release
+        </button>
+        <button
+          className={cssJoin(["sh-toggle", includeEminence ? "active" : ""])}
+          aria-pressed={includeEminence}
+          disabled={!hasEminence}
+          title={
+            hasEminence
+              ? "Also count characters granted Eminence: everyone you cleared Dire with in that cycle, in any run"
+              : "No Eminence data: upload a newer Irminsul export to get it"
+          }
+          onClick={() => setWithEminence((on) => !on)}
+        >
+          <span className="sh-toggle-track" />
+          Include Eminence
+        </button>
+      </div>
       <div className="sh-chips sh-difficulty-chips">
-        Difficulties:
+        <span className="label-for-toggles">Difficulties:</span>
         {[6, 5, 4, 3, 2, 1].map((d) => {
           const count = difficultyCounts.get(d) || 0;
           const available = count > 0;
@@ -278,20 +405,17 @@ export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) 
       </div>
       <div className="sh-tier" ref={boxRef}>
         <div className="sh-tier-content" ref={contentRef}>
-        {tiers.map(({ n, items }) => (
-          <div className="sh-tier-row" key={n}>
-            <div
-              className="sh-tier-label"
-              style={{ background: getTierColor(n, max) }}
-            >
-              {n}
+        {tiers.map(({ id, label, color, items }) => (
+          <div className="sh-tier-row" key={id}>
+            <div className="sh-tier-label" style={{ background: color }}>
+              {label}
             </div>
             <div className="sh-tier-items">
               {items.map((u) => (
                 <button
                   key={u.character.key}
                   className="sh-tier-tile"
-                  title={`${characterName(u.character)} · ${n} rotation${n > 1 ? "s" : ""}`}
+                  title={tileTitle(u)}
                   onClick={(event) => {
                     setOpened(u);
                     const offsets = getRelativeCoords(event);
@@ -299,6 +423,11 @@ export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) 
                   }}
                 >
                   <MiniCharacter character={u.character} />
+                  {mode === "release" && (
+                    <span className="sh-tier-share">
+                      {u.used}/{u.possible}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -326,7 +455,9 @@ export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) 
               <span>
                 {characterName(opened.character)}
                 <span className="sh-muted sh-modal-subtitle">
-                  Used in {opened.seasons.size} of {runs.length} solo rotations
+                  {mode === "count"
+                    ? `Used in ${opened.used} of ${filteredRuns.length} solo rotations`
+                    : `Used in ${opened.used} of ${opened.possible} cycles ${sinceRelease(opened)} (${percent(opened)}%)`}
                 </span>
               </span>
             </span>
@@ -335,22 +466,47 @@ export const TierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) 
           <ul className="sh-uses">
             {Array.from(opened.seasons.values())
               .sort((a, b) => b.run.scheduleId - a.run.scheduleId)
-              .flatMap(({ run, battlefields }) =>
-                battlefields
+              .flatMap(({ run, battlefields }): UseEntry[] => {
+                // counted only because of Eminence
+                if (!battlefields.length) return [{ run }];
+                return battlefields
                   .map((bf) => run.battles.find((b) => b.battlefield === bf))
                   .filter((b): b is StygianBattle => !!b)
-                  .map((battle) => ({ run, battle }))
-              )
+                  .map((battle) => ({ run, battle }));
+              })
               .map(({ run, battle }) => {
+                const goToRun = () => {
+                  setOpened(undefined);
+                  onGoToRun(run);
+                };
+
+                if (!battle) {
+                  return (
+                    <li
+                      key={`${run.scheduleId}-eminence`}
+                      className="clickable"
+                      onClick={goToRun}
+                    >
+                      <span className="sh-uses-main">
+                        <DifficultyBadge difficulty={6} />
+                        <span className="sh-uses-boss sh-uses-eminence">E</span>
+                        <span>
+                          {seasonLabel(bosses, run)}
+                          <span className="sh-muted sh-block">
+                            Eminence · Dire clear outside the best run
+                          </span>
+                        </span>
+                      </span>
+                    </li>
+                  );
+                }
+
                 const bossName = getBossName(battle);
                 return (
                   <li
                     key={`${run.scheduleId}-${battle.battlefield}`}
                     className="clickable"
-                    onClick={() => {
-                      setOpened(undefined);
-                      onGoToRun(run);
-                    }}
+                    onClick={goToRun}
                   >
                     <span className="sh-uses-main">
                       <DifficultyBadge

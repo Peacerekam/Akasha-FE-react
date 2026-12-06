@@ -172,6 +172,13 @@
 
 	function createTooltipModule() {
 		const module = document.createElement("div");
+		const fixStyles = [
+			"z-index:9999999999",
+			"position:absolute",
+			"top:0",
+			"left:0"
+		].join(";")
+		module.setAttribute("style", fixStyles);
 		document.body.appendChild(module);
 		return module;
 	}

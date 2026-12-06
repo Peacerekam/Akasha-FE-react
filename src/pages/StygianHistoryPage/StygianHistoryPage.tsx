@@ -1,20 +1,20 @@
 import "./style.scss";
 
 import { HeatmapView, PairsView, RematchView, TierView } from "./StatsViews";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { OpenedCharacter, StygianBossesData, StygianPlayerData, StygianRun } from "./types";
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Spinner, StylizedContentBlock } from "../../components";
-import { OpenedCharacter, StygianBossesData, StygianPlayerData, StygianRun } from "./types";
 import { cssJoin, getSessionIdFromCookie } from "../../utils/helpers";
-import { fetchStygianBosses } from "./stygianHistoryUtils";
 
 import { CharacterBuildModal } from "./CharacterBuildModal";
-import { Link, useParams, useSearchParams } from "react-router-dom";
 import { RunsView } from "./RunsView";
-import { StygianRanksProvider } from "./stygianRanks";
 import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
+import { StygianRanksProvider } from "./stygianRanks";
 import { TitleContext } from "../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
+import { fetchStygianBosses } from "./stygianHistoryUtils";
 
 type Tab = "solo" | "coop" | "tier" | "rematch" | "heat" | "pairs";
 
@@ -205,7 +205,7 @@ export const StygianHistoryPage: React.FC = () => {
           type: "success",
           message: `${data?.isNewUpload ? "Uploaded" : "Already uploaded before"}: ${counts} runs${
             data?.verified ? "" : " (unsigned export)"
-          }. New records can take up to 2 minutes to show up.`,
+          }. Refresh the page (todo: refresh it automatically for the user DUH).`,
         });
         setTimeout(fetchPlayerData, 2 * 60 * 1000 + 5000);
       }
@@ -238,7 +238,12 @@ export const StygianHistoryPage: React.FC = () => {
     </div>
   );
 
-  const statsProps = { runs: soloRuns, bosses, onGoToRun: goToRun };
+  const statsProps = {
+    runs: soloRuns,
+    bosses,
+    releaseVersions: playerData?.releaseVersions,
+    onGoToRun: goToRun,
+  };
   const soloBattles = useMemo(() => soloRuns.flatMap((run) => run.battles), [soloRuns]);
 
   const content = (() => {
