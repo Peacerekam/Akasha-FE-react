@@ -1,10 +1,13 @@
 import {
+  COST_FIELDS,
+  COST_REGEX,
   CharacterFilter,
   ClearsFilters,
+  CostField,
   MAX_CHARACTERS,
 } from "./clearsFilters";
 import { DIFFICULTY_NAMES } from "../StygianHistoryPage/stygianHistoryUtils";
-import React, { useContext, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -159,6 +162,67 @@ const CharacterSearch: React.FC<CharacterSearchProps> = ({
   );
 };
 
+type CostInputProps = {
+  value?: number;
+  placeholder: string;
+  onChange: (value?: number) => void;
+};
+
+// applied on Enter or blur, so "1." while typing "1.5" doesn't refetch;
+// values the backend can't take go back to the last valid one
+const CostInput: React.FC<CostInputProps> = ({ value, placeholder, onChange }) => {
+  const [text, setText] = useState(value === undefined ? "" : `${value}`);
+  useEffect(() => setText(value === undefined ? "" : `${value}`), [value]);
+
+  const apply = () => {
+    const trimmed = text.trim().replace(",", ".");
+    if (trimmed === "") return onChange(undefined);
+    if (COST_REGEX.test(trimmed)) return onChange(+trimmed);
+    setText(value === undefined ? "" : `${value}`);
+  };
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      className="sc-cost-input"
+      value={text}
+      placeholder={placeholder}
+      onChange={(event) => setText(event.target.value)}
+      onBlur={apply}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") apply();
+      }}
+    />
+  );
+};
+
+type CostRangeProps = {
+  label: string;
+  title: string;
+  min: CostField;
+  max: CostField;
+  filters: ClearsFilters;
+  onChange: (filters: Partial<ClearsFilters>) => void;
+};
+
+const CostRange: React.FC<CostRangeProps> = ({ label, title, min, max, filters, onChange }) => (
+  <label title={title}>
+    <span>{label}</span>
+    <CostInput
+      value={filters[min]}
+      placeholder="min"
+      onChange={(value) => onChange({ [min]: value })}
+    />
+    <span>to</span>
+    <CostInput
+      value={filters[max]}
+      placeholder="max"
+      onChange={(value) => onChange({ [max]: value })}
+    />
+  </label>
+);
+
 type ClearsFiltersBarProps = {
   filters: ClearsFilters;
   bosses?: StygianBossesData;
@@ -212,7 +276,8 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
     !difficulty &&
     !scheduleId &&
     !bossId &&
-    characters.length === 0;
+    characters.length === 0 &&
+    COST_FIELDS.every((field) => filters[field] === undefined);
 
   return (
     <div className="sc-filters">
@@ -312,6 +377,25 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
           exclude={characters.map((c) => c.key)}
           disabled={characters.length >= MAX_CHARACTERS}
           onAdd={(key) => setCharacters([...characters, { key }])}
+        />
+      </div>
+
+      <div className="sc-filters-row">
+        <CostRange
+          label="Cost"
+          title="Limited 5-stars: constellation + 1, refinement. Standard 5-stars: half. 4-stars, Traveler, Aloy: 0"
+          min="minCost"
+          max="maxCost"
+          filters={filters}
+          onChange={onChange}
+        />
+        <CostRange
+          label="Limited cost"
+          title="The cost of limited 5-stars only, standard 5-stars are 0"
+          min="minLimitedCost"
+          max="maxLimitedCost"
+          filters={filters}
+          onChange={onChange}
         />
       </div>
     </div>

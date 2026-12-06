@@ -58,6 +58,12 @@ type ClearRow = StygianBattle & {
   index: number | string;
   playerUids?: number[];
   runTotalTime: number | null; // the whole run's time, all 3 battles
+  // see the Cost column, missing on battles not backfilled yet
+  cost?: number;
+  limitedCost?: number;
+  costIncomplete?: boolean; // a weapon is missing from the upload
+  runCost: number | null; // the whole run's, all 3 battles
+  runLimitedCost: number | null;
   // the player's owner object (as on /api/builds), solo only, co-op has none
   owner?: {
     nickname: string | null;
@@ -131,6 +137,48 @@ const BossCell: React.FC<{ battle: StygianBattle }> = ({ battle }) => {
   );
 };
 
+// a battle's cost and limited cost (two lines, like the Crit Ratio column),
+// "?" when a weapon is missing from the upload (they may be higher)
+const CostCell: React.FC<{ row: ClearRow }> = ({ row }) => {
+  const { cost, limitedCost, runCost, runLimitedCost, costIncomplete } = row;
+  if (cost === undefined && limitedCost === undefined) {
+    return <span className="sh-muted">-</span>;
+  }
+
+  const title = [
+    runCost !== null ? `Whole run cost: ${runCost}` : "",
+    runLimitedCost !== null ? `Whole run limited cost: ${runLimitedCost}` : "",
+    costIncomplete
+      ? "Some weapons are missing from the upload, the cost may be higher"
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const incompleteMark = costIncomplete && (
+    <span className="sc-cost-incomplete">?</span>
+  );
+
+  const alwaysShowLimitedCost = true;
+
+  return (
+    <div className="sc-cost" title={title || undefined}>
+      <span className="sc-cost-regular">
+        {cost ?? "-"}
+        {incompleteMark}
+      </span>
+      <span className="sc-cost-limited">
+      {alwaysShowLimitedCost || cost !== limitedCost ? (
+          <>{"| "}
+            {limitedCost ?? "-"}
+            {incompleteMark}
+          </>
+      ) : null}
+        </span>
+    </div>
+  );
+};
+
 // sortable columns map to the sort fields of /clears (no tie-breaker on them yet)
 const getColumns = (
   bosses: StygianBossesData | undefined,
@@ -191,6 +239,12 @@ const getColumns = (
         medalSeconds={row.runTotalTime ?? Infinity}
       />
     ),
+  },
+  {
+    name: "Cost | Limited",
+    sortable: true,
+    sortFields: ["cost", "limitedCost"],
+    cell: (row) => <CostCell row={row} />,
   },
   // @TODO: maybe handle Builds column later, not now though
   // {
