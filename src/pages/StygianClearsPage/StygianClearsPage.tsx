@@ -28,6 +28,7 @@ import {
   StygianMode,
 } from "../StygianHistoryPage/types";
 import {
+  FETCH_STYGIAN_CLEARS_URL,
   cssJoin,
   getStygianEnemyPrefix,
   splitStygianEnemyName,
@@ -47,10 +48,6 @@ import { TableColumn } from "../../types/TableColumn";
 import { TitleContext } from "../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
-
-// newest first, cursor pagination over clearedAt (p=lt|<clearedAt>), expanded
-// rows show the whole battle (ExpandedRowStygianClear in CustomTable)
-const FETCH_CLEARS_URL = "/api/stygianHistory/clears";
 
 // a row of /clears, co-op rows have no _id (it contains the players' uids)
 type ClearRow = StygianBattle & {
@@ -157,6 +154,8 @@ const CostCell: React.FC<{ row: ClearRow }> = ({ row }) => {
 
   const incompleteMark = costIncomplete && (
     <span className="sc-cost-incomplete">?</span>
+    // <span className="sc-cost-incomplete">❔</span>
+    // <span className="sc-cost-incomplete">❓</span>
   );
 
   const alwaysShowLimitedCost = true;
@@ -324,6 +323,7 @@ export const StygianClearsPage: React.FC = () => {
     }
   }, [bosses]);
 
+  // -- just show all the characters without doing any special endpoints maybe?
   // characters seen in this mode/difficulty, for the picker
   useEffect(() => {
     const controller = new AbortController();
@@ -391,7 +391,7 @@ export const StygianClearsPage: React.FC = () => {
           <CustomTable
             // new filters start over from the first page
             key={JSON.stringify(apiFilters)}
-            fetchURL={FETCH_CLEARS_URL}
+            fetchURL={FETCH_STYGIAN_CLEARS_URL}
             fetchParams={apiFilters}
             columns={columns}
             defaultSort="clearedAt"

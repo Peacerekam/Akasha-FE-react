@@ -6,10 +6,10 @@ import {
   CostField,
   MAX_CHARACTERS,
 } from "./clearsFilters";
-import { DIFFICULTY_NAMES } from "../StygianHistoryPage/stygianHistoryUtils";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
 
+import { DIFFICULTY_NAMES } from "../StygianHistoryPage/stygianHistoryUtils";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import { cssJoin } from "../../utils/helpers";
@@ -65,7 +65,7 @@ const CharacterChip: React.FC<CharacterChipProps> = ({
         value={min ?? ""}
         onChange={(event) => setMin(event.target.value)}
       >
-        <option value="">CX</option>
+        <option value="">C#</option>
         {CONSTELLATIONS.map((c) => (
           <option key={c} value={c}>
             C{c}

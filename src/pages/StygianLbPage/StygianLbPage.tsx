@@ -360,7 +360,7 @@ export const StygianLbPage: React.FC = () => {
           <div className="flex-special-container">
             <div
               className="relative block-highlight w-100"
-              style={{ minHeight: 445 }}
+              style={{ minHeight: 425 }}
             >
               <div style={{ padding: "10px 0px 0px 10px", marginBottom: 20 }}>
                 <a
@@ -385,7 +385,7 @@ export const StygianLbPage: React.FC = () => {
                     width: "100%",
                   }}
                 >
-                  <h2>
+                  <h2 style={{ marginTop: 0 }}>
                     {translate("Stygian Onslaught")} {apiVer || "??"}: "
                     {stygianData?.schedule?.name
                       ? translate(stygianData?.schedule?.name)

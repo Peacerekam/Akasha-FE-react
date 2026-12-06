@@ -5,6 +5,7 @@ import {
   FETCH_CATEGORIES_URL_V2,
   FETCH_COLLECTION_SIZE_URL,
   FETCH_SEARCH_USERS_URL,
+  FETCH_STYGIAN_CLEARS_URL,
   FETCH_STYGIAN_LB_URL,
   abortSignalCatcher,
   arrayPushOrSplice,
@@ -119,6 +120,8 @@ const getFixedSortKey = (key: string, fetchURL?: string | null) => {
     characterName: "Character Name",
     element: "Character Element",
     c6: "C6",
+    cost: "Cost",
+    limitedCost: "Limited cost",
   };
 
   return fixKeyMap[key] || key;
@@ -132,6 +135,7 @@ const getCollectionName = (fetchURL: string = "") => {
   const collectionName = {
     [FETCH_ARTIFACTS_URL]: "artifacts",
     [FETCH_STYGIAN_LB_URL]: "stygianLb",
+    [FETCH_STYGIAN_CLEARS_URL]: "stygianBattles",
     [FETCH_LEADERBOARDS_URL]: "charactersLb",
     [FETCH_BUILDS_URL]: "characters",
     [FETCH_ACCOUNTS_URL]: "accounts",
@@ -465,7 +469,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
 
     const getSetData = async () => {
       const response = await axios.get(fetchURL, opts);
-      const { data, totalRowsHash, totalRows } = response.data;
+      const { data, totalRowsHash } = response.data;
 
       setExpandedRows([]);
       // rows are tracked by _id (expanding, keys): fall back to the position
@@ -476,8 +480,6 @@ export const CustomTable: React.FC<CustomTableProps> = ({
         ),
       );
       setTotalRowsHash(totalRowsHash);
-      // endpoints that count rows themselves instead of a totalRowsHash
-      if (typeof totalRows === "number") setTotalRowsCount(totalRows);
     };
 
     await abortSignalCatcher(getSetData);
