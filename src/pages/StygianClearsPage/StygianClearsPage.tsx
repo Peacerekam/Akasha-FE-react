@@ -19,6 +19,12 @@ import {
   parseFilters,
   sanitizeFilters,
 } from "./clearsFilters";
+import {
+  FETCH_STYGIAN_CLEARS_URL,
+  cssJoin,
+  getStygianEnemyPrefix,
+  splitStygianEnemyName,
+} from "../../utils/helpers";
 import { Link, useSearchParams } from "react-router-dom";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
@@ -27,12 +33,6 @@ import {
   StygianCharacter,
   StygianMode,
 } from "../StygianHistoryPage/types";
-import {
-  FETCH_STYGIAN_CLEARS_URL,
-  cssJoin,
-  getStygianEnemyPrefix,
-  splitStygianEnemyName,
-} from "../../utils/helpers";
 import {
   fetchStygianBosses,
   getBossName,
@@ -61,6 +61,9 @@ type ClearRow = StygianBattle & {
   costIncomplete?: boolean; // a weapon is missing from the upload
   runCost: number | null; // the whole run's, all 3 battles
   runLimitedCost: number | null;
+  // the sort field's value plus a random offset, Pagination pages with it
+  // (null on battles uploaded before the offsets)
+  sortValue: number | null;
   // the player's owner object (as on /api/builds), solo only, co-op has none
   owner?: {
     nickname: string | null;
@@ -178,7 +181,7 @@ const CostCell: React.FC<{ row: ClearRow }> = ({ row }) => {
   );
 };
 
-// sortable columns map to the sort fields of /clears (no tie-breaker on them yet)
+// sortable columns map to the sort fields of /clears
 const getColumns = (
   bosses: StygianBossesData | undefined,
   mode: StygianMode,
@@ -192,8 +195,8 @@ const getColumns = (
     name: "Nickname",
     width: "180px",
     // co-op rows have no uids to sort by
-    sortable: mode === "solo",
-    sortField: mode === "solo" ? "playerUids" : undefined,
+    // sortable: mode === "solo",
+    // sortField: mode === "solo" ? "playerUids" : undefined,
     cell: (row) => {
       const uid = row.playerUids?.[0];
       if (row.mode !== "solo" || !uid) {
