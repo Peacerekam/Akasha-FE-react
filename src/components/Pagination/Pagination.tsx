@@ -50,6 +50,11 @@ const accessFieldByString = (item: any, sort: string | null) => {
   return _output as number | string;
 };
 
+// rows can send the exact cursor value of their sort field as sortValue
+// (/stygianHistory/clears: the value plus a random offset), otherwise it's read from the row
+const getCursorValue = (item: any, sort: string | null) =>
+  item?.sortValue ?? accessFieldByString(item, sort);
+
 export const Pagination: React.FC<PaginationProps> = ({
   totalRows = 0,
   pageSize = 0,
@@ -79,7 +84,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   const handleNextPage = () => {
     if (!setParams || isDataLoading) return;
 
-    const nextValue = accessFieldByString(lastItem, sort);
+    const nextValue = getCursorValue(lastItem, sort);
 
     const prefix = order === -1 ? "lt" : "gt";
     const p = nextValue !== "" ? `${prefix}|${nextValue || 0}` : "";
@@ -103,7 +108,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   const handlePreviousPage = () => {
     if (!setParams || isDataLoading) return;
 
-    const nextValue = accessFieldByString(firstItem, sort);
+    const nextValue = getCursorValue(firstItem, sort);
     // const smallerNextValue = isNaN(+nextValue) ? nextValue : (+nextValue).toFixed(2);
 
     const prefix = order === -1 ? "gt" : "lt";
@@ -313,6 +318,8 @@ export const Pagination: React.FC<PaginationProps> = ({
     clearedAt: "Cleared",
     battleTime: "Time",
     scheduleId: "Stygian ID",
+    cost: "Cost",
+    limitedCost: "Limited Cost",
     playerUids: "Player UID"
     // crappy columns
     // "sortableType": "Build Name",
