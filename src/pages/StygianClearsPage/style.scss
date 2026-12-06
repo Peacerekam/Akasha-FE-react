@@ -104,6 +104,10 @@ $sc-field: rgba(0, 0, 0, 0.3);
     }
   }
 
+  .sc-cost-input {
+    width: 56px;
+  }
+
   .sc-character-search {
     position: relative;
 
@@ -186,6 +190,27 @@ $sc-field: rgba(0, 0, 0, 0.3);
         font-size: 12px;
       }
     }
+  }
+
+  .sc-cost {
+    white-space: nowrap;
+  }
+
+  .sc-cost-regular {
+    text-align: right;
+    width: 30px;  
+    display: inline-block;
+  }
+
+  .sc-cost-limited {
+    color: gray;
+    margin-left: 6px;
+    text-align: left;
+  }
+  .sc-cost-incomplete {
+    margin-left: 2px;
+    color: gray;
+    cursor: help;
   }
 
   // TeammatesCompact per team, co-op has two

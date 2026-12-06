@@ -14,7 +14,24 @@ export type ClearsFilters = {
   scheduleId?: number;
   bossId?: string;
   characters: CharacterFilter[];
+  // cost ranges (multiples of 0.5), unset = no limit
+  minCost?: number;
+  maxCost?: number;
+  minLimitedCost?: number;
+  maxLimitedCost?: number;
 };
+
+export const COST_FIELDS = [
+  "minCost",
+  "maxCost",
+  "minLimitedCost",
+  "maxLimitedCost",
+] as const;
+
+export type CostField = (typeof COST_FIELDS)[number];
+
+// the backend's format, "2" or "2.5"
+export const COST_REGEX = /^\d{1,3}(\.\d)?$/;
 
 const CHARACTER_REGEX = /^([A-Za-z][A-Za-z0-9]{0,63})(?::([0-6])(?:-([0-6]))?)?$/;
 
@@ -53,13 +70,18 @@ export const parseFilters = (search: URLSearchParams): ClearsFilters => {
     : undefined;
   const scheduleIdParam = search.get("scheduleId") || "";
 
-  return {
+  const filters: ClearsFilters = {
     mode,
     difficulty,
     scheduleId: /^\d{1,9}$/.test(scheduleIdParam) ? +scheduleIdParam : undefined,
     bossId: search.get("bossId") || undefined,
     characters: parseCharacters(search.get("characters")),
   };
+  for (const field of COST_FIELDS) {
+    const value = search.get(field) || "";
+    if (COST_REGEX.test(value)) filters[field] = +value;
+  }
+  return filters;
 };
 
 // only non-default values go to the URL, so the plain /stygian stays clean
@@ -71,6 +93,9 @@ export const filtersToSearch = (filters: ClearsFilters) => {
   if (filters.bossId) search.set("bossId", filters.bossId);
   if (filters.characters.length) {
     search.set("characters", stringifyCharacters(filters.characters));
+  }
+  for (const field of COST_FIELDS) {
+    if (filters[field] !== undefined) search.set(field, `${filters[field]}`);
   }
   return search;
 };
@@ -99,4 +124,8 @@ export const filtersToApiParams = (filters: ClearsFilters) => ({
   scheduleId: filters.scheduleId,
   bossId: filters.bossId,
   characters: stringifyCharacters(filters.characters) || undefined,
+  minCost: filters.minCost,
+  maxCost: filters.maxCost,
+  minLimitedCost: filters.minLimitedCost,
+  maxLimitedCost: filters.maxLimitedCost,
 });
