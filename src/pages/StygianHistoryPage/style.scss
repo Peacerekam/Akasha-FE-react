@@ -112,6 +112,7 @@ $sh-bright: #5f97a5;
     gap: 14px;
     flex-wrap: wrap;
     margin-bottom: 10px;
+    margin-top: 10px;
 
     h1 {
       margin: 0;
@@ -856,11 +857,15 @@ $sh-bright: #5f97a5;
     }
     h4 {
       margin: 0;
-      color: $sh-red;
       font-size: 16px;
       font-weight: 600;
       margin-left: 5px;
+      color: #d3bc8e;
 
+      &.dire {
+        color: $sh-red;
+      }
+      
       b {
         display: block;
         font-size: 18px;

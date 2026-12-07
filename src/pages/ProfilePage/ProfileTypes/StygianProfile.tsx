@@ -1,20 +1,32 @@
-import "./style.scss";
+import "../style.scss";
+import "../../StygianHistoryPage/style.scss";
 
-import { HeatmapView, PairsView, RematchView, TierView } from "./StatsViews";
+import {
+  HeatmapView,
+  PairsView,
+  RematchView,
+  TierView,
+} from "../../StygianHistoryPage/StatsViews";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { OpenedCharacter, StygianBossesData, StygianPlayerData, StygianRun } from "./types";
+import {
+  OpenedCharacter,
+  StygianBossesData,
+  StygianPlayerData,
+  StygianRun,
+} from "../../StygianHistoryPage/types";
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Spinner, StylizedContentBlock } from "../../components";
-import { cssJoin, getSessionIdFromCookie } from "../../utils/helpers";
+import { GenshinUserCard, Spinner, StylizedContentBlock } from "../../../components";
+import { cssJoin, getSessionIdFromCookie } from "../../../utils/helpers";
 
-import { CharacterBuildModal } from "./CharacterBuildModal";
-import { RunsView } from "./RunsView";
-import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
-import { StygianRanksProvider } from "./stygianRanks";
-import { TitleContext } from "../../context/TitleProvider/TitleProviderContext";
-import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { CharacterBuildModal } from "../../StygianHistoryPage/CharacterBuildModal";
+import { ResponseData } from "../ProfilePage";
+import { RunsView } from "../../StygianHistoryPage/RunsView";
+import { SessionDataContext } from "../../../context/SessionData/SessionDataContext";
+import { StygianRanksProvider } from "../../StygianHistoryPage/stygianRanks";
+import { TitleContext } from "../../../context/TitleProvider/TitleProviderContext";
+import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
-import { fetchStygianBosses } from "./stygianHistoryUtils";
+import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
 
 type Tab = "solo" | "coop" | "tier" | "rematch" | "heat" | "pairs";
 
@@ -34,7 +46,17 @@ type UploadStatus = {
   message: string;
 };
 
-export const StygianHistoryPage: React.FC = () => {
+type StygianProfileProps = {
+  setRelevantProfiles: React.Dispatch<React.SetStateAction<any[]>>;
+  setIsFetchingProfiles: React.Dispatch<React.SetStateAction<boolean>>;
+  setResponseData: React.Dispatch<React.SetStateAction<ResponseData>>;
+};
+
+export const StygianProfile: React.FC<StygianProfileProps> = ({
+  setRelevantProfiles,
+  setIsFetchingProfiles,
+  setResponseData,
+}) => {
   const [playerData, setPlayerData] = useState<StygianPlayerData>();
   const [bosses, setBosses] = useState<StygianBossesData>();
   const [isLoading, setIsLoading] = useState(true);
@@ -44,6 +66,8 @@ export const StygianHistoryPage: React.FC = () => {
   // undefined = still fetching, null = no namecard
   const [namecardURL, setNamecardURL] = useState<string | null>();
   const [nickname, setNickname] = useState<string>();
+  // undefined = still fetching, null = no Akasha profile for this UID
+  const [account, setAccount] = useState<any | null>();
 
   const uploadInput = useRef<HTMLInputElement>(null);
 
@@ -112,6 +136,7 @@ export const StygianHistoryPage: React.FC = () => {
     if (!uid) return;
     setNamecardURL(undefined);
     setNickname(undefined);
+    setAccount(undefined);
     const controller = new AbortController();
     axios
       .get(`/api/user/${encodeURIComponent(uid)}`, {
@@ -120,6 +145,10 @@ export const StygianHistoryPage: React.FC = () => {
       })
       .then((response) => {
         const account = response.data?.data?.account;
+        // only the account: an error here (no Akasha profile) shouldn't
+        // replace the records with ProfilePage's error screen
+        setResponseData({ account: account || null });
+        setAccount(account || null);
         setNickname(account?.playerInfo?.nickname || undefined);
         const nameCardLink: string | undefined = account?.nameCardLink;
         const namecardIcon = nameCardLink?.split("/").slice(-1)[0].split(".")[0];
@@ -130,7 +159,29 @@ export const StygianHistoryPage: React.FC = () => {
         );
       })
       .catch(() => {
-        if (!controller.signal.aborted) setNamecardURL(null);
+        if (controller.signal.aborted) return;
+        setNamecardURL(null);
+        setAccount(null);
+      });
+    return () => controller.abort();
+  }, [uid]);
+
+  // profile selector above the page, same as on /profile/:uid
+  useEffect(() => {
+    if (!uid) return;
+    setIsFetchingProfiles(true);
+    const controller = new AbortController();
+    axios
+      .get(`/api/getRelevantProfiles/${encodeURIComponent(uid)}`, {
+        signal: controller.signal,
+        headers: { Authorization: `Bearer ${getSessionIdFromCookie()}` },
+      })
+      .then((response) => {
+        setRelevantProfiles(response.data?.data || []);
+        setIsFetchingProfiles(false);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setIsFetchingProfiles(false);
       });
     return () => controller.abort();
   }, [uid]);
@@ -141,9 +192,9 @@ export const StygianHistoryPage: React.FC = () => {
 
   useEffect(() => {
     setTimeout(() => {
-      setTitle(`${uid} - ${translate("Stygian Onslaught")} | Akasha System`);
+      setTitle(`${nickname || "?"} - ${translate("Stygian Onslaught")} | Akasha System`);
     }, 0);
-  }, [uid, translate]);
+  }, [nickname, translate]);
 
   const soloRuns = playerData?.solo || [];
   const coopRuns = playerData?.coop || [];
@@ -298,12 +349,18 @@ export const StygianHistoryPage: React.FC = () => {
       <div id="content-container" className="w-100">
         <div className="content-block w-100 stygian-history-page">
           <StylizedContentBlock
-            // @TODO: ill unlock gradient variant later when i add more UI
-            // variant="gradient"
+            variant="gradient"
             revealCondition={!isLoading && namecardURL !== undefined}
             overrideImage={namecardURL || undefined}
           />
           <div className="relative sh-inner">
+            {account !== null && (
+              <div className="flex profile-header-wrapper">
+                <div className="flex gap-10 profile-header">
+                  <GenshinUserCard accountData={{ account }} />
+                </div>
+              </div>
+            )}
             <header className="sh-header">
               <h1>
                 {translate("Stygian Onslaught")} records

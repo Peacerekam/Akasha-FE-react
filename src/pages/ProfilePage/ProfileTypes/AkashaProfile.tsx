@@ -112,7 +112,11 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   const [bindTime, setBindTime] = useState<number>();
   const [refreshTime, setRefreshTime] = useState<number>();
   const [enkaError, setEnkaError] = useState<TitleAndDescription>();
-  const [_relevantProfiles, _setRelevantProfiles] = useState<any[]>([]);
+  // null = not fetched yet: keeps the parent's list (and the selector) as is
+  // when switching to this profile type from another one
+  const [_relevantProfiles, _setRelevantProfiles] = useState<any[] | null>(
+    null,
+  );
   const [_isFetchingProfiles, _setIsFetchingProfiles] = useState(false);
   const [responseData, _setResponseData] = useState<ResponseData>({
     account: null,
@@ -954,7 +958,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   );
 
   const relevantProfilesQuery = useMemo(() => {
-    const _uids = _relevantProfiles
+    const _uids = (_relevantProfiles || [])
       .map((x) => x.uid)
       .filter((x) => !x.startsWith("@"));
     return uidsToQuery(_uids);
@@ -1038,7 +1042,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   }, [displayBindMessage]);
 
   useEffect(() => {
-    // if (relevantProfiles.length === 0) return;
+    if (_relevantProfiles === null) return;
     setRelevantProfiles(_relevantProfiles);
   }, [_relevantProfiles]);
 

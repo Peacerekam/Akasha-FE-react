@@ -8,7 +8,6 @@ import {
   LeaderboardsPage,
   ProfilePage,
   StygianClearsPage,
-  StygianHistoryPage,
   StygianLbPage,
 } from "./pages";
 import {
@@ -116,7 +115,7 @@ const appRoutes: {
   { path: "/leaderboards/stygian/", Element: StygianLbPage },
   { path: "/leaderboards/stygian/:version", Element: StygianLbPage },
   { path: "/stygian", Element: StygianClearsPage },
-  { path: "/stygian/u/:uid", Element: StygianHistoryPage },
+  { path: "/stygian/u/:uid", Element: ProfilePage, props: { profileType: "stygian" } },
   { path: "/leaderboards/:calculationId", Element: LeaderboardsPage },
   { path: "/leaderboards/:calculationId/:variant", Element: LeaderboardsPage },
   { path: "/settings", Element: SettingsPage },
