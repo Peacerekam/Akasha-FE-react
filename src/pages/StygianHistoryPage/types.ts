@@ -164,4 +164,9 @@ export type StygianGearWeapon = {
 export type StygianGear = {
   weapon: StygianGearWeapon | null;
   artifacts: any[];
+  // gear of the battle Irminsul could not attribute that fits this character's
+  // empty slots (weapons: only when the weapon is missing, and only ones the
+  // character can wield; artifacts: only of the slots that are empty); sent
+  // only when a slot is empty
+  unassignedGear?: { weapons: StygianGearWeapon[]; artifacts: any[] };
 };

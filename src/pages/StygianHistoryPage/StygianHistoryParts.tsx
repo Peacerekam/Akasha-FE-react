@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { AssetFallback } from "../../components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -139,23 +140,45 @@ type ModalProps = {
   onClose: () => void;
   children: React.ReactNode;
   className?: string;
+  // opened from another StygianModal: drawn over it, Escape closes only this
+  // one and closing it keeps the body scroll lock of the parent
+  nested?: boolean;
 };
 
-export const StygianModal: React.FC<ModalProps> = ({ title, onClose, children, className }) => {
+// The wrapper element of the StygianModal a component is rendered in. A nested
+// modal mounts into it, next to the parent's .modal: in the parent wrapper's
+// stacking context it is always on top, whatever the DOM order of portals in
+// <body> (the outer modal is often portaled there too, with the same z-index).
+const ModalHostContext = React.createContext<HTMLElement | null>(null);
+
+export const StygianModal: React.FC<ModalProps> = ({
+  title,
+  onClose,
+  children,
+  className,
+  nested,
+}) => {
+  const host = useContext(ModalHostContext);
+  const [wrapper, setWrapper] = useState<HTMLDivElement | null>(null);
+
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      // the nested modal listens in the capture phase, before its parent
+      if (nested) event.stopImmediatePropagation();
+      onClose();
     };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [onClose]);
+    window.addEventListener("keydown", handleKey, nested);
+    return () => window.removeEventListener("keydown", handleKey, nested);
+  }, [onClose, nested]);
 
   // applyModalBodyStyle (called by openers) locks body scroll; release it on close
-  useEffect(() => revertModalBodyStyle, []);
+  useEffect(() => (nested ? undefined : revertModalBodyStyle), [nested]);
 
-  return (
+  const modal = (
     <div
-      className="modal-wrapper"
+      ref={setWrapper}
+      className={nested ? "modal-wrapper sh-modal-nested" : "modal-wrapper"}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -167,8 +190,12 @@ export const StygianModal: React.FC<ModalProps> = ({ title, onClose, children, c
             <FontAwesomeIcon className="filter-icon" icon={faX} size="1x" />
           </button>
         </div>
-        <div className="modal-content">{children}</div>
+        <ModalHostContext.Provider value={wrapper}>
+          <div className="modal-content">{children}</div>
+        </ModalHostContext.Provider>
       </div>
     </div>
   );
+
+  return nested ? createPortal(modal, host || document.body) : modal;
 };
