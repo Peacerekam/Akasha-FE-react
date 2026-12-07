@@ -6,9 +6,13 @@ import {
 } from "./StygianHistoryParts";
 import {
   FETCH_BUILDS_URL,
+  applyModalBodyStyle,
   ascensionToLevel,
+  cssJoin,
   delay,
+  equipTypeOrder,
   getArtifactsInOrder,
+  getRelativeCoords,
   getSessionIdFromCookie,
   isPercent,
 } from "../../utils/helpers";
@@ -110,6 +114,32 @@ const SavedBuildCard: React.FC<{ build: any }> = ({ build }) => {
   );
 };
 
+const SLOT_NAMES: Record<string, string> = {
+  EQUIP_BRACER: "Flower",
+  EQUIP_NECKLACE: "Plume",
+  EQUIP_SHOES: "Sands",
+  EQUIP_RING: "Goblet",
+  EQUIP_DRESS: "Circlet",
+};
+
+// an empty gear slot that has unassigned gear of the battle that could fit it
+const CandidatesButton: React.FC<{ count: number; onClick: () => void, type?: string }> = ({
+  count,
+  onClick,
+  type,
+}) => (
+  <button
+    className={cssJoin(["sh-candidates-btn", type || ""])}
+    onClick={(event) => {
+      onClick();
+      // the modal reveal animation starts from the click
+      applyModalBodyStyle(getRelativeCoords(event));
+    }}
+  >
+    {count} possible {count === 1 ? "match" : "matches"}
+  </button>
+);
+
 // the weapon as the character card shows it
 const WeaponBlock: React.FC<{ weapon: StygianGearWeapon }> = ({ weapon }) => {
   const { translate, language } = useStygianTranslate();
@@ -174,11 +204,14 @@ const WeaponBlock: React.FC<{ weapon: StygianGearWeapon }> = ({ weapon }) => {
   );
 };
 
-// the artifacts as the /builds page's expanded rows show them
-const GearArtifacts: React.FC<{ artifacts: any[]; characterName: string }> = ({
-  artifacts,
-  characterName,
-}) => {
+// the artifacts as the /builds page's expanded rows show them; an empty slot
+// with candidates (unassigned gear of the battle) opens them on click
+const GearArtifacts: React.FC<{
+  artifacts: any[];
+  characterName: string;
+  candidates?: any[];
+  onShowCandidates?: (equipType: string) => void;
+}> = ({ artifacts, characterName, candidates = [], onShowCandidates }) => {
   const row = { name: characterName };
   const ordered = getArtifactsInOrder(artifacts, true);
   // a second artifact of the same slot (should not happen) is shown after the rest
@@ -187,16 +220,68 @@ const GearArtifacts: React.FC<{ artifacts: any[]; characterName: string }> = ({
   return (
     <div className="sh-gear-artifacts">
       <div className="artifacts-row">
-        {[...ordered, ...extra].map((artifact) => (
+        {[...ordered, ...extra].map((artifact, i) => {
+          // getArtifactsInOrder fills empty slots in equipTypeOrder
+          const emptySlot = artifact.equipType ? null : equipTypeOrder[i];
+          const count = emptySlot
+            ? candidates.filter((c) => c.equipType === emptySlot).length
+            : 0;
+          return (
+            <div className="sh-gear-artifact" key={artifact._id}>
+              <CompactArtifact artifact={artifact} row={row} />
+              {artifact.attribution && artifact.attribution !== "snapshot" && (
+                <AttributionTag attribution={artifact.attribution} />
+              )}
+              {emptySlot && count > 0 && onShowCandidates && (
+                <CandidatesButton count={count} onClick={() => onShowCandidates(emptySlot)} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// the unassigned gear of the battle that could have been in one empty slot
+type CandidatesSlot = { kind: "weapon" } | { kind: "artifact"; equipType: string };
+
+const CandidatesModal: React.FC<{
+  slot: CandidatesSlot;
+  gear: StygianGear;
+  characterName: string;
+  onClose: () => void;
+}> = ({ slot, gear, characterName, onClose }) => {
+  const isWeapon = slot.kind === "weapon";
+  const title = isWeapon ? "Weapon" : SLOT_NAMES[slot.equipType] || "Artifact";
+  const weapons = isWeapon ? gear.unassignedGear?.weapons || [] : [];
+  const artifacts =
+    slot.kind === "artifact"
+      ? (gear.unassignedGear?.artifacts || []).filter((a) => a.equipType === slot.equipType)
+      : [];
+
+  return (
+    <StygianModal
+      nested
+      title={`Possible ${title.toLowerCase()} matches`}
+      onClose={onClose}
+      className="sh-modal-candidates"
+    >
+      <div className="sh-build-note">
+        {isWeapon ? "Weapons" : "Artifacts"} used in this battle that Irminsul could not attribute
+        to a character. Any of these could have been in this slot.
+      </div>
+      <div className="sh-candidates">
+        {weapons.map((weapon, i) => (
+          <WeaponBlock key={`${weapon.key}-${i}`} weapon={weapon} />
+        ))}
+        {artifacts.map((artifact) => (
           <div className="sh-gear-artifact" key={artifact._id}>
-            <CompactArtifact artifact={artifact} row={row} />
-            {artifact.attribution && artifact.attribution !== "snapshot" && (
-              <AttributionTag attribution={artifact.attribution} />
-            )}
+            <CompactArtifact artifact={artifact} row={{ name: characterName }} />
           </div>
         ))}
       </div>
-    </div>
+    </StygianModal>
   );
 };
 
@@ -213,6 +298,7 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
   const gear = useStygianGear(battleId, character.avatarId);
   const closest = useClosestBuild(character, uid);
   const closestBuild = useSavedBuild(uid, closest?.build.md5);
+  const [candidatesSlot, setCandidatesSlot] = useState<CandidatesSlot | null>(null);
 
   const gearAttributions = [
     character.weapon?.attribution,
@@ -227,21 +313,45 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
     if (gear === undefined) return <Spinner />;
     if (!gear) return <p className="sh-muted">Could not load the gear.</p>;
     const ordered = getArtifactsInOrder(gear.artifacts, true);
+    const weaponCandidates = gear.unassignedGear?.weapons || [];
+    const artifactCandidates = gear.unassignedGear?.artifacts || [];
     return (
       <>
         <div className="sh-weapon-artifacts-wrapper">
           {gear.weapon ? (
             <WeaponBlock weapon={gear.weapon} />
+          ) : weaponCandidates.length > 0 ? (
+            <div className="sh-weapon-card sh-weapon-empty">
+              <div className="sh-muted">Weapon could not be matched.</div>
+              <CandidatesButton
+                count={weaponCandidates.length}
+                onClick={() => setCandidatesSlot({ kind: "weapon" })}
+                type="weapon"
+              />
+            </div>
           ) : (
             <div className="sh-muted">Weapon could not be matched.</div>
           )}
-          {gear.artifacts.length > 0 ? (
-            <GearArtifacts artifacts={gear.artifacts} characterName={character.name} />
+          {gear.artifacts.length > 0 || artifactCandidates.length > 0 ? (
+            <GearArtifacts
+              artifacts={gear.artifacts}
+              characterName={character.name}
+              candidates={artifactCandidates}
+              onShowCandidates={(equipType) => setCandidatesSlot({ kind: "artifact", equipType })}
+            />
           ) : (
             <div className="sh-muted">Artifacts could not be matched.</div>
           )}
         </div>
         <RollList artifacts={ordered} character={character.name} />
+        {candidatesSlot && (
+          <CandidatesModal
+            slot={candidatesSlot}
+            gear={gear}
+            characterName={character.name}
+            onClose={() => setCandidatesSlot(null)}
+          />
+        )}
       </>
     );
   };

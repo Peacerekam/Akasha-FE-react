@@ -1203,6 +1203,8 @@ $sh-bright: #5f97a5;
   .sh-muted {
     color: $sh-dim;
     font-size: 13px;
+    margin: 0 10px;
+    opacity: 0.65;
   }
   .sh-block {
     display: block;
@@ -1452,11 +1454,72 @@ $sh-bright: #5f97a5;
   .sh-gear-artifact {
     position: relative;
 
+    .compact-artifact  {
+      font-size: 16px;
+    }
+
     > .sh-tag {
       position: absolute;
       top: 4px;
       right: 4px;
       z-index: 2;
+    }
+
+    // over the empty slot's "×"
+    > .sh-candidates-btn {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+  }
+
+  // an empty weapon slot with candidates, in the weapon card's frame
+  .sh-weapon-card.sh-weapon-empty {
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  .sh-candidates-btn {
+    white-space: nowrap;
+    cursor: pointer;
+    font-size: 12px;
+    color: orange;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(orange, 0.6);
+    border-radius: 5px;
+    padding: 3px 8px;
+
+    &:hover {
+      background: rgba(orange, 0.15);
+      border-color: orange;
+    }
+
+    &.weapon {
+      position: absolute;
+      bottom: 7px;
+    }
+  }
+
+  // the candidates of one empty slot
+  &.sh-modal-candidates {
+    width: min(1000px, 94vw);
+  }
+
+  .sh-candidates {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 12px;
+
+    .sh-weapon-card {
+      align-self: auto;
     }
   }
 
