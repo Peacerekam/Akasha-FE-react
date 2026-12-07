@@ -542,14 +542,14 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
   const groups = useMemo(() => getRematches(runs), [runs]);
   const { translate, language } = useStygianTranslate();
 
-  let faster = 0;
-  let slower = 0;
-  for (const group of groups) {
-    const first = group.fights[0].battle.battleTime;
-    const last = group.fights[group.fights.length - 1].battle.battleTime;
-    if (last < first) faster++;
-    else if (last > first) slower++;
-  }
+  // let faster = 0;
+  // let slower = 0;
+  // for (const group of groups) {
+  //   const first = group.fights[0].battle.battleTime;
+  //   const last = group.fights[group.fights.length - 1].battle.battleTime;
+  //   if (last < first) faster++;
+  //   else if (last > first) slower++;
+  // }
 
   return (
     <>
@@ -557,11 +557,11 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
         <span>Rematches · same boss, different version (solo)</span>
         <span>{groups.length} bosses</span>
       </div>
-      <p className="sh-note">
+      {/* <p className="sh-note">
         {faster} faster on the latest attempt than the first, {slower} slower. Bars are
         battle time out of the {BATTLE_TIME_LIMIT}s limit; gold is the best attempt.
         Change is against the previous attempt. Click a row to open that cycle.
-      </p>
+      </p> */}
       <div className="sh-rematches">
         {groups.map((group) => {
           const times = group.fights.map((f) => f.battle.battleTime);
@@ -579,7 +579,7 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                 <div className="sh-boss small">
                   <BossIcon boss={group.boss} />
                 </div>
-                <h4>
+                <h4 className={group.difficulty === 6 ? "dire" : ""}>
                   <b>{baseName}</b>
                   {nameCont && <span className="sh-boss-subname">{nameCont}</span>}
                 </h4>

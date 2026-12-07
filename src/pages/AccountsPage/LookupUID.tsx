@@ -34,7 +34,7 @@ import FriendshipIcon from "../../assets/icons/Item_Companionship_EXP.png";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { TableColumn } from "../../types/TableColumn";
-import { TitleAndDescription } from "../ProfilePage/PageTypes/AkashaProfile";
+import { TitleAndDescription } from "../ProfilePage/ProfileTypes/AkashaProfile";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
 import debounce from "lodash/debounce";

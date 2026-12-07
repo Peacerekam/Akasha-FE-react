@@ -12,12 +12,15 @@ import { cssJoin } from "../../utils/helpers";
 
 type ProfileSelectorProps = {
   uid?: string;
+  // the page is /stygian/u/:uid (its tile shares the uid with the Akasha one)
+  isStygian?: boolean;
   profiles: any[];
   isFetchingProfiles: boolean;
 };
 
 export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
   uid,
+  isStygian: isStygianPage = false,
   profiles,
   isFetchingProfiles,
 }) => {
@@ -31,14 +34,17 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
     const pageUID = ("" + uid).toLowerCase();
     const defaultUID = profile?.defaultProfile?.toLowerCase();
 
-    const isActive = profileUID === pageUID;
-    const isDefault = profileUID === defaultUID;
+    const isStygian = !!profile?.isStygian;
+    const isActive = profileUID === pageUID && isStygian === isStygianPage;
+    const isDefault = profileUID === defaultUID && !isStygian;
 
     const isCombined = ("" + handle).startsWith("@");
     const isHoyolab = ("" + handle).startsWith("!");
 
-    const isEnkaProfile = !isCombined && !isHoyolab && isNaN(+handle);
-    const isAkashaProfile = !isEnkaProfile && !isCombined && !isHoyolab;
+    const isEnkaProfile =
+      !isStygian && !isCombined && !isHoyolab && isNaN(+handle);
+    const isAkashaProfile =
+      !isStygian && !isEnkaProfile && !isCombined && !isHoyolab;
     const isPatreon = profile?.patreon?.active;
 
     const classNamesItemWrapper = cssJoin([
@@ -60,8 +66,9 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
       // isActive ? "current-profile" : "",
     ]);
 
-    const _count = profile.buildsCount || 0;
-    const _buildsStr = `${_count} build${_count === 1 ? "" : "s"}`;
+    const _count = profile.buildsCount || profile?.stygianRunsCount || 0;
+    const _type = isStygian ? "run" : "build";
+    const _countStr = `${_count} ${_type}${_count === 1 ? "" : "s"}`;
 
     const displayAvatarLink = profile?.displayAvatarLink;
 
@@ -75,10 +82,12 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
       "--name-card-url-pfp": `url(${upscaledNamecardBg})`,
     } as React.CSSProperties;
 
+    const stygianIcon = isStygian ? `https://enka.network/ui/UI_LeyLineChallenge_Medal_${profile?.stygianHighestDifficulty}.png` : null;
+
     return (
       <Link
-        key={profile.uid}
-        to={`/profile/${handle}`}
+        key={`${profile.uid}${isStygian ? "s" : ""}`}
+        to={isStygian ? `/stygian/u/${handle}` : `/profile/${handle}`}
         className="profile-selector-tile"
         state={{ preventSpinner: true }}
       >
@@ -125,17 +134,21 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
                     <img
                       alt=""
                       className="profile-pfp"
-                      src={displayAvatarLink}
+                      src={stygianIcon || displayAvatarLink}
                     />
                   )}
                 </div>
               )}
-              {isHoyolab ? "" : label}
+              {isHoyolab
+                ? ""
+                : isStygian
+                  ? profile?.playerInfo?.nickname
+                  : label}
             </div>
           </div>
           <div className="responsive-p2">
             <LastUpdated
-              lastProfileUpdate={profile?.lastProfileUpdate}
+              lastProfileUpdate={profile?.stygianLastUploadedAt || profile?.lastProfileUpdate}
               // label="last update"
               // format="rawText"
             />
@@ -143,10 +156,12 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
               {isCombined ? "Combined" : ""}
               {isEnkaProfile ? "Enka.Network" : ""}
               {isAkashaProfile ? "Akasha System" : ""}
+              {isStygian ? "Stygian Onslaught" : ""}
               {isHoyolab ? <img alt="HoYoLAB" src={HoYoLAB} /> : ""}
             </div>
-            {profile?.buildsCount !== null && (
-              <div className="profile-type">{_buildsStr}</div>
+            {_count !== null && (
+              <div className="profile-type">{_countStr}</div>
+              // @TODO: maybe show how many stygian cycles are on the profile
             )}
             {/* <div className="profile-type">99 artifacts</div> */}
           </div>

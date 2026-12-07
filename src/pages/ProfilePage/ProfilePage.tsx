@@ -3,9 +3,10 @@ import "./style.scss";
 import { ProfileSelector, StylizedContentBlock } from "../../components";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 
-import { AkashaProfile } from "./PageTypes/AkashaProfile";
+import { AkashaProfile } from "./ProfileTypes/AkashaProfile";
 import { HoverElementContext } from "../../context/HoverElement/HoverElementContext";
-import { HoyolabProfile } from "./PageTypes/HoyolabProfile";
+import { HoyolabProfile } from "./ProfileTypes/HoyolabProfile";
+import { StygianProfile } from "./ProfileTypes/StygianProfile";
 import axios from "axios";
 import { cssJoin } from "../../utils/helpers";
 import { useParams } from "react-router-dom";
@@ -22,7 +23,12 @@ export type ResponseData = {
   error?: TitleAndDescription;
 };
 
-export const ProfilePage: React.FC = () => {
+type ProfilePageProps = {
+  // set by the route; "!uid" profiles are HoYoLAB, anything else is Akasha
+  profileType?: "stygian";
+};
+
+export const ProfilePage: React.FC<ProfilePageProps> = ({ profileType }) => {
   const [relevantProfiles, setRelevantProfiles] = useState<any[]>([]);
   const [isFetchingProfiles, setIsFetchingProfiles] = useState(false);
   const [responseData, setResponseData] = useState<ResponseData>({
@@ -38,7 +44,8 @@ export const ProfilePage: React.FC = () => {
   const { uid } = useParams();
   const { hoverElement } = useContext(HoverElementContext);
 
-  const isHoyolab = uid?.startsWith("!");
+  const isStygian = profileType === "stygian";
+  const isHoyolab = !isStygian && !!uid?.startsWith("!");
 
   const namecardIcon = responseData?.account?.nameCardLink?.split("/").slice(-1)[0].split(".")[0];
   const upscaledNamecardBg = `${axios.defaults.baseURL}/public/genshin_namecards/1280/${namecardIcon}.jpg`;
@@ -52,13 +59,13 @@ export const ProfilePage: React.FC = () => {
   } as React.CSSProperties;
 
   const hideSelector = useMemo(() => {
-    const profilesWithBuilds = relevantProfiles.filter((profile) => {
+    const profilesWithCounts = relevantProfiles.filter((profile) => {
       if (uid === profile.uid) return true;
-      const _count = profile.buildsCount || 0;
+      const _count = (profile?.buildsCount || profile?.stygianRunsCount) || 0;
       return _count > 0;
     });
 
-    return profilesWithBuilds.length < 3;
+    return profilesWithCounts.length < 2;
   }, [uid, relevantProfiles]);
 
   useEffect(() => {
@@ -67,7 +74,8 @@ export const ProfilePage: React.FC = () => {
     setTipMessage(undefined);
     setIsFetchingProfiles(false);
     setResponseData({ account: null });
-  }, [uid]);
+    // /profile/:uid <-> /stygian/u/:uid keeps this component mounted
+  }, [uid, profileType]);
 
   if (responseData.error) {
     return (
@@ -114,6 +122,7 @@ export const ProfilePage: React.FC = () => {
           />
           <ProfileSelector
             uid={uid}
+            isStygian={isStygian}
             profiles={relevantProfiles}
             isFetchingProfiles={isFetchingProfiles}
           />
@@ -122,7 +131,9 @@ export const ProfilePage: React.FC = () => {
         <div style={{ marginTop: 30 }} />
       )}
 
-      {isHoyolab ? (
+      {isStygian ? (
+        <StygianProfile {...profilePageProps} />
+      ) : isHoyolab ? (
         <HoyolabProfile {...profilePageProps} />
       ) : (
         <AkashaProfile {...profilePageProps} />
