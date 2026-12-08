@@ -24,6 +24,7 @@ import {
   StygianRun,
 } from "./types";
 import { RankBadge, RankModeToggle } from "./stygianRanks";
+import React, { useEffect, useRef } from "react";
 import {
   applyModalBodyStyle,
   artifactIdFromIcon,
@@ -32,7 +33,6 @@ import {
 } from "../../utils/helpers";
 
 import { AssetFallback } from "../../components";
-import React from "react";
 import { STAT_KEYS } from "../../components/StatIcon";
 
 // active artifact set effects, shown in the bottom right of the portrait
@@ -146,12 +146,27 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, mode, onOpen }
   );
 };
 
+// 16160888 -> "16.2M", for the narrowest layout (see style.scss)
+const formatCompact = (value: number, language: string) => {
+  const options: Intl.NumberFormatOptions = {
+    notation: "compact",
+    maximumSignificantDigits: 3,
+  };
+  try {
+    return new Intl.NumberFormat(language, options).format(value);
+  } catch {
+    return new Intl.NumberFormat("en", options).format(value);
+  }
+};
+
 const DamageStat: React.FC<{
   label: string;
   stat: StygianDamageStat;
   battle: StygianBattle;
 }> = ({ label, stat, battle }) => {
+  const { language } = useStygianTranslate();
   const character = findBattleCharacter(battle, stat?.avatarId);
+  const value = stat?.value;
   return (
     <div>
       <MiniCharacter
@@ -160,7 +175,12 @@ const DamageStat: React.FC<{
         icon={character?.sideIcon || character?.icon}
       />
       <b>{label}</b>
-      <i>{stat?.value}</i>
+      <i title={typeof value === "number" ? String(value) : undefined}>
+        <span className="sh-stat-full">{value}</span>
+        {typeof value === "number" && (
+          <span className="sh-stat-compact">{formatCompact(value, language)}</span>
+        )}
+      </i>
     </div>
   );
 };
@@ -178,7 +198,7 @@ export const BattleSection: React.FC<{
     : battle.teams;
 
   return (
-    <section className="sh-battlefield">
+    <section className={cssJoin(["sh-battlefield", isCoop ? "coop" : "solo"])}>
       <h3 className={battle.difficulty >= 6 ? "dire" : ""}>
         <span>
           {translate("Battlefield")} {battle.battlefield}
@@ -195,7 +215,12 @@ export const BattleSection: React.FC<{
         </div>
         <div className="sh-teams">
           {teams.map((team, i) => (
-            <div className="sh-team" key={i}>
+            <div
+              className="sh-team"
+              key={i}
+              // one column per character in the narrow layout
+              style={{ "--team-size": team.characters.length } as React.CSSProperties}
+            >
               {isCoop && (
                 <div className="sh-team-who">
                   {team.isPlayer === undefined
@@ -260,16 +285,37 @@ export const RunsView: React.FC<RunsViewProps> = ({
   onOpenCharacter,
 }) => {
   const { translate } = useStygianTranslate();
+  const listRef = useRef<HTMLElement>(null);
+
+  // on narrow screens the list is a sideways strip: keep the selected season
+  // in view (scrolling only the strip, not the page)
+  useEffect(() => {
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>(".sh-run-item.active");
+    if (!list || !active || list.scrollWidth <= list.clientWidth) return;
+    const listRect = list.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    list.scrollTo({
+      left:
+        list.scrollLeft +
+        activeRect.left -
+        listRect.left -
+        (listRect.width - activeRect.width) / 2,
+      behavior: "smooth",
+    });
+  }, [runs, selectedIndex]);
+
   if (!runs.length) {
     return <p className="sh-muted sh-empty">No {mode === "solo" ? "solo" : "co-op"} records.</p>;
   }
 
   const run = runs[selectedIndex] || runs[0];
   const version = getVersion(bosses, run);
+  const modeLabel = mode === "solo" ? "Solo" : "Co-Op";
 
   return (
     <div className="sh-runs">
-      <nav className="sh-run-list">
+      <nav className="sh-run-list" ref={listRef}>
         {runs.map((r, i) => {
           const v = getVersion(bosses, r);
           return (
@@ -291,13 +337,15 @@ export const RunsView: React.FC<RunsViewProps> = ({
         })}
       </nav>
       <div className="sh-run-detail">
-        {mode === "solo" && <RankModeToggle />}
         <div className="sh-run-header">
           <span>
-            Stygian Onslaught{version ? ` · Version ${version}` : ""} ·{" "}
-            {mode === "solo" ? "Solo" : "Co-Op"}
+            Stygian Onslaught{version ? ` · Version ${version}` : ""}
+            <span className="sh-run-mode-wide"> · {modeLabel}</span>
           </span>
-          <span>{getSeasonMonth(bosses, run)}</span>
+          <span>
+            {getSeasonMonth(bosses, run)}
+            <span className="sh-run-mode-narrow"> · {modeLabel}</span>
+          </span>
         </div>
         <div className="sh-best">
           <span>{translate("Best Record")}</span>
@@ -313,6 +361,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
             onOpenCharacter={onOpenCharacter}
           />
         ))}
+        {mode === "solo" && <RankModeToggle />}
       </div>
     </div>
   );

@@ -22,11 +22,17 @@ import {
 } from "../../StygianHistoryPage/types";
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
+  StygianShareHeader,
+  StygianShareModal,
+  renderStygianShareImage,
+} from "../../StygianHistoryPage/StygianShare";
+import {
   applyModalBodyStyle,
   cssJoin,
   getRelativeCoords,
   getSessionIdFromCookie,
 } from "../../../utils/helpers";
+import { faShareNodes, faUpload } from "@fortawesome/free-solid-svg-icons";
 import { useParams, useSearchParams } from "react-router-dom";
 
 import { CharacterBuildModal } from "../../StygianHistoryPage/CharacterBuildModal";
@@ -38,13 +44,7 @@ import { StygianRanksProvider } from "../../StygianHistoryPage/stygianRanks";
 import { TitleContext } from "../../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
-import { faShareNodes, faUpload } from "@fortawesome/free-solid-svg-icons";
 import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
-import {
-  StygianShareHeader,
-  StygianShareModal,
-  renderStygianShareImage,
-} from "../../StygianHistoryPage/StygianShare";
 
 type Tab = "solo" | "coop" | "tier" | "rematch" | "heat" | "pairs";
 
@@ -332,8 +332,10 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     }
   };
 
+  const isRenderingShare = !!share && !share.blob && !share.error;
+
   // same floating icon buttons as the top right of /profile/:uid
-  // (last upload for everyone, the upload button for the owner only)
+  // (last upload and share for everyone, the upload button for the owner only)
   const floatingButtons = (
     <div className="floating-profile-buttons-wrapper">
       <div className="floating-profile-buttons">
@@ -353,6 +355,15 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
               onChange={(event) => handleUpload(event.target.files)}
             />
           </label>
+        )}
+        {hasRecords && (
+          <div
+            title="Share this tab as an image"
+            className={cssJoin(["floating-button", isRenderingShare ? "disable-btn" : ""])}
+            onClick={handleShare}
+          >
+            <FontAwesomeIcon icon={faShareNodes} size="1x" />
+          </div>
         )}
       </div>
     </div>
@@ -419,12 +430,17 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     }
   })();
 
+  const contentBlockClassNames = cssJoin([
+    "content-block w-100 stygian-history-page",
+    account?.patreon?.active ? "patreon-profile" : "",
+  ]);
+
   return (
     <div>
       {floatingButtons}
       <div className="flex">
         <div id="content-container" className="w-100">
-          <div className="content-block w-100 stygian-history-page">
+          <div className={contentBlockClassNames}>
             <StylizedContentBlock
               variant="gradient"
               revealCondition={!isLoading && namecardURL !== undefined}
@@ -441,28 +457,17 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
               {uploadStatusMessage}
               <header className="sh-header">
                 {hasRecords && (
-                  <>
-                    <div className="sh-tabs">
-                      {visibleTabs.map(({ tab: t, label }) => (
-                        <button
-                          key={t}
-                          className={cssJoin([t === tab ? "active" : ""])}
-                          onClick={() => selectTab(t)}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      className="sh-share-btn"
-                      title="Share this tab as an image"
-                      disabled={!!share && !share.blob && !share.error}
-                      onClick={handleShare}
-                    >
-                      <FontAwesomeIcon icon={faShareNodes} />
-                      Share
-                    </button>
-                  </>
+                  <div className="sh-tabs">
+                    {visibleTabs.map(({ tab: t, label }) => (
+                      <button
+                        key={t}
+                        className={cssJoin([t === tab ? "active" : ""])}
+                        onClick={() => selectTab(t)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </header>
               <div ref={shareTarget}>

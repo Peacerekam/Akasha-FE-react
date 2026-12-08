@@ -230,68 +230,70 @@ export const TierView: React.FC<StatsViewProps> = ({
 
   return (
     <>
-      <div className="sh-view-header">
+      {/* <div className="sh-view-header">
         <span>
           Tier List ·{" "}
           {mode === "count" ? "cycles used" : "share of cycles since release"} (solo)
         </span>
         <span>{filteredRuns.length} cycles</span>
-      </div>
+      </div> */}
       <p className="sh-note">
         {mode === "count"
           ? "Each character counts once per cycle, whichever battlefield they were on."
-          : "Cycles each character was used in, out of your cycles since the version they came out in, so recent characters used every time rank at the top."}
-        Click a character to see which cycles.
+          : "Cycles each character was used in, out of your cycles since the version they came out in."}
       </p>
-      <div className="sh-chips sh-tier-options">
-        <span className="label-for-toggles">Rank by:</span>
-        <button
-          className={cssJoin([mode === "count" ? "active" : ""])}
-          onClick={() => setMode("count")}
-        >
-          Total used
-        </button>
-        <button
-          className={cssJoin([mode === "release" ? "active" : ""])}
-          onClick={() => setMode("release")}
-        >
-          % since release
-        </button>
-        <button
-          className={cssJoin(["sh-toggle", includeEminence ? "active" : ""])}
-          aria-pressed={includeEminence}
-          disabled={!hasEminence}
-          title={
-            hasEminence
-              ? "Also count characters granted Eminence: everyone you cleared Dire with in that cycle, in any run"
-              : "No Eminence data: upload a newer Irminsul export to get it"
-          }
-          onClick={() => setWithEminence((on) => !on)}
-        >
-          <span className="sh-toggle-track" />
-          Include Eminence
-        </button>
-      </div>
-      <div className="sh-chips sh-difficulty-chips">
-        <span className="label-for-toggles">Difficulties:</span>
-        {[6, 5, 4, 3, 2, 1].map((d) => {
-          const count = difficultyCounts.get(d) || 0;
-          const available = count > 0;
-          return (
-            <button
-              key={d}
-              className={cssJoin([
-                available && !hiddenDifficulties.has(d) ? "active" : "",
-              ])}
-              disabled={!available}
-              title={available ? undefined : "No records at this difficulty"}
-              onClick={() => toggleDifficulty(d)}
-            >
-              <DifficultyBadge difficulty={d} />
-              {DIFFICULTY_NAMES[d]} {count > 0 ? `(${count})` : ""}
-            </button>
-          );
-        })}
+      {/* side by side in the share image (share.scss) */}
+      <div className="sh-tier-chip-rows">
+        <div className="sh-chips sh-tier-options">
+          <span className="label-for-toggles">Rank by:</span>
+          <button
+            className={cssJoin([mode === "count" ? "active" : ""])}
+            onClick={() => setMode("count")}
+          >
+            Total used
+          </button>
+          <button
+            className={cssJoin([mode === "release" ? "active" : ""])}
+            onClick={() => setMode("release")}
+          >
+            % since release
+          </button>
+          <button
+            className={cssJoin(["sh-toggle", includeEminence ? "active" : ""])}
+            aria-pressed={includeEminence}
+            disabled={!hasEminence}
+            title={
+              hasEminence
+                ? "Also count characters granted Eminence: everyone you cleared Dire with in that cycle, in any run"
+                : "No Eminence data: upload a newer Irminsul export to get it"
+            }
+            onClick={() => setWithEminence((on) => !on)}
+          >
+            <span className="sh-toggle-track" />
+            Include Eminence
+          </button>
+        </div>
+        <div className="sh-chips sh-difficulty-chips">
+          <span className="label-for-toggles">Difficulties:</span>
+          {[6, 5, 4, 3, 2, 1].map((d) => {
+            const count = difficultyCounts.get(d) || 0;
+            const available = count > 0;
+            return (
+              <button
+                key={d}
+                className={cssJoin([
+                  available && !hiddenDifficulties.has(d) ? "active" : "",
+                ])}
+                disabled={!available}
+                title={available ? undefined : "No records at this difficulty"}
+                onClick={() => toggleDifficulty(d)}
+              >
+                <DifficultyBadge difficulty={d} />
+                {DIFFICULTY_NAMES[d]} {count > 0 ? `(${count})` : ""}
+              </button>
+            );
+          })}
+        </div>
       </div>
       <div className="sh-tier">
         {tiers.map(({ id, label, color, items }) => (
@@ -436,10 +438,10 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
 
   return (
     <>
-      <div className="sh-view-header">
+      {/* <div className="sh-view-header">
         <span>Rematches · same boss, different version (solo)</span>
         <span>{groups.length} bosses</span>
-      </div>
+      </div> */}
       {/* <p className="sh-note">
         {faster} faster on the latest attempt than the first, {slower} slower. Bars are
         battle time out of the {BATTLE_TIME_LIMIT}s limit; gold is the best attempt.
@@ -566,13 +568,13 @@ export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
 
   return (
     <>
-      <div className="sh-view-header">
+      {/* <div className="sh-view-header">
         <span>Heatmap · characters by rotation (solo)</span>
         <span>
           {rows.length} characters · {seasons.length} cycles
         </span>
-      </div>
-      <div className="sh-legend">
+      </div> */}
+      {/* <div className="sh-legend">
         {[1, 2, 3].map((bf) => (
           <span key={bf}>
             <i style={{ background: BATTLEFIELD_COLORS[bf] }} />
@@ -582,7 +584,7 @@ export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
         <span>Icon: the boss they fought</span>
         <span>★ strongest strike or highest total damage in that battle</span>
         <span>Click a cell to open that rotation.</span>
-      </div>
+      </div> */}
       <div className="sh-table-wrap">
         <table className="sh-heatmap">
           <thead>
@@ -692,10 +694,10 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
 
   return (
     <>
-      <div className="sh-view-header">
+      {/* <div className="sh-view-header">
         <span>Pairs · cycles two characters shared a team (solo)</span>
         <span>{characters.length} characters</span>
-      </div>
+      </div> */}
       {top.length > 0 && (
         <aside className="sh-top-pairs">
           <h4>Most common pairs</h4>
