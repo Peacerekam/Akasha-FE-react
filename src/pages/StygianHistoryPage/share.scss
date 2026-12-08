@@ -1,27 +1,6 @@
 // "Share" image of a Stygian profile tab (see StygianShare.tsx)
 
 .stygian-history-page {
-  .sh-header .sh-share-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #e8eff0;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 999px;
-    padding: 7px 16px;
-    font: inherit;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      outline: 1px solid orange;
-    }
-    &:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-  }
-
   // only drawn in the image
   .sh-share-header {
     display: none;
@@ -46,6 +25,25 @@
     // only their selected options
     .sh-chips button:not(.active) {
       display: none;
+    }
+
+    // no aligned labels: the page's min-width only lines up its stacked rows
+    .sh-chips .label-for-toggles {
+      min-width: 0;
+    }
+
+    // the Tier List's "Rank by" and "Difficulties" in one row (wrapping only
+    // if they don't fit); stacked on the page
+    .sh-tier-chip-rows {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 24px;
+      margin-bottom: 10px;
+
+      .sh-chips {
+        margin: 0;
+      }
     }
 
     // html2canvas paints the block-level <img> of an inline-level .sh-mini

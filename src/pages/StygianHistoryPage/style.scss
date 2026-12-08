@@ -124,6 +124,31 @@ $sh-bright: #5f97a5;
     }
   }
 
+  .sh-tabs {
+    width: 100%;
+    button {
+      flex: 1;
+      text-wrap: nowrap;
+      min-width: 100px;
+      border-radius: 0px !important;  
+      background: rgba(0, 0, 0, 0.3) !important;
+        font-weight: 600 !important;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.493) !important;
+      }
+
+      &.active {
+        background: rgba(112, 129, 129, 0.55) !important;
+        box-shadow: rgba(255, 165, 0, 0.6) 0 0 0 1px, rgba(0, 0, 0, 0.24) 0px 3px 8px;
+
+        @at-root .patreon-profile .sh-tabs button.active {
+          box-shadow: rgba(0, 255, 255, 0.6) 0 0 0 1px, rgba(0, 0, 0, 0.24) 0px 3px 8px;
+        }
+      }
+    }
+  }
+
   .sh-tabs,
   .sh-chips {
     display: flex;
@@ -221,13 +246,19 @@ $sh-bright: #5f97a5;
 
     font-family: "GenshinFont";
 
-    @media (max-width: 900px) {
+    // the run list goes above the run (as a sideways strip, see below)
+    @media (max-width: 800px) {
       grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
     }
 
     .sh-run-detail {
+      // the battlefields' layout follows the room the run has, not the
+      // screen's width (see "narrow run layout" below)
+      container: sh-run-detail / inline-size;
+
       .sh-rank-toggle {
-        margin-bottom: 15px;
+        margin-top: 10px;
       }
     }
   }
@@ -239,11 +270,21 @@ $sh-bright: #5f97a5;
     overflow: auto;
     flex-wrap: wrap;
 
-    @media (max-width: 900px) {
+    // one swipeable row of seasons, the selected one scrolled into view
+    // (RunsView), instead of a block of them pushing the run down
+    @media (max-width: 800px) {
       flex-direction: row;
-      max-height: none;
-      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-      display: grid;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      padding-bottom: 6px;
+
+      .sh-run-item {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+      }
     }
   }
 
@@ -261,11 +302,14 @@ $sh-bright: #5f97a5;
     min-width: $cycle-tile-width;
     flex: 1;
 
+    &:not(.active):hover {
+      background: rgba(112, 129, 129, 0.25) !important;
+    }
+
     &.active {
       background: $sh-selected;
       // color: #4a3e30;
       border-left-color: $sh-bright;
-      // @TODO: some different kind of active style prob
     }
 
     .sh-run-month {
@@ -332,6 +376,11 @@ $sh-bright: #5f97a5;
     color: $sh-gold;
     font-size: 19px;
     margin: 4px 0 8px;
+  }
+
+  // "· Solo" after the title; after the month in the narrow layout
+  .sh-run-mode-narrow {
+    display: none;
   }
 
   .sh-best {
@@ -709,6 +758,184 @@ $sh-bright: #5f97a5;
       font-size: $font-size;
       font-variant-numeric: tabular-nums;
     }
+    // shown instead of the full value in the narrowest layout
+    .sh-stat-compact {
+      display: none;
+    }
+  }
+
+  // ---------------- narrow run layout ----------------
+
+  // Phones and tablets, or wherever the run has less room than on a desktop
+  // screen (.sh-run-detail's container, so the desktop layout, and the share
+  // image laid out like it, stay as they are): the boss and the damage stats
+  // side by side, the team(s) below them at the full width, one row each
+  $narrow-run: 840px;
+
+  // the desktop tile is 96px wide; in the narrow layout the tiles shrink to
+  // fit four in a row, and everything in them with them
+  @function tile($px) {
+    @return calc(#{$px} * 100cqw / 96);
+  }
+
+  @container sh-run-detail (max-width: #{$narrow-run}) {
+    .sh-battle-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        "boss stats"
+        "teams teams";
+      align-items: center;
+      gap: 18px 16px;
+      padding: 14px 10px;
+    }
+
+    .sh-boss {
+      grid-area: boss;
+      // room for the rings (6px) and the level pill under it
+      margin: 6px 4px 10px 6px;
+    }
+
+    .sh-damage-stats {
+      grid-area: stats;
+      margin-left: 0;
+      max-width: none;
+    }
+
+    .sh-teams {
+      grid-area: teams;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    .sh-team {
+      display: grid;
+      // --team-size is set by BattleSection
+      grid-template-columns: repeat(var(--team-size, 4), minmax(0, 96px));
+      justify-content: center;
+      gap: 8px;
+
+      .sh-team-who {
+        grid-column: 1 / -1;
+        width: auto;
+      }
+    }
+
+    .sh-card {
+      width: auto;
+      container: sh-card / inline-size;
+
+      .sh-card-img,
+      .sh-card-show-build {
+        height: 100cqw;
+      }
+      .sh-card-show-build {
+        font-size: tile(14);
+      }
+      .sh-card-lv {
+        padding: tile(3) 0;
+        font-size: tile(14);
+      }
+      .sh-card-const {
+        left: tile(2);
+        bottom: tile(25);
+        width: tile(20);
+        height: tile(20);
+        font-size: tile(14);
+      }
+      .sh-card-element {
+        width: tile(28);
+        height: tile(28);
+      }
+      .sh-card-sets {
+        right: tile(2);
+        bottom: tile(25);
+      }
+      .sh-card-set {
+        width: tile(20);
+        height: tile(20);
+
+        .sh-card-set-pieces {
+          font-size: max(8px, #{tile(10)});
+        }
+      }
+      .sh-card-rank {
+        right: tile(2);
+        top: tile(2);
+        padding: 1px tile(4);
+        font-size: max(8px, #{tile(10)});
+      }
+    }
+  }
+
+  // just above $narrow-run the row is tight: the damage stats give way (their
+  // labels wrap) instead of the solo team, whose four tiles would otherwise
+  // wrap to a second line. Co-op's two teams don't fit in one row anyway.
+  @container sh-run-detail (min-width: #{$narrow-run + 1}) {
+    .sh-battlefield.solo {
+      .sh-teams {
+        flex-shrink: 0;
+      }
+      .sh-damage-stats {
+        min-width: 0;
+      }
+    }
+  }
+
+  // tighter on phones
+  @container sh-run-detail (max-width: 520px) {
+    .sh-run-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+    .sh-run-mode-wide {
+      display: none;
+    }
+    .sh-run-mode-narrow {
+      display: inline;
+    }
+
+    .sh-best {
+      padding: 10px 12px;
+    }
+
+    .sh-battlefield h3 {
+      padding: 8px 10px;
+      font-size: 16px;
+    }
+
+    .sh-battle-row {
+      gap: 16px 12px;
+      padding: 12px 6px;
+    }
+
+    .sh-team {
+      gap: 6px;
+    }
+
+    .sh-damage-stats > div {
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      gap: 8px;
+
+      b,
+      i {
+        font-size: 13px;
+      }
+    }
+  }
+
+  // the long values (16160888) as 16.2M, leaving the labels some room
+  @container sh-run-detail (max-width: 420px) {
+    .sh-damage-stats > div {
+      .sh-stat-full {
+        display: none;
+      }
+      .sh-stat-compact {
+        display: inline;
+      }
+    }
   }
 
   // ---------------- stats views ----------------
@@ -791,6 +1018,15 @@ $sh-bright: #5f97a5;
 
   .sh-chips .label-for-toggles {
     min-width: 70px;
+  }
+
+  .sh-tier-options button {
+    &:not(:disabled) {
+      &:hover {
+        opacity: 1;
+        outline: 1px solid orange;
+      }
+    }
   }
 
   // Eminence on/off switch next to the tier list modes
@@ -973,7 +1209,6 @@ $sh-bright: #5f97a5;
     color: $sh-dim;
     margin: 0 0 10px;
     align-items: center;
-
     i {
       display: inline-block;
       width: 14px;
