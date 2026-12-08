@@ -1,13 +1,13 @@
 import "../style.scss";
 import "../../StygianHistoryPage/style.scss";
 
+import { GenshinUserCard, LastUpdated, Spinner, StylizedContentBlock } from "../../../components";
 import {
   HeatmapView,
   PairsView,
   RematchView,
   TierView,
 } from "../../StygianHistoryPage/StatsViews";
-import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   OpenedCharacter,
   StygianBossesData,
@@ -15,10 +15,11 @@ import {
   StygianRun,
 } from "../../StygianHistoryPage/types";
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { GenshinUserCard, Spinner, StylizedContentBlock } from "../../../components";
 import { cssJoin, getSessionIdFromCookie } from "../../../utils/helpers";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import { CharacterBuildModal } from "../../StygianHistoryPage/CharacterBuildModal";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ResponseData } from "../ProfilePage";
 import { RunsView } from "../../StygianHistoryPage/RunsView";
 import { SessionDataContext } from "../../../context/SessionData/SessionDataContext";
@@ -26,6 +27,7 @@ import { StygianRanksProvider } from "../../StygianHistoryPage/stygianRanks";
 import { TitleContext } from "../../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
+import { faUpload } from "@fortawesome/free-solid-svg-icons";
 import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
 
 type Tab = "solo" | "coop" | "tier" | "rematch" | "heat" | "pairs";
@@ -68,6 +70,8 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const [nickname, setNickname] = useState<string>();
   // undefined = still fetching, null = no Akasha profile for this UID
   const [account, setAccount] = useState<any | null>();
+  // ms timestamp of the newest Irminsul upload of this UID
+  const [lastUploadedAt, setLastUploadedAt] = useState<number>();
 
   const uploadInput = useRef<HTMLInputElement>(null);
 
@@ -170,6 +174,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   useEffect(() => {
     if (!uid) return;
     setIsFetchingProfiles(true);
+    setLastUploadedAt(undefined);
     const controller = new AbortController();
     axios
       .get(`/api/getRelevantProfiles/${encodeURIComponent(uid)}`, {
@@ -177,7 +182,12 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         headers: { Authorization: `Bearer ${getSessionIdFromCookie()}` },
       })
       .then((response) => {
-        setRelevantProfiles(response.data?.data || []);
+        const profiles = response.data?.data || [];
+        setRelevantProfiles(profiles);
+        // the Stygian entry carries the time of the newest upload
+        setLastUploadedAt(
+          profiles.find((p: any) => p.isStygian && p.uid === uid)?.stygianLastUploadedAt
+        );
         setIsFetchingProfiles(false);
       })
       .catch(() => {
@@ -258,6 +268,8 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
             data?.verified ? "" : " (unsigned export)"
           }. Refresh the page (todo: refresh it automatically for the user DUH).`,
         });
+        // a re-upload of the same export keeps its original uploadedAt
+        if (data?.isNewUpload) setLastUploadedAt(Date.now());
         setTimeout(fetchPlayerData, 2 * 60 * 1000 + 5000);
       }
     } catch (err: any) {
@@ -271,21 +283,37 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     if (uploadInput.current) uploadInput.current.value = "";
   };
 
-  const uploadButton = isOwner && (
+  const isUploading = uploadStatus?.type === "pending";
+
+  // same floating icon buttons as the top right of /profile/:uid
+  // (last upload for everyone, the upload button for the owner only)
+  const floatingButtons = (
+    <div className="floating-profile-buttons-wrapper">
+      <div className="floating-profile-buttons">
+        <LastUpdated label="last update" lastProfileUpdate={lastUploadedAt} />
+        {isOwner && (
+          <label
+            title="Upload Irminsul export"
+            className={cssJoin(["floating-button", isUploading ? "disable-btn" : ""])}
+          >
+            <FontAwesomeIcon icon={faUpload} size="1x" />
+            <input
+              ref={uploadInput}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              disabled={isUploading}
+              onChange={(event) => handleUpload(event.target.files)}
+            />
+          </label>
+        )}
+      </div>
+    </div>
+  );
+
+  const uploadStatusMessage = uploadStatus && (
     <div className="sh-upload">
-      <label className={cssJoin(["sh-btn", uploadStatus?.type === "pending" ? "disabled" : ""])}>
-        Upload Irminsul export
-        <input
-          ref={uploadInput}
-          type="file"
-          accept=".json,application/json"
-          disabled={uploadStatus?.type === "pending"}
-          onChange={(event) => handleUpload(event.target.files)}
-        />
-      </label>
-      {uploadStatus && (
-        <span className={`sh-upload-status ${uploadStatus.type}`}>{uploadStatus.message}</span>
-      )}
+      <span className={`sh-upload-status ${uploadStatus.type}`}>{uploadStatus.message}</span>
     </div>
   );
 
@@ -312,7 +340,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
       return (
         <p className="sh-empty">
           No Stygian Onslaught records uploaded for this UID.
-          {isOwner && " Export your history with Irminsul and upload the .json file above."}
+          {isOwner && " Export your history with Irminsul and upload the .json file with the upload button in the top right."}
         </p>
       );
     }
@@ -345,57 +373,54 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   })();
 
   return (
-    <div className="flex">
-      <div id="content-container" className="w-100">
-        <div className="content-block w-100 stygian-history-page">
-          <StylizedContentBlock
-            variant="gradient"
-            revealCondition={!isLoading && namecardURL !== undefined}
-            overrideImage={namecardURL || undefined}
-          />
-          <div className="relative sh-inner">
-            {account !== null && (
-              <div className="flex profile-header-wrapper">
-                <div className="flex gap-10 profile-header">
-                  <GenshinUserCard accountData={{ account }} />
-                </div>
-              </div>
-            )}
-            <header className="sh-header">
-              <h1>
-                {translate("Stygian Onslaught")} records
-                <span className="sh-uid">
-                  UID <Link to={`/profile/${uid}`}>{uid}</Link>
-                </span>
-              </h1>
-              {hasRecords && (
-                <div className="sh-tabs">
-                  {visibleTabs.map(({ tab: t, label }) => (
-                    <button
-                      key={t}
-                      className={cssJoin([t === tab ? "active" : ""])}
-                      onClick={() => selectTab(t)}
-                    >
-                      {label}
-                    </button>
-                  ))}
+    <div>
+      {floatingButtons}
+      <div className="flex">
+        <div id="content-container" className="w-100">
+          <div className="content-block w-100 stygian-history-page">
+            <StylizedContentBlock
+              variant="gradient"
+              revealCondition={!isLoading && namecardURL !== undefined}
+              overrideImage={namecardURL || undefined}
+            />
+            <div className="relative sh-inner">
+              {account !== null && (
+                <div className="flex profile-header-wrapper">
+                  <div className="flex gap-10 profile-header">
+                    <GenshinUserCard accountData={{ account }} />
+                  </div>
                 </div>
               )}
-            </header>
-            {uploadButton}
-            {content}
+              {uploadStatusMessage}
+              <header className="sh-header">
+                {hasRecords && (
+                  <div className="sh-tabs">
+                    {visibleTabs.map(({ tab: t, label }) => (
+                      <button
+                        key={t}
+                        className={cssJoin([t === tab ? "active" : ""])}
+                        onClick={() => selectTab(t)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </header>
+              {content}
+            </div>
           </div>
         </div>
-      </div>
 
-      {openedCharacter && (
-        <CharacterBuildModal
-          character={openedCharacter.character}
-          battleId={openedCharacter.battleId}
-          uid={uid}
-          onClose={() => setOpenedCharacter(undefined)}
-        />
-      )}
+        {openedCharacter && (
+          <CharacterBuildModal
+            character={openedCharacter.character}
+            battleId={openedCharacter.battleId}
+            uid={uid}
+            onClose={() => setOpenedCharacter(undefined)}
+          />
+        )}
+      </div>
     </div>
   );
 };

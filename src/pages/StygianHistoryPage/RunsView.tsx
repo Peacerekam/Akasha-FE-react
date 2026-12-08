@@ -1,5 +1,11 @@
 import {
-  ATTRIBUTION_INFO,
+  BossIcon,
+  CharacterIcon,
+  DifficultyBadge,
+  MiniCharacter,
+  useStygianTranslate,
+} from "./StygianHistoryParts";
+import {
   ELEMENT_COLORS,
   findBattleCharacter,
   getGearStatus,
@@ -7,13 +13,6 @@ import {
   getVersion,
   versionPillClass,
 } from "./stygianHistoryUtils";
-import {
-  BossIcon,
-  CharacterIcon,
-  DifficultyBadge,
-  MiniCharacter,
-  useStygianTranslate,
-} from "./StygianHistoryParts";
 import {
   OpenedCharacter,
   StygianBattle,
@@ -189,13 +188,13 @@ export const BattleSection: React.FC<{
           />
         </div>
       </div>
-      {!isCoop && battle.buildSource !== "snapshot" && (
+      {/* {!isCoop && battle.buildSource !== "snapshot" && (
         <div className="sh-build-source">
           Builds: <span className={`sh-tag ${battle.buildSource}`}>{battle.buildSource}</span>{" "}
           {ATTRIBUTION_INFO[battle.buildSource]}
           {battle.buildSource !== "none" ? " (for at least one item)" : ""}
         </div>
-      )}
+      )} */}
     </section>
   );
 };

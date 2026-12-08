@@ -20,6 +20,7 @@ import { LanguageSwitcher } from "../LanguageSwitcher";
 import { LogInModal } from "./LogInModal";
 import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
 import { Spinner } from "../Spinner";
+import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 
 // import LootbarLogo from "../../assets/images/lootbar.png";
 
@@ -43,6 +44,7 @@ export const Navbar: React.FC = () => {
   const [scrollDir, setScrollDir] = useState(0);
   const [scrolledLength, setScrolledLength] = useState(0);
 
+  const { translate } = useContext(TranslationContext);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -127,6 +129,10 @@ export const Navbar: React.FC = () => {
         path: "/leaderboards",
       },
       {
+        name: translate("Stygian Onslaught"),
+        path: "/stygian",
+      },
+      {
         name: "Settings",
         path: "/settings",
       },
@@ -185,7 +191,7 @@ export const Navbar: React.FC = () => {
             path: "",
           },
     ],
-    [profileObject, isAuthenticated, isFetching],
+    [profileObject, isAuthenticated, isFetching, translate],
   );
 
   const displayNavElement = (nav: NavElement, i: number) => {
