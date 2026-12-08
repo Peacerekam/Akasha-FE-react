@@ -8,6 +8,7 @@ import {
 import {
   ELEMENT_COLORS,
   findBattleCharacter,
+  getActiveSets,
   getGearStatus,
   getSeasonMonth,
   getVersion,
@@ -23,10 +24,49 @@ import {
   StygianRun,
 } from "./types";
 import { RankBadge, RankModeToggle } from "./stygianRanks";
-import { applyModalBodyStyle, cssJoin, getRelativeCoords } from "../../utils/helpers";
+import {
+  applyModalBodyStyle,
+  artifactIdFromIcon,
+  cssJoin,
+  getRelativeCoords,
+} from "../../utils/helpers";
 
+import { AssetFallback } from "../../components";
 import React from "react";
 import { STAT_KEYS } from "../../components/StatIcon";
+
+// active artifact set effects, shown in the bottom right of the portrait
+const ArtifactSetBadges: React.FC<{ character: StygianCharacter }> = ({ character }) => {
+  const { language } = useStygianTranslate();
+  // with artifacts missing, a 2-pc could really be a 4-pc (or a different 2-pc
+  // combo), so only a 4-pc, which a missing piece doesn't change, is shown
+  const isIncomplete = (character.artifacts?.length || 0) < 5;
+  const sets = getActiveSets(character).filter((set) => !isIncomplete || set.pieces === 4);
+  if (!sets.length) return null;
+
+  return (
+    <div className="sh-card-sets">
+      {sets.map((set) => (
+        <span
+          key={set.setKey}
+          className="sh-card-set"
+          title="" // keeps the card's own title from covering the tooltip
+          data-gi-type="artifact"
+          data-gi-id={artifactIdFromIcon(set.icon ?? undefined)}
+          data-gi-index={0} // 0 = Flower
+          data-gi-lang={language}
+        >
+          {set.icon ? (
+            <AssetFallback alt={set.setName} src={set.icon} isArtifact />
+          ) : (
+            <span className="sh-card-set-fallback" />
+          )}
+          <span className="sh-card-set-pieces">{set.pieces}</span>
+        </span>
+      ))}
+    </div>
+  );
+};
 
 type CharacterTileProps = {
   character: StygianCharacter;
@@ -66,6 +106,7 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, mode, onOpen }
         <span className={cssJoin(["sh-card-const", character.constellation === 6 ? "is-c6" : ""])}>{character.constellation}</span>
       )}
       {isSolo && <RankBadge character={character} />}
+      {isSolo && <ArtifactSetBadges character={character} />}
       {isSolo && !isComplete && (
         <span
           className="sh-card-warn"

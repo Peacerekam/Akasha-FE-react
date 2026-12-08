@@ -528,10 +528,15 @@ $sh-bright: #5f97a5;
       background: #222222c5;
       color: #fff;
       font-size: 14px;
-      padding: 1px 4px;
       border-radius: 3px;
       font-family: "GenshinFont";
-      width: 10px;
+      
+      padding: 0 5px;
+      height: 20px;
+      
+      display: flex;
+      justify-content: center;
+      align-items: center;
 
       &.is-c6 {
         background-color: #f2cf4e;
@@ -557,6 +562,56 @@ $sh-bright: #5f97a5;
         border-radius: 50%;
         filter: none;
         box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    // active artifact set effects (4-pc / 2-pc), across from the constellation
+    .sh-card-sets {
+      position: absolute;
+      right: 2px;
+      bottom: 25px;
+      display: flex;
+      gap: 1px;
+      pointer-events: auto;
+    }
+
+    .sh-card-set {
+      position: relative;
+      border-radius: 4px;
+      // background: #222222a0;
+      background: #222222c5;
+      width: 20px;
+      height: 20px;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.6));
+        scale: 1.15;
+      }
+
+      .sh-card-set-fallback {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 4px;
+        background: linear-gradient(160deg, #6b5a44, #a88c62);
+      }
+
+      .sh-card-set-pieces {
+        position: absolute;
+        right: 2px;
+        bottom: 2px;
+        color: #fff;
+        font-size: 10px;
+        line-height: 1;
+        font-family: "GenshinFont";
+        text-shadow:
+          0 0 2px #000,
+          0 0 2px #000;
       }
     }
 
@@ -662,42 +717,8 @@ $sh-bright: #5f97a5;
   }
 
   .sh-tier {
-    // the list inside keeps its full-size layout and is scaled down with the
-    // corner handle (see useFitTierTiles in StatsViews.tsx, which sets the
-    // scale, this wrapper's height, the handle's position and the min size)
-    position: relative;
-
-    .sh-tier-content {
-      box-sizing: border-box;
-      border: 1px solid #000;
-      // background: #1a1a17;
-      background: #1a1a17cb;
-      transform-origin: top left;
-    }
-
-    // pinned to the scaled list's bottom-right corner
-    .sh-tier-handle {
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      transform: translate(-100%, -100%);
-      cursor: nwse-resize;
-      touch-action: none;
-      z-index: 1;
-      background: linear-gradient(
-        135deg,
-        transparent 0 45%,
-        $sh-gold 45% 52%,
-        transparent 52% 68%,
-        $sh-gold 68% 75%,
-        transparent 75%
-      );
-      opacity: 0.6;
-
-      &:hover {
-        opacity: 1;
-      }
-    }
+    border: 1px solid #000;
+    background: #1a1a17cb;
 
     .sh-tier-row {
       display: grid;
@@ -1235,7 +1256,7 @@ $sh-bright: #5f97a5;
     display: grid;
     gap: 14px;
     padding: 4px 0;
-    
+
     .sh-muted {
       margin: 0 10px;
       opacity: 0.65;
@@ -1567,10 +1588,4 @@ $sh-bright: #5f97a5;
     display: flex;
     gap: 3px;
   }
-}
-
-// while dragging the tier list's resize handle
-body.sh-tier-resizing {
-  cursor: nwse-resize;
-  user-select: none;
 }

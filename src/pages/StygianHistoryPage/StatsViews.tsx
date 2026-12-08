@@ -21,7 +21,7 @@ import {
   StygianModal,
   useStygianTranslate,
 } from "./StygianHistoryParts";
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { StygianBattle, StygianBossesData, StygianRun } from "./types";
 import {
   applyModalBodyStyle,
@@ -89,114 +89,6 @@ const getTierColor = (n: number, max: number) => {
   // a soft sheen that grows stronger toward the top tiers
   const sheen = `rgba(255, 255, 255, ${(0.55 * t).toFixed(2)})`;
   return `linear-gradient(135deg, ${sheen} 0%, transparent 55%), ${base}`;
-};
-
-// the scaled list never gets smaller than this (unless it's smaller at full size)
-const TIER_MIN_WIDTH = 500;
-const TIER_MIN_HEIGHT = 450;
-
-// The tier list can be scaled down with a drag handle pinned to its
-// bottom-right corner. The list always keeps its full-size layout (pinned to
-// the page width) and is only scaled visually with `transform: scale()`, so it
-// shrinks like an image, keeping its aspect ratio. The wrapper's height
-// follows the scaled list, so nothing below is left with a gap.
-const useFitTierTiles = (deps: unknown[]) => {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const handleRef = useRef<HTMLDivElement>(null);
-  const scaleRef = useRef(1);
-
-  useLayoutEffect(() => {
-    const box = boxRef.current;
-    const content = contentRef.current;
-    const handle = handleRef.current;
-    const parent = box?.parentElement;
-    if (!box || !content || !handle || !parent) return;
-
-    let fullWidth = 0;
-    let fullHeight = 0;
-    let minScale = 1;
-
-    const apply = () => {
-      const s = Math.max(minScale, Math.min(1, scaleRef.current));
-      scaleRef.current = s;
-      content.style.transform = s < 1 ? `scale(${s})` : "";
-      box.style.height = `${fullHeight * s}px`;
-      handle.style.left = `${fullWidth * s}px`;
-      handle.style.top = `${fullHeight * s}px`;
-    };
-
-    // full-size layout: as wide as the page allows
-    const layout = () => {
-      const style = getComputedStyle(parent);
-      fullWidth =
-        parent.clientWidth -
-        parseFloat(style.paddingLeft) -
-        parseFloat(style.paddingRight);
-      content.style.width = `${fullWidth}px`;
-      fullHeight = content.offsetHeight;
-      minScale = Math.min(
-        1,
-        Math.max(TIER_MIN_WIDTH / fullWidth, TIER_MIN_HEIGHT / fullHeight)
-      );
-      apply();
-    };
-
-    layout();
-
-    // dragging the handle: project the pointer onto the list's diagonal, so
-    // the corner follows the pointer as closely as the aspect ratio allows
-    const onPointerDown = (event: PointerEvent) => {
-      event.preventDefault();
-      handle.setPointerCapture(event.pointerId);
-      document.body.classList.add("sh-tier-resizing");
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      if (!handle.hasPointerCapture(event.pointerId)) return;
-      const rect = box.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      scaleRef.current =
-        (x * fullWidth + y * fullHeight) /
-        (fullWidth * fullWidth + fullHeight * fullHeight);
-      apply();
-    };
-    const onPointerUp = (event: PointerEvent) => {
-      if (handle.hasPointerCapture(event.pointerId)) {
-        handle.releasePointerCapture(event.pointerId);
-      }
-      document.body.classList.remove("sh-tier-resizing");
-    };
-    handle.addEventListener("pointerdown", onPointerDown);
-    handle.addEventListener("pointermove", onPointerMove);
-    handle.addEventListener("pointerup", onPointerUp);
-    handle.addEventListener("pointercancel", onPointerUp);
-
-    // re-layout when the page width changes (deferred a frame to avoid
-    // ResizeObserver loops, since the layout changes the parent's height)
-    let frame = 0;
-    let lastParentWidth = parent.clientWidth;
-    const parentObserver = new ResizeObserver(() => {
-      if (parent.clientWidth === lastParentWidth) return;
-      lastParentWidth = parent.clientWidth;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(layout);
-    });
-    parentObserver.observe(parent);
-
-    return () => {
-      parentObserver.disconnect();
-      cancelAnimationFrame(frame);
-      handle.removeEventListener("pointerdown", onPointerDown);
-      handle.removeEventListener("pointermove", onPointerMove);
-      handle.removeEventListener("pointerup", onPointerUp);
-      handle.removeEventListener("pointercancel", onPointerUp);
-      document.body.classList.remove("sh-tier-resizing");
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-
-  return { boxRef, contentRef, handleRef };
 };
 
 type TierMode = "count" | "release";
@@ -294,8 +186,6 @@ export const TierView: React.FC<StatsViewProps> = ({
       }),
     [usage, filteredRuns, bosses, releaseOf]
   );
-
-  const { boxRef, contentRef, handleRef } = useFitTierTiles([ranked, mode]);
 
   const latest = (u: CharacterUsage) =>
     Math.max(...Array.from(u.seasons.keys()));
@@ -403,8 +293,7 @@ export const TierView: React.FC<StatsViewProps> = ({
           );
         })}
       </div>
-      <div className="sh-tier" ref={boxRef}>
-        <div className="sh-tier-content" ref={contentRef}>
+      <div className="sh-tier">
         {tiers.map(({ id, label, color, items }) => (
           <div className="sh-tier-row" key={id}>
             <div className="sh-tier-label" style={{ background: color }}>
@@ -438,12 +327,6 @@ export const TierView: React.FC<StatsViewProps> = ({
             {runs.length ? "No solo records for selected difficulties." : "No solo records."}
           </p>
         )}
-        </div>
-        <div
-          className="sh-tier-handle"
-          ref={handleRef}
-          title="Drag to resize"
-        />
       </div>
 
       {opened && (
