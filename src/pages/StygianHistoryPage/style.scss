@@ -109,6 +109,7 @@ $sh-bright: #5f97a5;
   .sh-header {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 14px;
     flex-wrap: wrap;
     margin-bottom: 10px;
@@ -120,17 +121,6 @@ $sh-bright: #5f97a5;
       font-size: 24px;
       font-weight: 600;
       // color: $sh-gold;
-    }
-
-    .sh-uid {
-      margin-left: 12px;
-      font-size: 14px;
-      font-weight: 400;
-      color: $sh-dim;
-
-      a {
-        color: $sh-ink;
-      }
     }
   }
 
@@ -203,25 +193,7 @@ $sh-bright: #5f97a5;
     gap: 12px;
     flex-wrap: wrap;
     margin-bottom: 12px;
-
-    .sh-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px dashed $sh-dim;
-      border-radius: 6px;
-      padding: 6px 14px;
-      cursor: pointer;
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.14);
-      }
-      &.disabled {
-        opacity: 0.5;
-        pointer-events: none;
-      }
-      input {
-        display: none;
-      }
-    }
+    margin-top: 5px;
 
     .sh-upload-status {
       font-size: 13px;
@@ -1203,8 +1175,6 @@ $sh-bright: #5f97a5;
   .sh-muted {
     color: $sh-dim;
     font-size: 13px;
-    margin: 0 10px;
-    opacity: 0.65;
   }
   .sh-block {
     display: block;
@@ -1265,6 +1235,11 @@ $sh-bright: #5f97a5;
     display: grid;
     gap: 14px;
     padding: 4px 0;
+    
+    .sh-muted {
+      margin: 0 10px;
+      opacity: 0.65;
+    }
   }
 
   .sh-build-note {
@@ -1296,6 +1271,11 @@ $sh-bright: #5f97a5;
     align-items: center;
     font-size: 16px;
     gap: 15px;
+
+    .sh-muted {
+      margin: 0 10px;
+      opacity: 0.65;
+    }
   }
 
   // the weapon, sized like one of the artifacts next to it (.compact-artifact:

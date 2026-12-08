@@ -366,16 +366,16 @@ export const StygianClearsPage: React.FC = () => {
           <header className="sh-header">
             <h1>{translate("Stygian Onslaught")} clears</h1>
           </header>
-          todo: fix styling here todo: fix styling here todo: fix styling here
-          todo: fix styling here todo: fix styling here todo: fix styling here
-          todo: fix styling here todo: fix styling here todo: fix styling here
-          todo: fix styling here todo: fix styling here todo: fix styling here
-          todo: fix styling here todo: fix styling here todo: fix styling here
-          todo: fix styling here todo: fix styling here todo: fix styling here
           <p className="sh-muted sc-intro">
-            Boss clears uploaded by players, newest first. Click a clear to see
-            the whole battle, and a solo player's UID to see all of their
-            records.
+            Experimental page, you can upload your Stygian data here.
+          </p>
+          <p className="sh-muted sc-intro">
+            todo: fix styling here todo: fix styling here todo: fix styling here
+            todo: fix styling here todo: fix styling here todo: fix styling here
+            todo: fix styling here todo: fix styling here todo: fix styling here
+            todo: fix styling here todo: fix styling here todo: fix styling here
+            todo: fix styling here todo: fix styling here todo: fix styling here
+            todo: fix styling here todo: fix styling here todo: fix styling here
           </p>
         </div>
 
