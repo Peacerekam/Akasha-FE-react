@@ -1,8 +1,8 @@
 import "../../pages/StygianHistoryPage/style.scss";
 
+import { OpenedCharacter, StygianBattle } from "../../pages/StygianHistoryPage/types";
 import { RankModeToggle, StygianRanksProvider } from "../../pages/StygianHistoryPage/stygianRanks";
 import React, { useMemo, useState } from "react";
-import { OpenedCharacter, StygianBattle } from "../../pages/StygianHistoryPage/types";
 
 import { BattleSection } from "../../pages/StygianHistoryPage/RunsView";
 import { CharacterBuildModal } from "../../pages/StygianHistoryPage/CharacterBuildModal";
@@ -21,7 +21,6 @@ export const ExpandedRowStygianClear: React.FC<ExpandedRowStygianClearProps> = (
 
   return (
     <div className="expanded-row stygian-history-page sc-expanded-clear">
-      {row.mode === "solo" && <RankModeToggle />}
       <StygianRanksProvider uid={uid} battles={battles}>
         <BattleSection battle={row} onOpenCharacter={setOpenedCharacter} />
       </StygianRanksProvider>

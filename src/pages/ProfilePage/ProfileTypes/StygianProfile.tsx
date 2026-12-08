@@ -1,7 +1,13 @@
 import "../style.scss";
 import "../../StygianHistoryPage/style.scss";
 
-import { GenshinUserCard, LastUpdated, Spinner, StylizedContentBlock } from "../../../components";
+import {
+  GenshinUserCard,
+  LastUpdated,
+  Spinner,
+  StylizedContentBlock,
+  stygianProgressToColor,
+} from "../../../components";
 import {
   HeatmapView,
   PairsView,
@@ -305,10 +311,15 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     const node = shareTarget.current;
     if (!node) return;
     const fileName = `stygian-${uid}-${tab}.png`;
+    // backlight (and border) in the difficulty color of the shown run; the
+    // stats tabs show no single run, so that of the newest one
+    const isRunTab = tab === "solo" || tab === "coop";
+    const run = isRunTab ? listedRuns[selectedIndex] : soloRuns[0] || coopRuns[0];
+    const difficultyColor = run ? stygianProgressToColor(run.difficulty) : undefined;
     setShare({ fileName });
     applyModalBodyStyle(getRelativeCoords(event));
     try {
-      const blob = await renderStygianShareImage(node);
+      const blob = await renderStygianShareImage(node, { namecardURL, difficultyColor });
       // a closed modal (undefined) or one for another render stays as it is
       setShare((prev) => (prev?.fileName === fileName && !prev.blob ? { blob, fileName } : prev));
     } catch (err) {

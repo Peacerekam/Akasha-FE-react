@@ -11,6 +11,7 @@ import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
 
 import { DIFFICULTY_NAMES } from "../StygianHistoryPage/stygianHistoryUtils";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { RankModeToggle } from "../StygianHistoryPage/stygianRanks";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import { cssJoin } from "../../utils/helpers";
 import { faX } from "@fortawesome/free-solid-svg-icons";
@@ -49,12 +50,20 @@ const CharacterChip: React.FC<CharacterChipProps> = ({
   const setMin = (value: string) => {
     if (value === "") return onChange({ key });
     const next = +value;
-    onChange({ key, min: next, max: max === undefined ? 6 : Math.max(next, max) });
+    onChange({
+      key,
+      min: next,
+      max: max === undefined ? 6 : Math.max(next, max),
+    });
   };
 
   const setMax = (value: string) => {
     const next = +value;
-    onChange({ key, min: min === undefined ? 0 : Math.min(min, next), max: next });
+    onChange({
+      key,
+      min: min === undefined ? 0 : Math.min(min, next),
+      max: next,
+    });
   };
 
   return (
@@ -120,7 +129,10 @@ const CharacterSearch: React.FC<CharacterSearchProps> = ({
     return characterKeys
       .filter((key) => !exclude.includes(key))
       .filter(
-        (key) => !q || normalize(key).includes(q) || normalize(nameOf(key)).includes(q)
+        (key) =>
+          !q ||
+          normalize(key).includes(q) ||
+          normalize(nameOf(key)).includes(q),
       )
       .slice(0, MAX_SUGGESTIONS);
   }, [characterKeys, exclude, query, nameOf]);
@@ -136,7 +148,9 @@ const CharacterSearch: React.FC<CharacterSearchProps> = ({
         type="text"
         value={query}
         disabled={disabled}
-        placeholder={disabled ? `Up to ${MAX_CHARACTERS} characters` : "Add character..."}
+        placeholder={
+          disabled ? `Up to ${MAX_CHARACTERS} characters` : "Add character..."
+        }
         onChange={(event) => {
           setQuery(event.target.value);
           setIsOpen(true);
@@ -152,7 +166,11 @@ const CharacterSearch: React.FC<CharacterSearchProps> = ({
       {isOpen && !disabled && suggestions.length > 0 && (
         <div className="sc-suggestions">
           {suggestions.map((key) => (
-            <button key={key} onMouseDown={(event) => event.preventDefault()} onClick={() => add(key)}>
+            <button
+              key={key}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => add(key)}
+            >
               {nameOf(key)}
             </button>
           ))}
@@ -170,7 +188,11 @@ type CostInputProps = {
 
 // applied on Enter or blur, so "1." while typing "1.5" doesn't refetch;
 // values the backend can't take go back to the last valid one
-const CostInput: React.FC<CostInputProps> = ({ value, placeholder, onChange }) => {
+const CostInput: React.FC<CostInputProps> = ({
+  value,
+  placeholder,
+  onChange,
+}) => {
   const [text, setText] = useState(value === undefined ? "" : `${value}`);
   useEffect(() => setText(value === undefined ? "" : `${value}`), [value]);
 
@@ -206,7 +228,14 @@ type CostRangeProps = {
   onChange: (filters: Partial<ClearsFilters>) => void;
 };
 
-const CostRange: React.FC<CostRangeProps> = ({ label, title, min, max, filters, onChange }) => (
+const CostRange: React.FC<CostRangeProps> = ({
+  label,
+  title,
+  min,
+  max,
+  filters,
+  onChange,
+}) => (
   <label title={title}>
     <span>{label}</span>
     <CostInput
@@ -244,7 +273,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
   const { translate } = useContext(TranslationContext);
   const nameOf = useMemo<NameOf>(
     () => (key) => translate(characterNames[key] || key),
-    [translate, characterNames]
+    [translate, characterNames],
   );
 
   const rotations = useMemo(
@@ -252,7 +281,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
       Object.entries(bosses?.stages || {})
         .map(([id, stage]) => ({ id: +id, stage }))
         .sort((a, b) => b.id - a.id),
-    [bosses]
+    [bosses],
   );
 
   // bosses of the chosen rotation, by battlefield, or every known boss
@@ -261,15 +290,21 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
     const stage = scheduleId ? bosses.stages?.[scheduleId] : undefined;
     if (stage) {
       return (stage[mode] || [])
-        .map((id, i) => ({ id, label: `${i + 1}. ${bosses.bosses?.[id || ""]?.name || id}` }))
-        .filter((option): option is { id: string; label: string } => !!option.id);
+        .map((id, i) => ({
+          id,
+          label: `${i + 1}. ${bosses.bosses?.[id || ""]?.name || id}`,
+        }))
+        .filter(
+          (option): option is { id: string; label: string } => !!option.id,
+        );
     }
     return Object.entries(bosses.bosses || {})
       .map(([id, boss]) => ({ id, label: boss.name }))
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [bosses, scheduleId, mode]);
 
-  const setCharacters = (next: CharacterFilter[]) => onChange({ characters: next });
+  const setCharacters = (next: CharacterFilter[]) =>
+    onChange({ characters: next });
 
   const isDefault =
     mode === "solo" &&
@@ -296,14 +331,18 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
             </button>
           ))}
         </div>
-
+        {mode === "solo" && <RankModeToggle />}
+      </div>
+      <div className="sc-filters-row">
         <label>
           <span>Difficulty</span>
           <select
             value={difficulty ?? ""}
             onChange={(event) =>
               onChange({
-                difficulty: event.target.value ? +event.target.value : undefined,
+                difficulty: event.target.value
+                  ? +event.target.value
+                  : undefined,
               })
             }
           >
@@ -313,20 +352,23 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
                 <option key={i} value={i}>
                   {name}
                 </option>
-              )
+              ),
             )}
           </select>
         </label>
 
         <label>
-          <span>Rotation</span>
+          <span>Cycle</span>
           <select
             value={scheduleId ?? ""}
             onChange={(event) => {
               const next = event.target.value ? +event.target.value : undefined;
               const stage = next ? bosses?.stages?.[next] : undefined;
               const keepBoss = !stage || stage[mode]?.includes(bossId || "");
-              onChange({ scheduleId: next, bossId: keepBoss ? bossId : undefined });
+              onChange({
+                scheduleId: next,
+                bossId: keepBoss ? bossId : undefined,
+              });
             }}
           >
             <option value="">All cycles</option>
@@ -342,7 +384,9 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
           <span>Boss</span>
           <select
             value={bossId ?? ""}
-            onChange={(event) => onChange({ bossId: event.target.value || undefined })}
+            onChange={(event) =>
+              onChange({ bossId: event.target.value || undefined })
+            }
           >
             <option value="">All bosses</option>
             {bossOptions.map(({ id, label }) => (
@@ -367,7 +411,9 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
             key={character.key}
             character={character}
             nameOf={nameOf}
-            onChange={(next) => setCharacters(characters.map((c, j) => (j === i ? next : c)))}
+            onChange={(next) =>
+              setCharacters(characters.map((c, j) => (j === i ? next : c)))
+            }
             onRemove={() => setCharacters(characters.filter((_, j) => j !== i))}
           />
         ))}

@@ -225,6 +225,12 @@ $sh-bright: #5f97a5;
     @media (max-width: 900px) {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    .sh-run-detail {
+      .sh-rank-toggle {
+        margin-bottom: 15px;
+      }
+    }
   }
 
   .sh-run-list {
@@ -331,10 +337,12 @@ $sh-bright: #5f97a5;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: linear-gradient(90deg, #426a7466, #395b6459);
     padding: 10px 18px;
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 600;  
+    
+    // background: linear-gradient(90deg, #426a7466, #395b6459);
+    background: rgba(112, 129, 129, 0.35);
   }
 
   .sh-battlefield {
@@ -531,8 +539,8 @@ $sh-bright: #5f97a5;
       border-radius: 3px;
       font-family: "GenshinFont";
       
-      padding: 0 5px;
       height: 20px;
+      width: 20px;
       
       display: flex;
       justify-content: center;
@@ -658,7 +666,7 @@ $sh-bright: #5f97a5;
 
   .sh-rank-toggle {
     justify-content: flex-end;
-    margin: 10px 0 0;
+    margin: 0;
   }
 
   .sh-damage-stats {
@@ -718,7 +726,7 @@ $sh-bright: #5f97a5;
 
   .sh-tier {
     border: 1px solid #000;
-    background: #1a1a17cb;
+    background: #1a1a177c;
 
     .sh-tier-row {
       display: grid;

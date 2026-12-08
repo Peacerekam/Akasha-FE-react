@@ -291,6 +291,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
         })}
       </nav>
       <div className="sh-run-detail">
+        {mode === "solo" && <RankModeToggle />}
         <div className="sh-run-header">
           <span>
             Stygian Onslaught{version ? ` · Version ${version}` : ""} ·{" "}
@@ -304,8 +305,6 @@ export const RunsView: React.FC<RunsViewProps> = ({
             <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} /> {run.totalTime}s
           </span>
         </div>
-        {/* maybe move this above the header */}
-        {mode === "solo" && <RankModeToggle />}
         {run.battles.map((battle) => (
           <BattleSection
             key={battle.battlefield}

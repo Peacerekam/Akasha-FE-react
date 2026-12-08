@@ -1,9 +1,9 @@
 import "../../pages/StygianHistoryPage/style.scss";
 import "./style.scss";
 
+import { OpenedCharacter, StygianRun } from "../../pages/StygianHistoryPage/types";
 import { RankModeToggle, StygianRanksProvider } from "../../pages/StygianHistoryPage/stygianRanks";
 import React, { useEffect, useState } from "react";
-import { OpenedCharacter, StygianRun } from "../../pages/StygianHistoryPage/types";
 
 import { BattleSection } from "../../pages/StygianHistoryPage/RunsView";
 import { CharacterBuildModal } from "../../pages/StygianHistoryPage/CharacterBuildModal";
