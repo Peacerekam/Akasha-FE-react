@@ -488,7 +488,7 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                   >
                     <div className="sh-when">
                       <b>v{getVersion(bosses, run) || "?"}</b>
-                      {getSeasonMonth(bosses, run)} · BF{battle.battlefield}
+                      {getSeasonMonth(bosses, run)}{/*  · BF{battle.battlefield} */}
                     </div>
                     <div>
                       <div className="sh-bar">

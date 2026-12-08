@@ -27,10 +27,9 @@
     display: none;
   }
 
-  // html2canvas's clone of the tab: header shown, controls hidden,
-  // scrolling areas laid out whole
+  // html2canvas's clone of the tab: header shown, unselected toggle options
+  // hidden, scrolling areas laid out whole
   .sh-share-capture {
-    // keep in sync with CAPTURE_PADDING in StygianShare.tsx
     padding: 15px;
     // transparent: renderStygianShareImage paints the namecard background
 
@@ -38,8 +37,9 @@
       display: flex;
     }
 
+    // solo / co-op run list, shown whole (html2canvas clips overflow: auto)
     .sh-run-list {
-      display: none !important;
+      overflow: visible;
     }
 
     // toggle groups ("Top % ranks", "Rank by", "Difficulties", ...) show
@@ -68,13 +68,13 @@
     }
   }
 
-  // The boss rings are box-shadows, which html2canvas loses: with scale != 1
-  // it puts them off-canvas (canvas shadow offsets ignore its scale), and on
-  // round elements it also fills the inside. Drawn as borders instead, same
-  // sizes as in style.scss (::after inner black ring, ::before outer one).
-  // Keyed to .sh-share-rendering, set on the live element during the render:
-  // html2canvas copies pseudo-elements from the live page, before onclone
-  // adds .sh-share-capture. Looks the same as the box-shadows meanwhile.
+  // The boss rings are box-shadow spreads, which html2canvas gets wrong on
+  // round elements: it moves the corner curves out by the spread without
+  // growing their radius, so a circle's rings come out as a flat-sided
+  // rounded square. Drawn as borders instead, same sizes as in style.scss
+  // (::after inner black ring, ::before outer one). Keyed to
+  // .sh-share-rendering like the Eminence knob below (pseudo-elements are
+  // copied from the live page); looks the same as the box-shadows meanwhile.
   .sh-share-rendering .sh-boss {
     box-shadow: none;
 
@@ -115,11 +115,12 @@
     }
   }
 
-  // laid out with GenshinUserCard's own classes (see StygianShareHeader), so
-  // it looks like the card on the profile page; only the additions here
   // html2canvas draws a transformed pseudo-element past where it is (the
   // Eminence switch's knob past the track's end): the knob's on position as
-  // `left` instead of its translateX(12px), no transition so it doesn't move
+  // `left` instead of its translateX(12px), no transition so it doesn't move.
+  // Keyed to .sh-share-rendering, set on the live element during the render:
+  // html2canvas copies pseudo-elements from the live page, before onclone
+  // adds .sh-share-capture. The knob stays where it is meanwhile.
   .sh-share-rendering .sh-tier-options .sh-toggle .sh-toggle-track::after {
     transition: none;
   }
@@ -128,6 +129,8 @@
     left: 14px; // 2px + 12px
   }
 
+  // laid out with GenshinUserCard's own classes (see StygianShareHeader), so
+  // it looks like the card on the profile page; only the additions here
   .sh-share-header {
     position: relative;
     overflow: hidden;

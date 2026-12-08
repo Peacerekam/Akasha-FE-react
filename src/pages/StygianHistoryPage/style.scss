@@ -212,13 +212,12 @@ $sh-bright: #5f97a5;
 
   // ---------------- runs ----------------
 
-  .sh-runs {
-    // display: grid;
-    // grid-template-columns: 140px minmax(0, 1fr);
-    gap: 20px;
+  $cycle-tile-width: 150px;
 
-    display: flex;
-    flex-direction: column;
+  .sh-runs {
+    display: grid;
+    grid-template-columns: $cycle-tile-width minmax(0, 1fr);
+    gap: 20px;
 
     font-family: "GenshinFont";
 
@@ -234,18 +233,17 @@ $sh-bright: #5f97a5;
   }
 
   .sh-run-list {
-    // display: flex;
-    // flex-direction: column;
+    display: flex;
+    flex-direction: column;
     gap: 5px;
-    max-height: calc(100vh - 120px);
     overflow: auto;
-
-    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
-    display: grid;
+    flex-wrap: wrap;
 
     @media (max-width: 900px) {
       flex-direction: row;
       max-height: none;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      display: grid;
     }
   }
 
@@ -259,6 +257,9 @@ $sh-bright: #5f97a5;
     cursor: pointer;
     font: inherit;
     flex-shrink: 0;
+    max-height: 63px;
+    min-width: $cycle-tile-width;
+    flex: 1;
 
     &.active {
       background: $sh-selected;
@@ -902,6 +903,7 @@ $sh-bright: #5f97a5;
     .sh-when {
       font-size: 13px;
       line-height: 1.25;
+      margin-left: 5px;
 
       b {
         display: block;
@@ -950,6 +952,7 @@ $sh-bright: #5f97a5;
     font-weight: 600;
     text-align: right;
     white-space: nowrap;
+    margin-right: 5px;
 
     &.up {
       color: #5fe08a;
