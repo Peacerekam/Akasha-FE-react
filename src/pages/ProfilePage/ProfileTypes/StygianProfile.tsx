@@ -15,7 +15,12 @@ import {
   StygianRun,
 } from "../../StygianHistoryPage/types";
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { cssJoin, getSessionIdFromCookie } from "../../../utils/helpers";
+import {
+  applyModalBodyStyle,
+  cssJoin,
+  getRelativeCoords,
+  getSessionIdFromCookie,
+} from "../../../utils/helpers";
 import { useParams, useSearchParams } from "react-router-dom";
 
 import { CharacterBuildModal } from "../../StygianHistoryPage/CharacterBuildModal";
@@ -27,8 +32,13 @@ import { StygianRanksProvider } from "../../StygianHistoryPage/stygianRanks";
 import { TitleContext } from "../../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
-import { faUpload } from "@fortawesome/free-solid-svg-icons";
+import { faShareNodes, faUpload } from "@fortawesome/free-solid-svg-icons";
 import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
+import {
+  StygianShareHeader,
+  StygianShareModal,
+  renderStygianShareImage,
+} from "../../StygianHistoryPage/StygianShare";
 
 type Tab = "solo" | "coop" | "tier" | "rematch" | "heat" | "pairs";
 
@@ -42,6 +52,9 @@ const TABS: { tab: Tab; label: string }[] = [
 ];
 
 const isTab = (value: string | null): value is Tab => TABS.some(({ tab }) => tab === value);
+
+// share modal: blob undefined while the image renders
+type ShareState = { blob?: Blob; error?: string; fileName: string };
 
 type UploadStatus = {
   type: "pending" | "success" | "error";
@@ -73,7 +86,10 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   // ms timestamp of the newest Irminsul upload of this UID
   const [lastUploadedAt, setLastUploadedAt] = useState<number>();
 
+  const [share, setShare] = useState<ShareState>();
+
   const uploadInput = useRef<HTMLInputElement>(null);
+  const shareTarget = useRef<HTMLDivElement>(null);
 
   const { uid } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -285,6 +301,26 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
 
   const isUploading = uploadStatus?.type === "pending";
 
+  const handleShare = async (event: React.MouseEvent<HTMLElement>) => {
+    const node = shareTarget.current;
+    if (!node) return;
+    const fileName = `stygian-${uid}-${tab}.png`;
+    setShare({ fileName });
+    applyModalBodyStyle(getRelativeCoords(event));
+    try {
+      const blob = await renderStygianShareImage(node);
+      // a closed modal (undefined) or one for another render stays as it is
+      setShare((prev) => (prev?.fileName === fileName && !prev.blob ? { blob, fileName } : prev));
+    } catch (err) {
+      console.log(err);
+      setShare((prev) =>
+        prev?.fileName === fileName && !prev.blob
+          ? { error: "Could not generate the image, try again later.", fileName }
+          : prev
+      );
+    }
+  };
+
   // same floating icon buttons as the top right of /profile/:uid
   // (last upload for everyone, the upload button for the owner only)
   const floatingButtons = (
@@ -394,20 +430,34 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
               {uploadStatusMessage}
               <header className="sh-header">
                 {hasRecords && (
-                  <div className="sh-tabs">
-                    {visibleTabs.map(({ tab: t, label }) => (
-                      <button
-                        key={t}
-                        className={cssJoin([t === tab ? "active" : ""])}
-                        onClick={() => selectTab(t)}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+                  <>
+                    <div className="sh-tabs">
+                      {visibleTabs.map(({ tab: t, label }) => (
+                        <button
+                          key={t}
+                          className={cssJoin([t === tab ? "active" : ""])}
+                          onClick={() => selectTab(t)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      className="sh-share-btn"
+                      title="Share this tab as an image"
+                      disabled={!!share && !share.blob && !share.error}
+                      onClick={handleShare}
+                    >
+                      <FontAwesomeIcon icon={faShareNodes} />
+                      Share
+                    </button>
+                  </>
                 )}
               </header>
-              {content}
+              <div ref={shareTarget}>
+                <StygianShareHeader uid={uid} account={account} namecardURL={namecardURL} />
+                {content}
+              </div>
             </div>
           </div>
         </div>
@@ -418,6 +468,15 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
             battleId={openedCharacter.battleId}
             uid={uid}
             onClose={() => setOpenedCharacter(undefined)}
+          />
+        )}
+
+        {share && (
+          <StygianShareModal
+            blob={share.blob}
+            error={share.error}
+            fileName={share.fileName}
+            onClose={() => setShare(undefined)}
           />
         )}
       </div>

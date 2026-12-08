@@ -47,3 +47,4 @@ export * from "./ExpandedRowBuilds";
 export * from "./ExpandedRowStygianClear";
 export * from "./ExpandedRowStygianLb";
 export * from "./StygianRankText";
+export * from "./ImageShareActions";

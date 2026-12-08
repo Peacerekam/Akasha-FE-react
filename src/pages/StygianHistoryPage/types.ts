@@ -15,6 +15,7 @@ export type StygianSubstat = {
 export type StygianArtifact = {
   setKey: string;
   setName: string; // English, added by the player endpoint
+  setIcon?: string | null; // enka URL of the set's icon, added by the player endpoint; null if unknown
   slotKey: string;
   level: number;
   rarity: number;

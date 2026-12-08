@@ -152,6 +152,32 @@ export const getGearStatus = (character: StygianCharacter) => {
   };
 };
 
+export type ActiveArtifactSet = {
+  setKey: string;
+  setName: string;
+  icon: string | null;
+  pieces: 2 | 4; // the set effect that is active
+};
+
+// set effects the character has active (4-pc, or up to two 2-pc), 4-pc first
+export const getActiveSets = (character: StygianCharacter): ActiveArtifactSet[] => {
+  const sets: Record<string, ActiveArtifactSet & { count: number }> = {};
+  for (const artifact of character.artifacts || []) {
+    const set = (sets[artifact.setKey] ??= {
+      setKey: artifact.setKey,
+      setName: artifact.setName,
+      icon: artifact.setIcon ?? null,
+      pieces: 2,
+      count: 0,
+    });
+    set.count++;
+  }
+  return Object.values(sets)
+    .filter((set) => set.count >= 2)
+    .map(({ count, ...set }): ActiveArtifactSet => ({ ...set, pieces: count >= 4 ? 4 : 2 }))
+    .sort((a, b) => b.pieces - a.pieces || a.setName.localeCompare(b.setName));
+};
+
 // ------------------------------------------------------------------
 // Aggregations over solo runs, oldest rotation first
 // ------------------------------------------------------------------

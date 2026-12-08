@@ -2835,6 +2835,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         isOpen={showPreviewModal}
         toggleModal={handleToggleModal}
         blob={imagePreviewBlob}
+        fileName={`${row.name}-${row._id}.png`}
         // dataURL={imagePreviewBlob}
       />
       <div className="card-wrapper-height-fix">
