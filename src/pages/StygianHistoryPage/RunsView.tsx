@@ -24,16 +24,35 @@ import {
   StygianRun,
 } from "./types";
 import { RankBadge, RankModeToggle } from "./stygianRanks";
-import React, { useEffect, useRef } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import {
   applyModalBodyStyle,
   artifactIdFromIcon,
   cssJoin,
   getRelativeCoords,
+  toShortThousands,
 } from "../../utils/helpers";
 
 import { AssetFallback } from "../../components";
 import { STAT_KEYS } from "../../components/StatIcon";
+import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
+
+// top % leaderboard rank of the clear; solo runs only (co-op runs have no rank)
+const RunRankBadge: React.FC<{ run: StygianRun, label?: string }> = ({ run, label }) => {
+  const { getTopRanking } = useContext(SettingsContext);
+  const { stygianRanking: ranking, stygianOutOf: outOf } = run;
+  if (typeof ranking !== "number" || !ranking || !outOf) return null;
+
+  const top = getTopRanking(ranking, outOf);
+  return (
+    <span
+      className={cssJoin(["sh-run-rank", top <= 1 ? "is-top1" : ""])}
+      title={`${ranking} / ${outOf}`}
+    >
+      {label ? `${label} ` : ""}{top || "?"}%
+    </span>
+  );
+};
 
 // active artifact set effects, shown in the bottom right of the portrait
 const ArtifactSetBadges: React.FC<{ character: StygianCharacter }> = ({ character }) => {
@@ -314,7 +333,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
   const modeLabel = mode === "solo" ? "Solo" : "Co-Op";
 
   return (
-    <div className="sh-runs">
+    <div className={`sh-runs mode-${mode}`}>
       <nav className="sh-run-list" ref={listRef}>
         {runs.map((r, i) => {
           const v = getVersion(bosses, r);
@@ -332,6 +351,12 @@ export const RunsView: React.FC<RunsViewProps> = ({
                 <DifficultyBadge difficulty={r.difficulty} totalTime={r.totalTime} />
                 {r.totalTime}s
               </div>
+              {r.stygianOutOf && <div className="sh-run-rank-wrapper">
+                <span className="sh-run-rank">
+                  {toShortThousands(+(r.stygianRanking || 0))} / {toShortThousands(+(r.stygianOutOf || 0))}
+                </span>
+                <RunRankBadge run={r} />
+              </div>}
             </button>
           );
         })}
@@ -349,8 +374,10 @@ export const RunsView: React.FC<RunsViewProps> = ({
         </div>
         <div className="sh-best">
           <span>{translate("Best Record")}</span>
-          <span>
-            <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} /> {run.totalTime}s
+          <span className="sh-best-record">
+            <RunRankBadge run={run} label={"top"} />
+            <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />
+            {run.totalTime}s
           </span>
         </div>
         {run.battles.map((battle) => (

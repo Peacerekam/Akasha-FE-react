@@ -21,7 +21,6 @@ import {
   uidToRegion,
   uidsToQuery,
 } from "../../utils/helpers";
-import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import React, {
   useCallback,
@@ -43,6 +42,7 @@ import DomainBackground from "../../assets/images/Grand_Narukami_Shrine_Concept_
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FriendshipIcon from "../../assets/icons/Item_Companionship_EXP.png";
 import { HoverElementContext } from "../../context/HoverElement/HoverElementContext";
+import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
 import { TableColumn } from "../../types/TableColumn";
 import { TitleContext } from "../../context/TitleProvider/TitleProviderContext";
@@ -285,6 +285,7 @@ export const StygianLbPage: React.FC = () => {
         sortField: "stygianScore",
         cell: (row) => {
           const profile = {
+            ...row,
             susLevel: row.susLevel,
             playerInfo: {
               stygianSeconds: row.stygianSeconds,

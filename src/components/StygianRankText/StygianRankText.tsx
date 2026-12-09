@@ -4,6 +4,7 @@ import { cssJoin, toEnkaUrl } from "../../utils/helpers";
 
 import { ABYSS_COLORS } from "../AbyssRankText";
 import { ReplaceRowDataOnHover } from "../ReplaceRowDataOnHover";
+import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import { useContext } from "react";
 
@@ -83,10 +84,13 @@ export const StygianRankText: React.FC<StygianRankTextProps> = ({
   medalSeconds,
 }) => {
   const { translate } = useContext(TranslationContext);
+  const { getTopRanking } = useContext(SettingsContext);
 
   const stygianIndex = row?.playerInfo?.stygianIndex || row?.stygianIndex;
   const stygianSeconds = row?.playerInfo?.stygianSeconds || row?.stygianSeconds;
   const stygianScore = row?.playerInfo?.stygianScore || row?.stygianScore;
+  const stygianRanking = row?.playerInfo?.stygianRanking || row?.stygianRanking;
+  const stygianOutOf = row?.playerInfo?.stygianOutOf || row?.stygianOutOf;
 
   const seconds = stygianSeconds || "0";
   const diff = stygianIndex || "-";
@@ -99,11 +103,16 @@ export const StygianRankText: React.FC<StygianRankTextProps> = ({
   // const susLevel = row?.isCheating ? 2 : row?.susLevel || 0;
   const susLevel = row?.susLevel || 0;
   const isSuspicious = susLevel > 0;
+
+  const stygianTop = stygianRanking && stygianOutOf 
+    ? ` - top ${getTopRanking(stygianRanking, stygianOutOf)}% (${stygianRanking}/${stygianOutOf})` 
+    : ""
+
   const title = `${isSuspicious ? "SUSPICIOUS CLEAR - " : ""}${translate(
     "Stygian Onslaught"
   )} ${diffRoman} - ${diffText}: ${seconds}s${
     useReplaceRowDataOnHover ? ` (${stygianScore?.toFixed(0)} score)` : ""
-  }`;
+  }${stygianTop}`;
 
   const classNames = cssJoin([
     "abyss-cell",
