@@ -12,6 +12,7 @@ import {
   getBossName,
 } from "./stygianHistoryUtils";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { ModalHostContext } from "../../context/ModalHost/ModalHostContext";
 import { StygianBattle, StygianCharacter } from "./types";
 
 // enough of a character to show it; name is missing only when a damage
@@ -144,12 +145,6 @@ type ModalProps = {
   // one and closing it keeps the body scroll lock of the parent
   nested?: boolean;
 };
-
-// The wrapper element of the StygianModal a component is rendered in. A nested
-// modal mounts into it, next to the parent's .modal: in the parent wrapper's
-// stacking context it is always on top, whatever the DOM order of portals in
-// <body> (the outer modal is often portaled there too, with the same z-index).
-const ModalHostContext = React.createContext<HTMLElement | null>(null);
 
 export const StygianModal: React.FC<ModalProps> = ({
   title,

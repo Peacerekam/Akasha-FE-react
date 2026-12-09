@@ -112,6 +112,9 @@ export type StygianRun = {
   clearedAt: string;
   battles: StygianBattle[];
   eminence?: StygianEminenceCharacter[]; // solo only, missing in older uploads
+  // solo only: leaderboard rank of the clear in its version ("-" when unranked)
+  stygianRanking?: number | string;
+  stygianOutOf?: number | null;
 };
 
 export type StygianPlayerData = {

@@ -237,7 +237,11 @@ const getColumns = (
     // by the whole run's time (none when it's unknown)
     cell: (row) => (
       <StygianRankText
-        row={{ stygianIndex: row.difficulty, stygianSeconds: row.battleTime }}
+        row={{ 
+          ...row,
+          stygianIndex: row.difficulty, 
+          stygianSeconds: row.battleTime,
+        }}
         medalSeconds={row.runTotalTime ?? Infinity}
       />
     ),

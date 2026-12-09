@@ -239,7 +239,8 @@ export const RankBadge: React.FC<{ character: StygianCharacter }> = ({ character
       className={cssJoin(["sh-card-rank", top <= 1 ? "is-top1" : top <= 10 ? "is-top10" : ""])}
       title={title}
     >
-      top {top || "?"}%
+      {/* top {top || "?"}% */}
+      {top || "?"}%
     </span>
   );
 };
@@ -250,7 +251,7 @@ export const RankModeToggle: React.FC = () => {
 
   return (
     <div className="sh-chips sh-rank-toggle">
-      Top % ranks:
+      Build top % ranks:
       {RANK_MODES.map((option) => (
         <button
           key={option.mode}

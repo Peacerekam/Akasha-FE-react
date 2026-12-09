@@ -1,8 +1,10 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ImageShareActions } from "../ImageShareActions";
+import { ModalHostContext } from "../../context/ModalHost/ModalHostContext";
 import { createPortal } from "react-dom";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 import { revertModalBodyStyle } from "../../utils/helpers";
+import { useContext } from "react";
 
 type PreviewModalProps = {
   isOpen: boolean;
@@ -19,6 +21,9 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
   dataURL,
   fileName = "card.png",
 }) => {
+  // set when the card is shown inside another modal (e.g. the Stygian build modal)
+  const host = useContext(ModalHostContext);
+
   if (!isOpen) return null;
 
   const handleCloseModal = (
@@ -27,14 +32,16 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
   ) => {
     if (!allowChildren && event.target !== event.currentTarget) return;
     toggleModal(event);
-    revertModalBodyStyle();
+    // inside another modal: that one still needs the body scroll lock
+    if (!host) revertModalBodyStyle();
   };
 
   const imageData = blob ? URL.createObjectURL(blob) : dataURL || "";
 
   // portal: the card sits inside the builds table, whose stacking context
   // would keep the modal under elements outside it (e.g. the user card's
-  // .fav-btn) despite its z-index
+  // .fav-btn) despite its z-index; opened from another modal it goes into that
+  // modal's wrapper, to be drawn over it (see ModalHostContext)
   return createPortal(
     <div
       className="modal-wrapper card-preview-modal"
@@ -61,6 +68,6 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
         </div>
       </div>
     </div>,
-    document.body
+    host || document.body
   );
 };
