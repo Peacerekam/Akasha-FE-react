@@ -16,6 +16,7 @@ import { AdProviderContext } from "../../context/AdProvider/AdProviderContext";
 import AkashaLogo from "../../assets/images/favicon.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { HamburgerMenu } from "./HamburgerMenu";
+import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { LogInModal } from "./LogInModal";
 import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
@@ -128,10 +129,14 @@ export const Navbar: React.FC = () => {
         name: "Leaderboards",
         path: "/leaderboards",
       },
-      {
-        name: translate("Stygian Onslaught"),
-        path: "/stygian",
-      },
+      ...(!IS_PRODUCTION
+        ? [
+            {
+              name: translate("Stygian Onslaught"),
+              path: "/stygian",
+            },
+          ]
+        : []),
       {
         name: "Settings",
         path: "/settings",
