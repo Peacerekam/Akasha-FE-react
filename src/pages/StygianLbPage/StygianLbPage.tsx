@@ -21,6 +21,7 @@ import {
   uidToRegion,
   uidsToQuery,
 } from "../../utils/helpers";
+import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import React, {
   useCallback,
@@ -490,7 +491,7 @@ export const StygianLbPage: React.FC = () => {
                 }}
                 columns={STYGIAN_COLUMNS}
                 defaultSort={"stygianScore"}
-                expandableRows
+                expandableRows={!IS_PRODUCTION}
                 ignoreEmptyUidsArray
                 alwaysShowIndexColumn
                 // hidePagination
@@ -507,7 +508,7 @@ export const StygianLbPage: React.FC = () => {
                 filtersURL={FETCH_STYGIANLB_FILTERS_URL}
                 columns={STYGIAN_COLUMNS}
                 defaultSort={"stygianScore"}
-                expandableRows
+                expandableRows={!IS_PRODUCTION}
                 projectParamsToPath
                 alwaysShowIndexColumn
               />

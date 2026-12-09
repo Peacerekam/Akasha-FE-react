@@ -8,6 +8,7 @@ import { PatreonBorderInside } from "../FancyBuildBorder";
 import React from "react";
 import { Spinner } from "../Spinner";
 import axios from "axios";
+import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { cssJoin } from "../../utils/helpers";
 
 type ProfileSelectorProps = {
@@ -21,9 +22,13 @@ type ProfileSelectorProps = {
 export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
   uid,
   isStygian: isStygianPage = false,
-  profiles,
+  profiles: allProfiles,
   isFetchingProfiles,
 }) => {
+  const profiles = IS_PRODUCTION
+    ? allProfiles.filter((profile) => !profile?.isStygian)
+    : allProfiles;
+
   const { state } = useLocation();
 
   const renderLink = (profile: any) => {

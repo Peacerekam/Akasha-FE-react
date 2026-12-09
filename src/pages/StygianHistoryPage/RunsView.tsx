@@ -339,7 +339,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
       <div className="sh-run-detail">
         <div className="sh-run-header">
           <span>
-            Stygian Onslaught{version ? ` · Version ${version}` : ""}
+            {translate('Stygian Onslaught')}{version ? ` · Version ${version}` : ""}
             <span className="sh-run-mode-wide"> · {modeLabel}</span>
           </span>
           <span>

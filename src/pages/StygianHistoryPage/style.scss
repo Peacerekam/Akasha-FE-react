@@ -112,8 +112,8 @@ $sh-bright: #5f97a5;
     justify-content: center;
     gap: 14px;
     flex-wrap: wrap;
-    margin-bottom: 10px;
     margin-top: 10px;
+    margin-bottom: 20px;
 
     h1 {
       margin: 0;
@@ -1084,7 +1084,7 @@ $sh-bright: #5f97a5;
   .sh-rematch {
     background: $sh-panel;
     border: 1px solid $sh-line;
-    border-radius: 10px;
+    border-radius: 0px;
     padding: 14px 16px;
 
     header {
@@ -1222,7 +1222,7 @@ $sh-bright: #5f97a5;
   .sh-table-wrap {
     overflow: auto;
     border: 1px solid $sh-line;
-    border-radius: 8px;
+    border-radius: 0px;
     max-height: calc(100vh - 200px);
   }
 
@@ -1370,7 +1370,7 @@ $sh-bright: #5f97a5;
   .sh-top-pairs {
     background: $sh-panel;
     border: 1px solid $sh-line;
-    border-radius: 10px;
+    border-radius: 0px;
     padding: 12px 14px;
     margin-bottom: 14px;
 
@@ -1399,7 +1399,7 @@ $sh-bright: #5f97a5;
       width: 100%;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid $sh-line;
-      border-radius: 8px;
+      border-radius: 0px;
       color: $sh-ink;
       font: inherit;
       padding: 6px 10px;

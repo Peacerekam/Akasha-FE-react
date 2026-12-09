@@ -738,8 +738,7 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
             {n}
           </button>
         ))}
-        rotation(s). The diagonal is each character's own total. Click a cell to see
-        those cycles.
+        rotation(s).
       </div>
       <div className="sh-table-wrap">
         <table className="sh-pairs">

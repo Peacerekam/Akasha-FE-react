@@ -379,7 +379,7 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
   return (
     <>
       <section className="sh-build">
-        <h3 className="sh-modal-section-title">Gear used in the fight</h3>
+        <h3 className="sh-modal-section-title">Build used in the fight</h3>
         {!isExact && (
           <div className="sh-build-note">
             This is not guaranteed to be the exact build used in the clear. Gear marked{" "}

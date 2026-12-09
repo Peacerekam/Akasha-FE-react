@@ -278,7 +278,7 @@ const getColumns = (
     },
   },
   {
-    name: "Cleared",
+    name: "Cleared at",
     sortable: true,
     sortField: "clearedAt",
     cell: (row) => {

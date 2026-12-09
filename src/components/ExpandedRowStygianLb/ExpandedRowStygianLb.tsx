@@ -81,12 +81,11 @@ export const ExpandedRowStygianLb: React.FC<ExpandedRowStygianLbProps> = ({ row 
               <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />{" "}
               {run.totalTime}s
             </span>
-            <Link className="sl-history-link" to={`/stygian/u/${row.uid}`}>
+            <Link className="sl-history-link" to={`/stygian/u/${row.uid}?season=${run.scheduleId}`}>
               All records
             </Link>
           </span>
         </div>
-        <RankModeToggle />
         <StygianRanksProvider uid={row.uid} battles={run.battles}>
           {run.battles.map((battle) => (
             <BattleSection
@@ -97,6 +96,7 @@ export const ExpandedRowStygianLb: React.FC<ExpandedRowStygianLbProps> = ({ row 
             />
           ))}
         </StygianRanksProvider>
+        <RankModeToggle />
       </>
     );
   };
