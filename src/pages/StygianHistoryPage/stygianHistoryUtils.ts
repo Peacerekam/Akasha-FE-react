@@ -297,3 +297,99 @@ export const getPairs = (runs: StygianRun[]): PairsData => {
 
   return { used, pairs };
 };
+
+// ------------------------------------------------------------------
+// Boss tiers: bosses by the best time they were cleared in
+// ------------------------------------------------------------------
+
+export type BossClears = {
+  bossId: string;
+  boss: NonNullable<StygianBattleBoss>; // from the latest fight
+  // highest difficulty first, then fastest, then newest
+  fights: RematchFight[];
+  best: RematchFight; // fights[0]: a fast clear on a lower difficulty doesn't beat a harder one
+};
+
+export const getBossClears = (runs: StygianRun[]): BossClears[] => {
+  const groups: Record<string, Omit<BossClears, "best">> = {};
+
+  for (const run of chronological(runs)) {
+    for (const battle of run.battles) {
+      if (!battle.bossId || !battle.boss || !(battle.battleTime > 0)) continue;
+      const group = (groups[battle.bossId] ??= {
+        bossId: battle.bossId,
+        boss: battle.boss,
+        fights: [],
+      });
+      group.boss = battle.boss;
+      group.fights.push({ run, battle });
+    }
+  }
+
+  return Object.values(groups).map((group) => {
+    const fights = [...group.fights].sort(
+      (a, b) =>
+        b.run.difficulty - a.run.difficulty ||
+        a.battle.battleTime - b.battle.battleTime ||
+        b.run.scheduleId - a.run.scheduleId
+    );
+    return { ...group, fights, best: fights[0] };
+  });
+};
+
+// Jenks natural breaks: splits the values into the classes that keep each
+// class as tight as possible (least squared deviation from the class means).
+// Uses the fewest classes whose goodness of variance fit reaches minFit, at
+// most maxClasses. Equal values always share a class.
+// Returns the largest value of each class, ascending.
+export const naturalBreaks = (values: number[], maxClasses: number, minFit = 0.99) => {
+  const weights = new Map<number, number>();
+  values.forEach((v) => weights.set(v, (weights.get(v) || 0) + 1));
+  const xs = Array.from(weights.keys()).sort((a, b) => a - b);
+  const n = xs.length;
+  const classes = Math.max(1, Math.min(maxClasses, n));
+  if (n <= 1) return xs;
+
+  // prefix sums of weight, weight * x and weight * x^2
+  const W = [0];
+  const S = [0];
+  const Q = [0];
+  xs.forEach((x, i) => {
+    const w = weights.get(x)!;
+    W.push(W[i] + w);
+    S.push(S[i] + w * x);
+    Q.push(Q[i] + w * x * x);
+  });
+  // squared deviation of xs[i..j) from their mean
+  const cost = (i: number, j: number) => {
+    const s = S[j] - S[i];
+    return Q[j] - Q[i] - (s * s) / (W[j] - W[i]);
+  };
+  const total = cost(0, n);
+
+  // best[k][j]: least cost of xs[0..j) in k classes; cut[k][j]: where the last one starts
+  const best: number[][] = [[], Array.from({ length: n + 1 }, (_, j) => (j ? cost(0, j) : 0))];
+  const cut: number[][] = [[], new Array(n + 1).fill(0)];
+  let k = 1;
+  while (k < classes && 1 - best[k][n] / total < minFit) {
+    k++;
+    best[k] = new Array(n + 1).fill(Infinity);
+    cut[k] = new Array(n + 1).fill(0);
+    for (let j = k; j <= n; j++) {
+      for (let i = k - 1; i < j; i++) {
+        const c = best[k - 1][i] + cost(i, j);
+        if (c < best[k][j]) {
+          best[k][j] = c;
+          cut[k][j] = i;
+        }
+      }
+    }
+  }
+
+  const maxima: number[] = [];
+  for (let j = n; k >= 1; k--) {
+    maxima.unshift(xs[j - 1]);
+    j = cut[k][j];
+  }
+  return maxima;
+};

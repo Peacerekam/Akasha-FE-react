@@ -200,6 +200,7 @@ const getColumns = (
     cell: (row) => {
       const uid = row.playerUids?.[0];
       if (row.mode !== "solo" || !uid) {
+        // const link = `/stygian/u/${uid}?tab=coop&season=${row.scheduleId}`
         return (
           <span className="sh-muted" title="Co-op partners are not shown">
             Co-Op
@@ -212,7 +213,7 @@ const getColumns = (
         <Link
           className="row-link-element"
           title={nickname ? `${nickname} - ${uid}` : `${uid}`}
-          to={`/stygian/u/${uid}`}
+          to={`/stygian/u/${uid}?season=${row.scheduleId}`}
           onClick={(event) => event.stopPropagation()} // don't expand the row
         >
           {row.owner?.region && <RegionBadge region={row.owner.region} />}
