@@ -298,11 +298,16 @@ $sh-bright: #5f97a5;
     cursor: pointer;
     font: inherit;
     flex-shrink: 0;
-    max-height: 83px;
 
-    @at-root .stygian-history-page .mode-coop .sh-run-item {
-      max-height: 63px;
-    }
+    max-height: 63px;
+
+    // @at-root .stygian-history-page .mode-solo .sh-run-item {
+    //   max-height: 83px;
+    // }
+
+    // @at-root .stygian-history-page .mode-coop .sh-run-item {
+    //   max-height: 63px;
+    // }
 
     min-width: $cycle-tile-width;
     flex: 1;
@@ -315,6 +320,12 @@ $sh-bright: #5f97a5;
       background: $sh-selected;
       // color: #4a3e30;
       border-left-color: $sh-bright;
+    }
+
+    &:not(.active) {
+      .sh-run-rank:not(.is-top1) {
+        background: #00000054;
+      }
     }
 
     .sh-run-month {
@@ -330,6 +341,10 @@ $sh-bright: #5f97a5;
       gap: 8px;
       margin-top: 4px;
       font-size: 14px;
+
+      .sh-run-rank {
+        margin-left: auto;
+      }
     }
 
     .sh-run-rank-wrapper {
@@ -417,6 +432,10 @@ $sh-bright: #5f97a5;
     display: flex;
     align-items: center;
     gap: 8px;
+
+    .sh-run-rank {
+      background: #22222265;
+    }
   }
 
   // top % rank of the clear (RunsView.tsx), styled like the tiles' .sh-card-rank
@@ -1055,6 +1074,48 @@ $sh-bright: #5f97a5;
       font-size: 11px;
       line-height: 16px;
       pointer-events: none;
+    }
+  }
+
+  // Boss Tiers: tier letter with its time range, boss icons as tiles
+  .sh-boss-tier {
+    .sh-tier-label > span {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+
+      small {
+        font-size: 12px;
+        font-weight: 500;
+        opacity: 0.8;
+      }
+    }
+    .sh-tier-tile {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      // background: radial-gradient(#395b64, #202525);
+      // box-shadow: inset 0 0 0 1px #000;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+    // difficulty of the best clear, when they differ between bosses
+    .sh-tier-medal {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      pointer-events: none;
+
+      .sh-difficulty {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+      }
     }
   }
 

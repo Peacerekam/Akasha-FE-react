@@ -1,17 +1,20 @@
 import {
   BATTLEFIELD_COLORS,
   BATTLE_TIME_LIMIT,
+  BossClears,
   CharacterUsage,
   DIFFICULTY_NAMES,
   PairsData,
   chronological,
   compareVersions,
+  getBossClears,
   getCharacterUsage,
   getPairs,
   getPlayerCharacters,
   getRematches,
   getSeasonMonth,
   getVersion,
+  naturalBreaks,
   pairKey,
 } from "./stygianHistoryUtils";
 import {
@@ -60,6 +63,57 @@ const ModalBossIcon: React.FC<{ battle: StygianBattle }> = ({ battle }) => {
     </span>
   ) : null;
 };
+
+// ------------------------------------------------------------------
+// Difficulty filter of the tier lists
+// ------------------------------------------------------------------
+
+const useDifficultyFilter = (runs: StygianRun[]) => {
+  // difficulties toggled off; anything not listed here is included, so
+  // difficulties that show up later (new upload) default to "on"
+  const [hidden, setHidden] = useState<Set<number>>(() => new Set());
+  const counts = useMemo(() => {
+    const counts = new Map<number, number>();
+    runs.forEach((r) => counts.set(r.difficulty, (counts.get(r.difficulty) || 0) + 1));
+    return counts;
+  }, [runs]);
+  const filteredRuns = useMemo(
+    () => runs.filter((r) => !hidden.has(r.difficulty)),
+    [runs, hidden]
+  );
+  const toggle = (difficulty: number) =>
+    setHidden((prev) => {
+      const next = new Set(prev);
+      if (next.has(difficulty)) next.delete(difficulty);
+      else next.add(difficulty);
+      return next;
+    });
+  return { hidden, counts, filteredRuns, toggle };
+};
+
+const DifficultyChips: React.FC<{
+  filter: ReturnType<typeof useDifficultyFilter>;
+}> = ({ filter: { hidden, counts, toggle } }) => (
+  <div className="sh-chips sh-difficulty-chips">
+    <span className="label-for-toggles">Difficulties:</span>
+    {[6, 5, 4, 3, 2, 1].map((d) => {
+      const count = counts.get(d) || 0;
+      const available = count > 0;
+      return (
+        <button
+          key={d}
+          className={cssJoin([available && !hidden.has(d) ? "active" : ""])}
+          disabled={!available}
+          title={available ? undefined : "No records at this difficulty"}
+          onClick={() => toggle(d)}
+        >
+          <DifficultyBadge difficulty={d} />
+          {DIFFICULTY_NAMES[d]} {count > 0 ? `(${count})` : ""}
+        </button>
+      );
+    })}
+  </div>
+);
 
 // ------------------------------------------------------------------
 // Tier list: in how many rotations each character was used
@@ -120,27 +174,8 @@ export const TierView: React.FC<StatsViewProps> = ({
   const [mode, setMode] = useState<TierMode>("count");
   const [withEminence, setWithEminence] = useState(false);
   const { characterName, bossName: getBossName } = useStygianTranslate();
-  // difficulties toggled off; anything not listed here is included, so
-  // difficulties that show up later (new upload) default to "on"
-  const [hiddenDifficulties, setHiddenDifficulties] = useState<Set<number>>(
-    () => new Set()
-  );
-  const difficultyCounts = useMemo(() => {
-    const counts = new Map<number, number>();
-    runs.forEach((r) => counts.set(r.difficulty, (counts.get(r.difficulty) || 0) + 1));
-    return counts;
-  }, [runs]);
-  const filteredRuns = useMemo(
-    () => runs.filter((r) => !hiddenDifficulties.has(r.difficulty)),
-    [runs, hiddenDifficulties]
-  );
-  const toggleDifficulty = (difficulty: number) =>
-    setHiddenDifficulties((prev) => {
-      const next = new Set(prev);
-      if (next.has(difficulty)) next.delete(difficulty);
-      else next.add(difficulty);
-      return next;
-    });
+  const difficultyFilter = useDifficultyFilter(runs);
+  const { filteredRuns } = difficultyFilter;
 
   // runs uploaded before Eminence was exported have none
   const hasEminence = useMemo(() => runs.some((r) => r.eminence?.length), [runs]);
@@ -273,27 +308,7 @@ export const TierView: React.FC<StatsViewProps> = ({
             Include Eminence
           </button>
         </div>
-        <div className="sh-chips sh-difficulty-chips">
-          <span className="label-for-toggles">Difficulties:</span>
-          {[6, 5, 4, 3, 2, 1].map((d) => {
-            const count = difficultyCounts.get(d) || 0;
-            const available = count > 0;
-            return (
-              <button
-                key={d}
-                className={cssJoin([
-                  available && !hiddenDifficulties.has(d) ? "active" : "",
-                ])}
-                disabled={!available}
-                title={available ? undefined : "No records at this difficulty"}
-                onClick={() => toggleDifficulty(d)}
-              >
-                <DifficultyBadge difficulty={d} />
-                {DIFFICULTY_NAMES[d]} {count > 0 ? `(${count})` : ""}
-              </button>
-            );
-          })}
-        </div>
+        <DifficultyChips filter={difficultyFilter} />
       </div>
       <div className="sh-tier">
         {tiers.map(({ id, label, color, items }) => (
@@ -412,6 +427,165 @@ export const TierView: React.FC<StatsViewProps> = ({
                   </li>
                 );
               })}
+          </ul>
+        </StygianModal>
+      )}
+    </>
+  );
+};
+
+// ------------------------------------------------------------------
+// Boss tiers: bosses by the best time they were cleared in, tiers cut
+// where the player's own times are furthest apart
+// ------------------------------------------------------------------
+
+const TIER_LETTERS = ["S+", "S", "A", "B", "C", "D", "E", "F"];
+const bestTime = (c: BossClears) => c.best.battle.battleTime;
+
+type BossTier = {
+  id: number;
+  label: string;
+  range: string;
+  color: string;
+  items: BossClears[];
+};
+
+export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) => {
+  const [opened, setOpened] = useState<BossClears>();
+  const { bossName: getBossName } = useStygianTranslate();
+  const difficultyFilter = useDifficultyFilter(runs);
+  const { filteredRuns } = difficultyFilter;
+
+  const clears = useMemo(() => getBossClears(filteredRuns), [filteredRuns]);
+  // a medal on each tile only when the best clears aren't all of one difficulty
+  const mixedDifficulties =
+    new Set(clears.map((c) => c.best.run.difficulty)).size > 1;
+
+  const tiers = useMemo((): BossTier[] => {
+    // at most one tier per two bosses (but two tiers for two bosses)
+    const maxima = naturalBreaks(
+      clears.map(bestTime),
+      Math.min(TIER_LETTERS.length, Math.max(2, Math.ceil(clears.length / 2)))
+    );
+    return maxima.map((max, i) => {
+      const items = clears
+        .filter((c) => bestTime(c) <= max && (i === 0 || bestTime(c) > maxima[i - 1]))
+        .sort(
+          (a, b) =>
+            bestTime(a) - bestTime(b) ||
+            b.best.run.difficulty - a.best.run.difficulty ||
+            b.best.run.scheduleId - a.best.run.scheduleId
+        );
+      const min = bestTime(items[0]);
+      return {
+        id: i,
+        label: TIER_LETTERS[i],
+        range: min === max ? `${max}s` : `${min}–${max}s`,
+        color: getTierColor(maxima.length - i, maxima.length),
+        items,
+      };
+    });
+  }, [clears]);
+
+  const tileTitle = ({ best: { run, battle } }: BossClears) =>
+    [
+      getBossName(battle),
+      `${battle.battleTime}s`,
+      DIFFICULTY_NAMES[run.difficulty],
+      seasonLabel(bosses, run),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+  const openedName = opened && getBossName(opened.best.battle);
+
+  return (
+    <>
+      <p className="sh-note">
+        Each boss by its fastest clear on the highest difficulty you fought it on.
+      </p>
+      <div className="sh-tier-chip-rows">
+        <DifficultyChips filter={difficultyFilter} />
+      </div>
+      <div className="sh-tier sh-boss-tier">
+        {tiers.map(({ id, label, range, color, items }) => (
+          <div className="sh-tier-row" key={id}>
+            <div className="sh-tier-label" style={{ background: color }}>
+              <span>
+                {label}
+                <small>{range}</small>
+              </span>
+            </div>
+            <div className="sh-tier-items">
+              {items.map((c) => (
+                <button
+                  key={c.bossId}
+                  className="sh-tier-tile"
+                  title={tileTitle(c)}
+                  onClick={(event) => {
+                    setOpened(c);
+                    const offsets = getRelativeCoords(event);
+                    applyModalBodyStyle(offsets);
+                  }}
+                >
+                  <BossIcon boss={c.boss} />
+                  {mixedDifficulties && (
+                    <span className="sh-tier-medal">
+                      <DifficultyBadge difficulty={c.best.run.difficulty} />
+                    </span>
+                  )}
+                  <span className="sh-tier-share">{bestTime(c)}s</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {!tiers.length && (
+          <p className="sh-muted sh-empty">
+            {runs.length ? "No solo records for selected difficulties." : "No solo records."}
+          </p>
+        )}
+      </div>
+
+      {opened && (
+        <StygianModal
+          onClose={() => setOpened(undefined)}
+          title={
+            <span className="sh-modal-title">
+              <span className="sh-uses-boss">
+                <BossIcon boss={opened.boss} />
+              </span>
+              <span>
+                {openedName || "?"}
+                <span className="sh-muted sh-modal-subtitle">
+                  Best {bestTime(opened)}s on{" "}
+                  {DIFFICULTY_NAMES[opened.best.run.difficulty]} ·{" "}
+                  {opened.fights.length} clear{opened.fights.length > 1 ? "s" : ""}
+                </span>
+              </span>
+            </span>
+          }
+        >
+          <ul className="sh-uses">
+            {opened.fights.map(({ run, battle }) => (
+              <li
+                key={`${run.scheduleId}-${battle.battlefield}`}
+                className="clickable"
+                onClick={() => {
+                  setOpened(undefined);
+                  onGoToRun(run);
+                }}
+              >
+                <span className="sh-uses-main">
+                  <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />
+                  <span>
+                    {battle.battleTime}s
+                    <span className="sh-muted sh-block">{seasonLabel(bosses, run)}</span>
+                  </span>
+                </span>
+                <TeamMinis battle={battle} />
+              </li>
+            ))}
           </ul>
         </StygianModal>
       )}

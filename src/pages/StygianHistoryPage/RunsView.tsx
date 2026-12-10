@@ -54,6 +54,22 @@ const RunRankBadge: React.FC<{ run: StygianRun, label?: string }> = ({ run, labe
   );
 };
 
+const RunRankNumBadge: React.FC<{ run: StygianRun, label?: string }> = ({ run, label }) => {
+  const { getTopRanking } = useContext(SettingsContext);
+  const { stygianRanking: ranking, stygianOutOf: outOf } = run;
+  if (typeof ranking !== "number" || !ranking || !outOf) return null;
+
+  const top = getTopRanking(ranking, outOf);
+  return (
+    <span
+      className={cssJoin(["sh-run-rank", top <= 1 ? "is-top1" : ""])}
+      title={`${ranking} / ${outOf}`}
+    >
+      {label ? `${label} ` : ""}{`${run.stygianRanking} / ${toShortThousands((run.stygianOutOf || 0))}`}
+    </span>
+  );
+};
+
 // active artifact set effects, shown in the bottom right of the portrait
 const ArtifactSetBadges: React.FC<{ character: StygianCharacter }> = ({ character }) => {
   const { language } = useStygianTranslate();
@@ -350,13 +366,14 @@ export const RunsView: React.FC<RunsViewProps> = ({
               <div className="sh-run-time">
                 <DifficultyBadge difficulty={r.difficulty} totalTime={r.totalTime} />
                 {r.totalTime}s
+                <RunRankBadge run={r} />
               </div>
-              {r.stygianOutOf && <div className="sh-run-rank-wrapper">
+              {/* {r.stygianOutOf && <div className="sh-run-rank-wrapper">
                 <span className="sh-run-rank">
                   {toShortThousands(+(r.stygianRanking || 0))} / {toShortThousands(+(r.stygianOutOf || 0))}
                 </span>
                 <RunRankBadge run={r} />
-              </div>}
+              </div>} */}
             </button>
           );
         })}
@@ -375,6 +392,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
         <div className="sh-best">
           <span>{translate("Best Record")}</span>
           <span className="sh-best-record">
+            <RunRankNumBadge run={run} />
             <RunRankBadge run={run} label={"top"} />
             <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />
             {run.totalTime}s
