@@ -43,19 +43,12 @@ export const calcStatVals = (_statName: string, reversed = false) => {
       },
       energyRecharge: {
         key: "energyRecharge",
-        value: (n: number) =>
-          reversed ? (n || 0) * 100 : (100 + (n || 0)) / 100,
+        value: (n: number) => (reversed ? (n || 0) * 100 : (100 + (n || 0)) / 100),
       },
     }[_statName] || {
-      key: _statName.endsWith("DamageBonus")
-        ? _statName.replace("DamageBonus", "DMG")
-        : _statName,
+      key: _statName.endsWith("DamageBonus") ? _statName.replace("DamageBonus", "DMG") : _statName,
       value: (n: number) =>
-        _statName.endsWith("DamageBonus")
-          ? reversed
-            ? (n || 0) * 100
-            : (n || 0) / 100
-          : n || 0,
+        _statName.endsWith("DamageBonus") ? (reversed ? (n || 0) * 100 : (n || 0) / 100) : n || 0,
     }
   );
 };
@@ -97,12 +90,7 @@ export const scales = {
   },
 };
 
-export const toTalentProps = (
-  row: any,
-  keys: string[],
-  chartsData: any,
-  index?: number,
-) => {
+export const toTalentProps = (row: any, keys: string[], chartsData: any, index?: number) => {
   const talent = row?.talentsLevelMap?.[keys[0]];
   if (!talent) return null;
 

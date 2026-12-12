@@ -112,10 +112,7 @@ export const CategorySelectionPage: React.FC = () => {
           const isNiche = row.label === "niche";
 
           return (
-            <div
-              className="flex nowrap"
-              style={{ justifyContent: "space-between" }}
-            >
+            <div className="flex nowrap" style={{ justifyContent: "space-between" }}>
               <div className="table-icon-text-pair">
                 <StatIcon name={element} />
                 <AssetFallback
@@ -148,9 +145,7 @@ export const CategorySelectionPage: React.FC = () => {
                     </div>
                   )}
                   {lbName}{" "}
-                  <span
-                    style={{ color: "gray", fontSize: 11, margin: "0px 10px" }}
-                  >
+                  <span style={{ color: "gray", fontSize: 11, margin: "0px 10px" }}>
                     {translate(row?.characterName)}
                   </span>
                 </a>
@@ -192,10 +187,7 @@ export const CategorySelectionPage: React.FC = () => {
                     }}
                     href={`/${leaderboardPath}`}
                   >
-                    <WeaponMiniDisplay
-                      icon={weapon.icon}
-                      refinement={weapon.refinement}
-                    />
+                    <WeaponMiniDisplay icon={weapon.icon} refinement={weapon.refinement} />
                   </a>
                 );
               })}
@@ -208,13 +200,7 @@ export const CategorySelectionPage: React.FC = () => {
         width: "0px",
         sortable: false,
         cell: (row) => {
-          return (
-            <TeammatesCompact
-              teammates={row.weapons[0].teammates}
-              scale={1}
-              simplify
-            />
-          );
+          return <TeammatesCompact teammates={row.weapons[0].teammates} scale={1} simplify />;
         },
       },
       {
@@ -241,10 +227,7 @@ export const CategorySelectionPage: React.FC = () => {
         width: "140px",
         cell: (row) => {
           const addDate = new Date(row?.addDate || "");
-          const strDate = addDate.toLocaleString(
-            language,
-            monthDayYear_shortNumNum,
-          );
+          const strDate = addDate.toLocaleString(language, monthDayYear_shortNumNum);
           return (
             <div
               style={{
@@ -279,10 +262,7 @@ export const CategorySelectionPage: React.FC = () => {
           const aClassName = row.new ? "new-lb-badge" : "";
 
           return (
-            <div
-              className="flex nowrap"
-              style={{ justifyContent: "space-between" }}
-            >
+            <div className="flex nowrap" style={{ justifyContent: "space-between" }}>
               <div className="table-icon-text-pair">
                 <AssetFallback
                   className="table-icon"
@@ -330,7 +310,7 @@ export const CategorySelectionPage: React.FC = () => {
 
           let baseName = enemySplit[0];
           const _split = baseName.split(" ");
-          const { hasPrefix, prefix } = getStygianEnemyPrefix(translatedEnemy, language)
+          const { hasPrefix, prefix } = getStygianEnemyPrefix(translatedEnemy, language);
 
           if (hasPrefix) {
             baseName = `${_split.slice(1).join(" ")}`;
@@ -342,12 +322,7 @@ export const CategorySelectionPage: React.FC = () => {
               key={enemy.enemyName}
               style={{ alignItems: "center", maxWidth: 195 }}
             >
-              <img
-                className="table-icon"
-                src={enemy.icon}
-                title={translatedEnemy}
-                alt=""
-              />
+              <img className="table-icon" src={enemy.icon} title={translatedEnemy} alt="" />
               <span>
                 {hasPrefix && (
                   <div
@@ -400,10 +375,7 @@ export const CategorySelectionPage: React.FC = () => {
         sortField: "addDate",
         cell: (row) => {
           const addDate = new Date(row?.addDate || "");
-          const strDate = addDate.toLocaleString(
-            language,
-            monthDayYear_shortNumNum,
-          );
+          const strDate = addDate.toLocaleString(language, monthDayYear_shortNumNum);
           return (
             <div
               style={{

@@ -16,14 +16,7 @@ import PyroBg from "../../assets/images/teammates/pyro-team-bg.png";
 import { StatIcon } from "../StatIcon";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 
-export type Elements =
-  | "Cryo"
-  | "Anemo"
-  | "Dendro"
-  | "Geo"
-  | "Pyro"
-  | "Hydro"
-  | "Electro";
+export type Elements = "Cryo" | "Anemo" | "Dendro" | "Geo" | "Pyro" | "Hydro" | "Electro";
 
 export type CalculationTeammate = {
   character?: {
@@ -144,13 +137,9 @@ export const TeammatesCompact: React.FC<TeammatesCompactProps> = ({
     const weaponName = translatedWeaponName ? ` - ${translatedWeaponName}` : "";
 
     const weaponRefinement =
-      (teammate?.weapon?.refinement || 0) >= 1
-        ? ` R${teammate?.weapon?.refinement}`
-        : "";
+      (teammate?.weapon?.refinement || 0) >= 1 ? ` R${teammate?.weapon?.refinement}` : "";
 
-    const artifactSet = translatedArtifactSet
-      ? ` - ${rawSetNum}${translatedArtifactSet}`
-      : "";
+    const artifactSet = translatedArtifactSet ? ` - ${rawSetNum}${translatedArtifactSet}` : "";
 
     return `${translatedCharName}${constellation}${weaponName}${weaponRefinement}${artifactSet}`;
   };
@@ -174,13 +163,7 @@ export const TeammatesCompact: React.FC<TeammatesCompactProps> = ({
   };
 
   const teammateIcon = (teammate: CalculationTeammate) => {
-    return (
-      <AssetFallback
-        alt=" "
-        className="table-icon"
-        src={teammate.character?.icon}
-      />
-    );
+    return <AssetFallback alt=" " className="table-icon" src={teammate.character?.icon} />;
   };
 
   const renderTeammate = (teammate: CalculationTeammate, index: number) => {

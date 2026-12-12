@@ -23,9 +23,7 @@ export const NotificationBar: React.FC = () => {
     // isLoading ? "is-loading" : ""
   ]);
 
-  const messageContent = notification?.message
-    ?.split("\n")
-    .map((x) => <div key={x}>{x}</div>);
+  const messageContent = notification?.message?.split("\n").map((x) => <div key={x}>{x}</div>);
 
   return (
     <div className={classNames} onClick={handleClose}>

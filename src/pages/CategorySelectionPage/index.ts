@@ -1,1 +1,1 @@
-export * from './CategorySelectionPage'
+export * from "./CategorySelectionPage";

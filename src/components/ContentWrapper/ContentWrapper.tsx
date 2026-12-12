@@ -10,10 +10,7 @@ type ContentWrapperProps = {
 export const ContentWrapper: React.FC<ContentWrapperProps> = ({ children }) => {
   const { contentWidth } = useContext(AdProviderContext);
 
-  const classNames = cssJoin([
-    "content-wrapper",
-    IS_PRODUCTION ? "" : "dev-indicator",
-  ]);
+  const classNames = cssJoin(["content-wrapper", IS_PRODUCTION ? "" : "dev-indicator"]);
 
   const style = { maxWidth: contentWidth } as React.CSSProperties;
 

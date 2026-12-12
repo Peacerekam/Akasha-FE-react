@@ -25,8 +25,7 @@ export const useStygianTranslate = () => {
   const { translate, language } = useContext(TranslationContext);
 
   return useMemo(() => {
-    const t = (text?: string | null, gender?: "M" | "F") =>
-      text ? translate(text, gender) : "";
+    const t = (text?: string | null, gender?: "M" | "F") => (text ? translate(text, gender) : "");
 
     return {
       language,
@@ -47,12 +46,8 @@ type DifficultyBadgeProps = {
   totalTime?: number; // omit to always show the plain difficulty medal
 };
 
-export const DifficultyBadge: React.FC<DifficultyBadgeProps> = ({
-  difficulty,
-  totalTime,
-}) => {
-  const isFastDire =
-    difficulty === 6 && totalTime !== undefined && totalTime <= FAST_DIRE_TIME;
+export const DifficultyBadge: React.FC<DifficultyBadgeProps> = ({ difficulty, totalTime }) => {
+  const isFastDire = difficulty === 6 && totalTime !== undefined && totalTime <= FAST_DIRE_TIME;
   const medal = isFastDire ? 7 : difficulty;
   const name = DIFFICULTY_NAMES[difficulty] || `${difficulty}`;
   const title = isFastDire ? `${name} (${FAST_DIRE_TIME}s or faster)` : name;
@@ -122,15 +117,10 @@ export const MiniCharacter: React.FC<
   </span>
 );
 
-export const AttributionTag: React.FC<{ attribution?: string }> = ({
-  attribution,
-}) => {
+export const AttributionTag: React.FC<{ attribution?: string }> = ({ attribution }) => {
   if (!attribution) return null;
   return (
-    <span
-      className={`sh-tag ${attribution}`}
-      title={ATTRIBUTION_INFO[attribution] || attribution}
-    >
+    <span className={`sh-tag ${attribution}`} title={ATTRIBUTION_INFO[attribution] || attribution}>
       {attribution}
     </span>
   );

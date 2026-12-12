@@ -1,1 +1,1 @@
-export * from './AccountsPage'
+export * from "./AccountsPage";

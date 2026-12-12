@@ -11,11 +11,7 @@ export type PlaywireAdsComponentProps = {
   hideOnMobile?: boolean;
 };
 
-type PlaywireAdTypes =
-  | "LeaderboardATF"
-  | "LeaderboardBTF"
-  | "RichMedia"
-  | "Video";
+type PlaywireAdTypes = "LeaderboardATF" | "LeaderboardBTF" | "RichMedia" | "Video";
 
 const AD_TYPE_TO_KEY: { [key: string]: string } = {
   LeaderboardATF: "leaderboard_atf",

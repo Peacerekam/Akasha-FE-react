@@ -113,10 +113,7 @@ export const STAT_KEYS: {
 
 export const isIcon = (name: string) => !!STAT_KEYS[name];
 
-export const StatIcon: React.FC<StatIconProps> = ({
-  name,
-  sizeOverride = null,
-}) => {
+export const StatIcon: React.FC<StatIconProps> = ({ name, sizeOverride = null }) => {
   const asset = STAT_KEYS[name];
   if (!asset) return null;
 
@@ -139,16 +136,7 @@ export const StatIcon: React.FC<StatIconProps> = ({
     styleObj.height = sizeOverride;
   }
 
-  return (
-    <img
-      alt=""
-      width={18}
-      height={18}
-      className="stat-icon"
-      src={asset}
-      style={styleObj}
-    />
-  );
+  return <img alt="" width={18} height={18} className="stat-icon" src={asset} style={styleObj} />;
 };
 
 export const statIconImgElement = (name: string) => {

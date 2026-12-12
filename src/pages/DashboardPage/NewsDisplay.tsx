@@ -120,9 +120,7 @@ export const NewsDisplay: React.FC = () => {
     const createdAt = timeAgo(message.createdAt);
     const editedAt = timeAgo(message.editedAt);
 
-    const content = message?.content
-      ?.split(" ")
-      .reduce(maybeRelatifyTimestamps, "");
+    const content = message?.content?.split(" ").reduce(maybeRelatifyTimestamps, "");
 
     return (
       <div className="discord-like-msg" key={message.messageID}>
@@ -130,41 +128,27 @@ export const NewsDisplay: React.FC = () => {
           {clickableAuthor ? (
             <Link to={profileLink}>
               <img src={avatarURL} className="static-pfp" alt="pfp" />
-              {isAnimated && (
-                <img src={avatarGifURL} className="animated-pfp" alt="pfp" />
-              )}
+              {isAnimated && <img src={avatarGifURL} className="animated-pfp" alt="pfp" />}
             </Link>
           ) : (
             <>
               <img src={avatarURL} className="static-pfp" alt="pfp" />
-              {isAnimated && (
-                <img src={avatarGifURL} className="animated-pfp" alt="pfp" />
-              )}
+              {isAnimated && <img src={avatarGifURL} className="animated-pfp" alt="pfp" />}
             </>
           )}
         </div>
         <div className="discord-like-right">
-          <div
-            className={`discord-like-username ${clickableAuthor ? "pink" : ""}`}
-          >
+          <div className={`discord-like-username ${clickableAuthor ? "pink" : ""}`}>
             {/* Mimee */}
             <div>
-              {clickableAuthor ? (
-                <Link to={profileLink}>{message.author.name}</Link>
-              ) : (
-                "Akasha"
-              )}
+              {clickableAuthor ? <Link to={profileLink}>{message.author.name}</Link> : "Akasha"}
             </div>
             {/* Today at 6:66 */}
             {/* 01/02/2024 16:20 */}
-            <div title={message.editedAt ? `Edited - ${editedAt}` : createdAt}>
-              {createdAt}
-            </div>
+            <div title={message.editedAt ? `Edited - ${editedAt}` : createdAt}>{createdAt}</div>
           </div>
           <div className="discord-like-content">
-            <Markdown remarkPlugins={[[remarkGfm, { singleTilde: false }]]}>
-              {content}
-            </Markdown>
+            <Markdown remarkPlugins={[[remarkGfm, { singleTilde: false }]]}>{content}</Markdown>
             {message.editedAt && (
               <span className="discord-like-edited-at" title={editedAt}>
                 (edited){/* Monday, 5 January 2024 14:53 */}

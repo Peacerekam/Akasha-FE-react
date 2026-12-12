@@ -1,1 +1,1 @@
-export * from './DamageDistrubution'
+export * from "./DamageDistrubution";

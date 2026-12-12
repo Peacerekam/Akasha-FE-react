@@ -1,1 +1,1 @@
-export * from './ConfirmInput'
+export * from "./ConfirmInput";

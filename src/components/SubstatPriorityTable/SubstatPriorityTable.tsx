@@ -50,9 +50,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
   row,
   selectedCalculationId,
 }) => {
-  const [calculationId, setCalculationId] = useState<string>(
-    selectedCalculationId || ""
-  );
+  const [calculationId, setCalculationId] = useState<string>(selectedCalculationId || "");
   const [priorityData, setPriorityData] = useState<SubstatPriority[]>([]);
   const [relativeTo, setRelativeTo] = useState<string>("Base");
   const [show, setShow] = useState(false);
@@ -98,14 +96,9 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
 
               const _base = _data.substats["Base"];
               const leaveOnlyNumbersRegex = /\D+/g;
-              const _ranking = +(_base.oldRank + "")?.replace(
-                leaveOnlyNumbersRegex,
-                ""
-              );
+              const _ranking = +(_base.oldRank + "")?.replace(leaveOnlyNumbersRegex, "");
 
-              const _top = _base.oldRank
-                ? `${getTopRanking(_ranking, _base.outOf) || "?"}%`
-                : "";
+              const _top = _base.oldRank ? `${getTopRanking(_ranking, _base.outOf) || "?"}%` : "";
 
               const label = (
                 <>
@@ -132,8 +125,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
                     <span className="for-pills">
                       <img alt="" src={toEnkaUrl(calc.weapon.icon)} />
                       {translate(calc.weapon.name)} - top {_top}
-                      {calc.variant ? <div>({calc.variant})</div> : ""}{" "}
-                      {calc.name}
+                      {calc.variant ? <div>({calc.variant})</div> : ""} {calc.name}
                     </span>
                   </span>
                 </>
@@ -154,7 +146,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
               return thisOpt;
             })
         : [],
-    [priorityData, translate, getTopRanking]
+    [priorityData, translate, getTopRanking],
   );
 
   const selectedOption = useMemo(() => {
@@ -169,9 +161,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
             calcOptions.length === 0 ? "no-calcs" : ""
           }`}
         >
-          <span className="substat-priority-select-label">
-            Select leaderboard
-          </span>
+          <span className="substat-priority-select-label">Select leaderboard</span>
           <div className="substat-priority-select">
             <div className="react-select-calcs-wrapper">
               <ReactSelect
@@ -184,9 +174,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
                 menuPlacement="auto"
                 getOptionValue={(option: any) => option.rawLabel}
                 placeholder={
-                  calcOptions.length === 0
-                    ? "No leaderboards available"
-                    : "Choose leaderboards"
+                  calcOptions.length === 0 ? "No leaderboards available" : "Choose leaderboards"
                 }
                 value={selectedOption}
                 defaultValue={selectedOption}
@@ -203,9 +191,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
   }, [priorityData, selectedOption]);
 
   const selectedPriorityData = useMemo(() => {
-    return priorityData?.find(
-      (x) => x.calculation.calculationId === calculationId
-    );
+    return priorityData?.find((x) => x.calculation.calculationId === calculationId);
   }, [priorityData, calculationId, selectedOption]);
 
   //
@@ -217,50 +203,39 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
   const tableHeaders = useMemo(() => {
     if (!selectedPriorityData?.substats) return null;
 
-    return ["Substat name", ...Object.keys(selectedPriorityData?.substats)].map(
-      (name) => {
-        const value = selectedPriorityData.substats?.[name]?.result;
-        if (
-          !alwaysIncludeHeaders.includes(name) &&
-          value === selectedPriorityData.substats["Base"].result
-        ) {
-          return null;
-        }
-
-        const isP_ = name.endsWith("%") || name.startsWith("Crit");
-        const substatValue =
-          selectedPriorityData.substats?.[name]?.substatValue;
-
-        const _title =
-          name === "Base"
-            ? ""
-            : `${substatValue}${isP_ ? "%" : ""} ${name.replace("%", "")}`;
-
-        return (
-          <td
-            key={name}
-            title={_title}
-            className="substat-clickable"
-            onClick={() => {
-              if (name === "Substat name") return;
-              setRelativeTo(name);
-            }}
-            style={{
-              color: name === relativeTo ? "orange" : "",
-            }}
-          >
-            {translate(name)}
-          </td>
-        );
+    return ["Substat name", ...Object.keys(selectedPriorityData?.substats)].map((name) => {
+      const value = selectedPriorityData.substats?.[name]?.result;
+      if (
+        !alwaysIncludeHeaders.includes(name) &&
+        value === selectedPriorityData.substats["Base"].result
+      ) {
+        return null;
       }
-    );
-  }, [
-    priorityData,
-    selectedPriorityData,
-    selectedOption,
-    relativeTo,
-    translate,
-  ]);
+
+      const isP_ = name.endsWith("%") || name.startsWith("Crit");
+      const substatValue = selectedPriorityData.substats?.[name]?.substatValue;
+
+      const _title =
+        name === "Base" ? "" : `${substatValue}${isP_ ? "%" : ""} ${name.replace("%", "")}`;
+
+      return (
+        <td
+          key={name}
+          title={_title}
+          className="substat-clickable"
+          onClick={() => {
+            if (name === "Substat name") return;
+            setRelativeTo(name);
+          }}
+          style={{
+            color: name === relativeTo ? "orange" : "",
+          }}
+        >
+          {translate(name)}
+        </td>
+      );
+    });
+  }, [priorityData, selectedPriorityData, selectedOption, relativeTo, translate]);
 
   //
   //  RESULTS ROWS
@@ -269,17 +244,13 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
     if (!selectedPriorityData?.substats) return null;
 
     const highestGainsNum = Math.max(
-      ...Object.values(selectedPriorityData.substats).map((x) => x.result)
+      ...Object.values(selectedPriorityData.substats).map((x) => x.result),
     );
 
     const highestPercentage =
-      (highestGainsNum * 100) / selectedPriorityData.substats["Base"].result -
-      100;
+      (highestGainsNum * 100) / selectedPriorityData.substats["Base"].result - 100;
 
-    return [
-      "Leaderboard result",
-      ...Object.keys(selectedPriorityData?.substats),
-    ].map((name) => {
+    return ["Leaderboard result", ...Object.keys(selectedPriorityData?.substats)].map((name) => {
       const value = selectedPriorityData?.substats?.[name]?.result;
       if (!value) return <td key={name}>{name}</td>;
       if (
@@ -318,55 +289,53 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
     if (!selectedPriorityData?.substats) return null;
 
     const highestGainsNum = Math.max(
-      ...Object.values(selectedPriorityData.substats).map((x) => x.result)
+      ...Object.values(selectedPriorityData.substats).map((x) => x.result),
     );
 
     const highestPercentage =
-      (highestGainsNum * 100) / selectedPriorityData.substats["Base"].result -
-      100;
+      (highestGainsNum * 100) / selectedPriorityData.substats["Base"].result - 100;
 
-    return [
-      "New leaderboard ranking",
-      ...Object.keys(selectedPriorityData?.substats),
-    ].map((name) => {
-      const value = selectedPriorityData?.substats?.[name]?.result;
-      if (!value) return <td key={name}>{name}</td>;
-      if (
-        !alwaysIncludeHeaders.includes(name) &&
-        value === selectedPriorityData.substats["Base"].result
-      )
-        return null;
+    return ["New leaderboard ranking", ...Object.keys(selectedPriorityData?.substats)].map(
+      (name) => {
+        const value = selectedPriorityData?.substats?.[name]?.result;
+        if (!value) return <td key={name}>{name}</td>;
+        if (
+          !alwaysIncludeHeaders.includes(name) &&
+          value === selectedPriorityData.substats["Base"].result
+        )
+          return null;
 
-      const relativeComparator = selectedPriorityData.substats["Base"].result;
-      const relativeValue = (value * 100) / relativeComparator - 100;
+        const relativeComparator = selectedPriorityData.substats["Base"].result;
+        const relativeValue = (value * 100) / relativeComparator - 100;
 
-      const revRGB = 255 - (relativeValue / highestPercentage) * 255;
-      const cellStyle = {
-        color: `rgba(${revRGB}, 255,${revRGB}, 1)`,
-      };
+        const revRGB = 255 - (relativeValue / highestPercentage) * 255;
+        const cellStyle = {
+          color: `rgba(${revRGB}, 255,${revRGB}, 1)`,
+        };
 
-      const newRank = selectedPriorityData?.substats?.[name]?.newRank;
-      const oldRank = selectedPriorityData?.substats?.[name]?.oldRank;
-      const _newRank = rankToNum(newRank);
-      const _oldRank = rankToNum(oldRank);
-      const _diff = _oldRank - _newRank;
+        const newRank = selectedPriorityData?.substats?.[name]?.newRank;
+        const oldRank = selectedPriorityData?.substats?.[name]?.oldRank;
+        const _newRank = rankToNum(newRank);
+        const _oldRank = rankToNum(oldRank);
+        const _diff = _oldRank - _newRank;
 
-      if (relativeComparator === value) {
+        if (relativeComparator === value) {
+          return (
+            <td style={cellStyle} key={`${name}-val`}>
+              {oldRank}
+            </td>
+          );
+        }
+
         return (
           <td style={cellStyle} key={`${name}-val`}>
-            {oldRank}
+            {name === "Base" ? oldRank : ""}
+            {name !== "Base" ? Math.max(1, _newRank) : ""}{" "}
+            {name === "Base" || _diff === 0 ? "" : `(+${_diff})`}
           </td>
         );
-      }
-
-      return (
-        <td style={cellStyle} key={`${name}-val`}>
-          {name === "Base" ? oldRank : ""}
-          {name !== "Base" ? Math.max(1, _newRank) : ""}{" "}
-          {name === "Base" || _diff === 0 ? "" : `(+${_diff})`}
-        </td>
-      );
-    });
+      },
+    );
   }, [priorityData, selectedPriorityData, selectedOption]);
 
   //
@@ -376,48 +345,45 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
     if (!selectedPriorityData?.substats) return null;
 
     const highestGainsNum = Math.max(
-      ...Object.values(selectedPriorityData.substats).map((x) => x.result)
+      ...Object.values(selectedPriorityData.substats).map((x) => x.result),
     );
 
     const highestPercentage =
-      (highestGainsNum * 100) / selectedPriorityData.substats["Base"].result -
-      100;
+      (highestGainsNum * 100) / selectedPriorityData.substats["Base"].result - 100;
 
-    return [
-      "DMG/Result gain over base",
-      ...Object.keys(selectedPriorityData?.substats),
-    ].map((name) => {
-      const value = selectedPriorityData?.substats?.[name]?.result;
-      if (!value) return <td key={name}>{name}</td>;
-      if (
-        !alwaysIncludeHeaders.includes(name) &&
-        value === selectedPriorityData.substats["Base"].result
-      )
-        return null;
+    return ["DMG/Result gain over base", ...Object.keys(selectedPriorityData?.substats)].map(
+      (name) => {
+        const value = selectedPriorityData?.substats?.[name]?.result;
+        if (!value) return <td key={name}>{name}</td>;
+        if (
+          !alwaysIncludeHeaders.includes(name) &&
+          value === selectedPriorityData.substats["Base"].result
+        )
+          return null;
 
-      const dmgGainValue = value - selectedPriorityData.substats["Base"].result;
+        const dmgGainValue = value - selectedPriorityData.substats["Base"].result;
 
-      const relativeValue =
-        (value * 100) / selectedPriorityData.substats["Base"].result - 100;
+        const relativeValue = (value * 100) / selectedPriorityData.substats["Base"].result - 100;
 
-      const roundedVal = roundToFixed(dmgGainValue, 0);
-      const revRGB = 255 - (relativeValue / highestPercentage) * 255;
-      const cellStyle = {
-        color: `rgba(${revRGB}, 255,${revRGB}, 1)`,
-        opacity: roundedVal === 0 ? 0.25 : 1,
-      };
+        const roundedVal = roundToFixed(dmgGainValue, 0);
+        const revRGB = 255 - (relativeValue / highestPercentage) * 255;
+        const cellStyle = {
+          color: `rgba(${revRGB}, 255,${revRGB}, 1)`,
+          opacity: roundedVal === 0 ? 0.25 : 1,
+        };
 
-      return (
-        <td
-          className={roundedVal === 0 ? "opacity-5" : ""}
-          key={`${name}-percentage`}
-          style={cellStyle}
-        >
-          {roundedVal > 0 ? "+" : ""}
-          {roundedVal || "-"}
-        </td>
-      );
-    });
+        return (
+          <td
+            className={roundedVal === 0 ? "opacity-5" : ""}
+            key={`${name}-percentage`}
+            style={cellStyle}
+          >
+            {roundedVal > 0 ? "+" : ""}
+            {roundedVal || "-"}
+          </td>
+        );
+      },
+    );
   }, [priorityData, selectedPriorityData, selectedOption]);
 
   //
@@ -427,17 +393,13 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
     if (!selectedPriorityData?.substats) return null;
 
     const highestGainsNum = Math.max(
-      ...Object.values(selectedPriorityData.substats).map((x) => x.result)
+      ...Object.values(selectedPriorityData.substats).map((x) => x.result),
     );
 
     const highestPercentage =
-      (highestGainsNum * 100) / selectedPriorityData.substats["Base"].result -
-      100;
+      (highestGainsNum * 100) / selectedPriorityData.substats["Base"].result - 100;
 
-    return [
-      "% gain over base",
-      ...Object.keys(selectedPriorityData?.substats),
-    ].map((name) => {
+    return ["% gain over base", ...Object.keys(selectedPriorityData?.substats)].map((name) => {
       const value = selectedPriorityData?.substats?.[name]?.result;
       if (!value) return <td key={name}>{name}</td>;
       if (
@@ -446,8 +408,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
       )
         return null;
 
-      const relativeValue =
-        (value * 100) / selectedPriorityData.substats["Base"].result - 100;
+      const relativeValue = (value * 100) / selectedPriorityData.substats["Base"].result - 100;
 
       const roundedVal = roundToFixed(relativeValue, 2);
       const revRGB = 255 - (relativeValue / highestPercentage) * 255;
@@ -476,54 +437,49 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
     if (relativeTo === "Base") return null;
     if (!selectedPriorityData?.substats) return null;
 
-    return [
-      `% diff vs ${relativeTo} roll`,
-      ...Object.keys(selectedPriorityData.substats),
-    ].map((name) => {
-      const value = selectedPriorityData?.substats?.[name]?.result;
-      if (!value) return <td key={name}>{name}</td>;
-      if (
-        !alwaysIncludeHeaders.includes(name) &&
-        value === selectedPriorityData.substats["Base"].result
-      )
-        return null;
+    return [`% diff vs ${relativeTo} roll`, ...Object.keys(selectedPriorityData.substats)].map(
+      (name) => {
+        const value = selectedPriorityData?.substats?.[name]?.result;
+        if (!value) return <td key={name}>{name}</td>;
+        if (
+          !alwaysIncludeHeaders.includes(name) &&
+          value === selectedPriorityData.substats["Base"].result
+        )
+          return null;
 
-      const dmgGainValue = value - selectedPriorityData.substats["Base"].result;
-      const dmgRelToGainValue =
-        selectedPriorityData.substats[relativeTo].result -
-        selectedPriorityData.substats["Base"].result;
+        const dmgGainValue = value - selectedPriorityData.substats["Base"].result;
+        const dmgRelToGainValue =
+          selectedPriorityData.substats[relativeTo].result -
+          selectedPriorityData.substats["Base"].result;
 
-      const relativeValue =
-        dmgRelToGainValue === 0
-          ? 0
-          : ((dmgGainValue - dmgRelToGainValue) / dmgRelToGainValue) * 100;
+        const relativeValue =
+          dmgRelToGainValue === 0
+            ? 0
+            : ((dmgGainValue - dmgRelToGainValue) / dmgRelToGainValue) * 100;
 
-      const roundedVal = roundToFixed(relativeValue, 2);
-      const revRGB =
-        roundedVal === 0 ? 0 : 255 - Math.abs(relativeValue / 50) * 255;
+        const roundedVal = roundToFixed(relativeValue, 2);
+        const revRGB = roundedVal === 0 ? 0 : 255 - Math.abs(relativeValue / 50) * 255;
 
-      const cellStyle = {
-        color:
-          roundedVal === 0
-            ? "white"
-            : roundedVal > 0
-            ? `rgba(${revRGB}, 255,${revRGB}, 1)`
-            : `rgba(255, ${revRGB},${revRGB}, 1)`,
-      };
+        const cellStyle = {
+          color:
+            roundedVal === 0
+              ? "white"
+              : roundedVal > 0
+                ? `rgba(${revRGB}, 255,${revRGB}, 1)`
+                : `rgba(255, ${revRGB},${revRGB}, 1)`,
+        };
 
-      return (
-        <td key={`${name}-percentage`} style={cellStyle}>
-          {roundedVal > 0 ? "+" : ""}
-          {roundedVal}%
-        </td>
-      );
-    });
+        return (
+          <td key={`${name}-percentage`} style={cellStyle}>
+            {roundedVal > 0 ? "+" : ""}
+            {roundedVal}%
+          </td>
+        );
+      },
+    );
   }, [priorityData, selectedPriorityData, selectedOption, relativeTo]);
 
-  const iconClassNames = cssJoin([
-    "sort-direction-icon",
-    !show ? "rotate-180deg" : "",
-  ]);
+  const iconClassNames = cssJoin(["sort-direction-icon", !show ? "rotate-180deg" : ""]);
 
   const displaySpinner = priorityData && priorityData.length === 0;
 
@@ -532,11 +488,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
       <div className="substat-priority-wrapper">
         <div className="clickable" onClick={() => setShow((prev) => !prev)}>
           {show ? "Hide" : "Show"} substat priority
-          <FontAwesomeIcon
-            className={iconClassNames}
-            icon={faChevronUp}
-            size="1x"
-          />
+          <FontAwesomeIcon className={iconClassNames} icon={faChevronUp} size="1x" />
         </div>
         {show && (
           <div className="substat-priority-list">
@@ -551,23 +503,19 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
                     <tr>{resultsTableRows}</tr>
                     <tr>{dmgGainTableRows}</tr>
                     <tr>{relativeTableRows}</tr>
-                    {relativeTo !== "Base" ? (
-                      <tr>{relativeRollTableRows}</tr>
-                    ) : null}
+                    {relativeTo !== "Base" ? <tr>{relativeRollTableRows}</tr> : null}
                     <tr>{rankingsTableRows}</tr>
                   </tbody>
                 </table>
                 <div className="substat-priority-help">
-                  * above table shows how an additional single max substat roll
-                  affects your leaderboard result. How you interpret this data
-                  is up to you ¯\_(ツ)_/¯.
+                  * above table shows how an additional single max substat roll affects your
+                  leaderboard result. How you interpret this data is up to you ¯\_(ツ)_/¯.
                   <br />
-                  One interesting use is to find if you hit diminishing returns
-                  on any of your stats. For example, some Ayaka builds with
-                  extremely high Crit DMG might start seeing a better
-                  performance from ATK% rolls instead. Similarly if any of the %
-                  gains is much higher than the rest, chances are your build is
-                  unbalanced and needs that stat.
+                  One interesting use is to find if you hit diminishing returns on any of your
+                  stats. For example, some Ayaka builds with extremely high Crit DMG might start
+                  seeing a better performance from ATK% rolls instead. Similarly if any of the %
+                  gains is much higher than the rest, chances are your build is unbalanced and needs
+                  that stat.
                 </div>
               </>
             )}

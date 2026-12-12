@@ -1,1 +1,1 @@
-export * from './WeaponMiniDisplay'
+export * from "./WeaponMiniDisplay";

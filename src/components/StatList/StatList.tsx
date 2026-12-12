@@ -125,13 +125,7 @@ export const StatList: React.FC<StatListProps> = ({
       return (
         <div key={name} className="table-stat-row green-tint">
           <div className="flex gap-5 w-100">
-            <AssetFallback
-              alt=""
-              className="stat-icon"
-              src={icon}
-              key={icon}
-              isArtifact
-            />
+            <AssetFallback alt="" className="stat-icon" src={icon} key={icon} isArtifact />
             <span>{translate(name)}</span>
           </div>
           <div>×{Math.floor(count / 2) * 2}</div>
@@ -190,10 +184,7 @@ export const StatList: React.FC<StatListProps> = ({
       <div className="flex gap-5">
         <AssetFallback
           alt=""
-          className={cssJoin([
-            "stat-icon",
-            strikethrough ? "strike-through" : "",
-          ])}
+          className={cssJoin(["stat-icon", strikethrough ? "strike-through" : ""])}
           src={row.weapon.icon}
           key={row.weapon.icon}
         />
@@ -217,7 +208,7 @@ export const StatList: React.FC<StatListProps> = ({
           {ascensionToLevel(
             row.weapon.weaponInfo?.promoteLevel,
             "weapon",
-            row.weapon.weaponInfo.level
+            row.weapon.weaponInfo.level,
           )}
         </span>
       </div>
@@ -229,30 +220,18 @@ export const StatList: React.FC<StatListProps> = ({
   const displayCharacter = showCharacter && (
     <div className="table-stat-row">
       <div className="flex gap-5">
-        <AssetFallback
-          alt=""
-          className="stat-icon"
-          src={row.icon}
-          key={row.icon}
-        />
+        <AssetFallback alt="" className="stat-icon" src={row.icon} key={row.icon} />
         <span>{translate(row.name, gender)}</span>
         <div className="relative">
           <span className="refinement-display">
-            <span className={strikethrough ? "strike-through" : ""}>
-              C{row.constellation ?? 0}
-            </span>
+            <span className={strikethrough ? "strike-through" : ""}>C{row.constellation ?? 0}</span>
           </span>
         </div>
       </div>
       <div className={strikethrough ? "strike-through opacity-5" : ""}>
         {translate("Lv.")} {row.propMap.level.val}
         <span className="opacity-5">
-          /
-          {ascensionToLevel(
-            row.propMap.ascension.val,
-            "character",
-            row.propMap.level.val
-          )}
+          /{ascensionToLevel(row.propMap.ascension.val, "character", row.propMap.level.val)}
         </span>
       </div>
     </div>

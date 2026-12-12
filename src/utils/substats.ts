@@ -222,7 +222,7 @@ export const ROUNDED_REAL_SUBSTAT_VALUES: {
   const multiplier = 1000000;
   const roundedVal = roundToFixed(
     roundToFixed(REAL_SUBSTAT_VALUES[key].value * multiplier, 0) / multiplier,
-    4
+    4,
   );
 
   acc[key] = {
@@ -233,12 +233,8 @@ export const ROUNDED_REAL_SUBSTAT_VALUES: {
 }, {});
 
 export const MAX_ROLLS = Object.keys(STAT_NAMES).reduce((acc: any, val) => {
-  const allPossibleRolls = Object.values(ROUNDED_REAL_SUBSTAT_VALUES).filter(
-    (x) => x.type === val
-  );
-  const highestPossibleRoll = Math.max(
-    ...Object.values(allPossibleRolls).map((o) => o.value)
-  );
+  const allPossibleRolls = Object.values(ROUNDED_REAL_SUBSTAT_VALUES).filter((x) => x.type === val);
+  const highestPossibleRoll = Math.max(...Object.values(allPossibleRolls).map((o) => o.value));
 
   const key = STAT_NAMES[val];
   return {

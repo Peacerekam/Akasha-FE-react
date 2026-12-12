@@ -1,1 +1,1 @@
-export * from './CritRatio'
+export * from "./CritRatio";

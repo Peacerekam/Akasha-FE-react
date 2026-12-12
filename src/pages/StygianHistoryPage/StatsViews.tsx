@@ -26,11 +26,7 @@ import {
 } from "./StygianHistoryParts";
 import React, { useMemo, useState } from "react";
 import { StygianBattle, StygianBossesData, StygianRun } from "./types";
-import {
-  applyModalBodyStyle,
-  getRelativeCoords,
-  splitStygianEnemyName,
-} from "../../utils/helpers";
+import { applyModalBodyStyle, getRelativeCoords, splitStygianEnemyName } from "../../utils/helpers";
 
 import { cssJoin } from "../../utils/helpers";
 
@@ -77,10 +73,7 @@ const useDifficultyFilter = (runs: StygianRun[]) => {
     runs.forEach((r) => counts.set(r.difficulty, (counts.get(r.difficulty) || 0) + 1));
     return counts;
   }, [runs]);
-  const filteredRuns = useMemo(
-    () => runs.filter((r) => !hidden.has(r.difficulty)),
-    [runs, hidden]
-  );
+  const filteredRuns = useMemo(() => runs.filter((r) => !hidden.has(r.difficulty)), [runs, hidden]);
   const toggle = (difficulty: number) =>
     setHidden((prev) => {
       const next = new Set(prev);
@@ -150,8 +143,7 @@ type TierMode = "count" | "release";
 // "% since release" rows: 100%, then 90%+ down to 10%+, then <10%
 const PERCENT_ROWS = 11;
 const percentRow = (share: number) => (share >= 1 ? 10 : Math.floor(share * 10));
-const percentLabel = (row: number) =>
-  row === 10 ? "100%" : row === 0 ? "<10%" : `${row * 10}%`;
+const percentLabel = (row: number) => (row === 10 ? "100%" : row === 0 ? "<10%" : `${row * 10}%`);
 
 type RankedUsage = CharacterUsage & {
   used: number; // cycles used in
@@ -183,7 +175,7 @@ export const TierView: React.FC<StatsViewProps> = ({
 
   const usage = useMemo(
     () => Object.values(getCharacterUsage(filteredRuns, includeEminence)),
-    [filteredRuns, includeEminence]
+    [filteredRuns, includeEminence],
   );
 
   // version each character came out in; characters newer than the backend's
@@ -217,13 +209,18 @@ export const TierView: React.FC<StatsViewProps> = ({
           return !release || !version || compareVersions(version, release) >= 0;
         }).length;
         const possible = Math.max(used, available);
-        return { ...u, used, possible, share: possible ? used / possible : 0, release };
+        return {
+          ...u,
+          used,
+          possible,
+          share: possible ? used / possible : 0,
+          release,
+        };
       }),
-    [usage, filteredRuns, bosses, releaseOf]
+    [usage, filteredRuns, bosses, releaseOf],
   );
 
-  const latest = (u: CharacterUsage) =>
-    Math.max(...Array.from(u.seasons.keys()));
+  const latest = (u: CharacterUsage) => Math.max(...Array.from(u.seasons.keys()));
   const byRarity = (a: RankedUsage, b: RankedUsage) =>
     (b.character.rarity || 0) - (a.character.rarity || 0) ||
     latest(b) - latest(a) ||
@@ -382,11 +379,7 @@ export const TierView: React.FC<StatsViewProps> = ({
 
                 if (!battle) {
                   return (
-                    <li
-                      key={`${run.scheduleId}-eminence`}
-                      className="clickable"
-                      onClick={goToRun}
-                    >
+                    <li key={`${run.scheduleId}-eminence`} className="clickable" onClick={goToRun}>
                       <span className="sh-uses-main">
                         <DifficultyBadge difficulty={6} />
                         <span className="sh-uses-boss sh-uses-eminence">E</span>
@@ -409,10 +402,7 @@ export const TierView: React.FC<StatsViewProps> = ({
                     onClick={goToRun}
                   >
                     <span className="sh-uses-main">
-                      <DifficultyBadge
-                        difficulty={run.difficulty}
-                        totalTime={run.totalTime}
-                      />
+                      <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />
                       <ModalBossIcon battle={battle} />
                       <span>
                         {seasonLabel(bosses, run)} · {battle.battleTime}s
@@ -458,14 +448,13 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun
 
   const clears = useMemo(() => getBossClears(filteredRuns), [filteredRuns]);
   // a medal on each tile only when the best clears aren't all of one difficulty
-  const mixedDifficulties =
-    new Set(clears.map((c) => c.best.run.difficulty)).size > 1;
+  const mixedDifficulties = new Set(clears.map((c) => c.best.run.difficulty)).size > 1;
 
   const tiers = useMemo((): BossTier[] => {
     // at most one tier per two bosses (but two tiers for two bosses)
     const maxima = naturalBreaks(
       clears.map(bestTime),
-      Math.min(TIER_LETTERS.length, Math.max(2, Math.ceil(clears.length / 2)))
+      Math.min(TIER_LETTERS.length, Math.max(2, Math.ceil(clears.length / 2))),
     );
     return maxima.map((max, i) => {
       const items = clears
@@ -474,7 +463,7 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun
           (a, b) =>
             bestTime(a) - bestTime(b) ||
             b.best.run.difficulty - a.best.run.difficulty ||
-            b.best.run.scheduleId - a.best.run.scheduleId
+            b.best.run.scheduleId - a.best.run.scheduleId,
         );
       const min = bestTime(items[0]);
       return {
@@ -558,9 +547,9 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun
               <span>
                 {openedName || "?"}
                 <span className="sh-muted sh-modal-subtitle">
-                  Best {bestTime(opened)}s on{" "}
-                  {DIFFICULTY_NAMES[opened.best.run.difficulty]} ·{" "}
-                  {opened.fights.length} clear{opened.fights.length > 1 ? "s" : ""}
+                  Best {bestTime(opened)}s on {DIFFICULTY_NAMES[opened.best.run.difficulty]} ·{" "}
+                  {opened.fights.length} clear
+                  {opened.fights.length > 1 ? "s" : ""}
                 </span>
               </span>
             </span>
@@ -629,7 +618,7 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
           // "Boss: Epithet" -> name on top, epithet below, as in the stygian tables
           const [baseName, nameCont] = splitStygianEnemyName(
             translate(group.boss.levelName || group.boss.name),
-            language
+            language,
           );
 
           return (
@@ -653,8 +642,7 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
               {group.fights.map(({ run, battle }, i) => {
                 const prev = i > 0 ? group.fights[i - 1].battle.battleTime : null;
                 const delta = prev === null ? null : battle.battleTime - prev;
-                const deltaClass =
-                  delta === null || delta === 0 ? "eq" : delta < 0 ? "up" : "dn";
+                const deltaClass = delta === null || delta === 0 ? "eq" : delta < 0 ? "up" : "dn";
 
                 return (
                   <div
@@ -664,7 +652,8 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                   >
                     <div className="sh-when">
                       <b>v{getVersion(bosses, run) || "?"}</b>
-                      {getSeasonMonth(bosses, run)}{/*  · BF{battle.battlefield} */}
+                      {getSeasonMonth(bosses, run)}
+                      {/*  · BF{battle.battlefield} */}
                     </div>
                     <div>
                       <div className="sh-bar">
@@ -682,8 +671,8 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                       {delta === null
                         ? "first"
                         : delta === 0
-                        ? "±0s"
-                        : `${delta < 0 ? "−" : "+"}${Math.abs(delta)}s`}
+                          ? "±0s"
+                          : `${delta < 0 ? "−" : "+"}${Math.abs(delta)}s`}
                     </div>
                   </div>
                 );
@@ -736,7 +725,7 @@ export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
       (a, b) =>
         b.count - a.count ||
         lastSeason(b.cells) - lastSeason(a.cells) ||
-        a.character.key.localeCompare(b.character.key)
+        a.character.key.localeCompare(b.character.key),
     );
   }, [seasons]);
 
@@ -791,7 +780,9 @@ export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                     <td
                       key={si}
                       className="cell filled"
-                      style={{ background: BATTLEFIELD_COLORS[battle.battlefield] || "#999" }}
+                      style={{
+                        background: BATTLEFIELD_COLORS[battle.battlefield] || "#999",
+                      }}
                       title={`${characterName(row.character)} · v${getVersion(bosses, run) || "?"} · ${translate("Battlefield")} ${battle.battlefield}${bossName ? ` · ${bossName}` : ""}`}
                       onClick={() => onGoToRun(run)}
                     >
@@ -835,7 +826,11 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
   const cell = (a: (typeof characters)[number], b: (typeof characters)[number]) => {
     if (a.character.key === b.character.key) {
       return (
-        <td key={b.character.key} className="pair self" title={`${nameOf(a.character.key)}: ${a.count} cycles`}>
+        <td
+          key={b.character.key}
+          className="pair self"
+          title={`${nameOf(a.character.key)}: ${a.count} cycles`}
+        >
           {a.count}
         </td>
       );
@@ -973,10 +968,7 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
                   }}
                 >
                   <span className="sh-uses-main">
-                    <DifficultyBadge
-                      difficulty={run.difficulty}
-                      totalTime={run.totalTime}
-                    />
+                    <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />
                     <ModalBossIcon battle={battle} />
                     <span>
                       {seasonLabel(bosses, run)} · {battle.battleTime}s

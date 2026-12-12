@@ -1,1 +1,1 @@
-export * from './StatIcon'
+export * from "./StatIcon";

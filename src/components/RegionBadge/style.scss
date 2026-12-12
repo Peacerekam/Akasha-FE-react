@@ -56,7 +56,7 @@
     &:hover {
       border-color: rgb(131, 131, 131);
     }
-    color: white
+    color: white;
   }
   &.cn-badge {
     background-color: rgb(255, 58, 58);
@@ -73,10 +73,10 @@
     border-color: gray;
   }
   &.dev-badge {
-    background-color:#6cff6c;
+    background-color: #6cff6c;
     border-color: #6cff6c;
     color: rgb(37, 37, 37);
-    font-family: 'Courier New', Courier, monospace;
+    font-family: "Courier New", Courier, monospace;
     font-weight: 600;
     font-size: 18px;
   }

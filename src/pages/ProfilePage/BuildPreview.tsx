@@ -1,8 +1,4 @@
-import {
-  FETCH_BUILDS_URL,
-  cssJoin,
-  getSessionIdFromCookie,
-} from "../../utils/helpers";
+import { FETCH_BUILDS_URL, cssJoin, getSessionIdFromCookie } from "../../utils/helpers";
 import { useContext, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -15,8 +11,7 @@ export const BuildPreview: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { uid } = useParams();
-  const { setContentWidth, setPreventContentShrinking } =
-    useContext(AdProviderContext);
+  const { setContentWidth, setPreventContentShrinking } = useContext(AdProviderContext);
 
   const [buildData, setBuildData] = useState<any>();
   const [seed, setSeed] = useState("");
@@ -118,11 +113,7 @@ export const BuildPreview: React.FC = () => {
           >
             <div className="custom-table">
               <div>
-                <div
-                  className="close-build"
-                  onClick={handleClose}
-                  title="Close build card"
-                >
+                <div className="close-build" onClick={handleClose} title="Close build card">
                   ×
                 </div>
                 <ExpandedRowBuilds

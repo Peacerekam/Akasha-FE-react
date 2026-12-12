@@ -106,15 +106,11 @@ export const AbyssSchedule: React.FC<AbyssScheduleProps> = ({ uid }) => {
                 >
                   <div>Schedule: {x.schedule_id}</div>
                   <div>
-                    Floor {x.floorIndex} - {x.floorData.star}/
-                    {x.floorData.max_star}
+                    Floor {x.floorIndex} - {x.floorData.star}/{x.floorData.max_star}
                   </div>
                   <div className="">
                     {x.floorData.levels.map((ch) => {
-                      const enemies = [
-                        ch.top_half_floor_monster,
-                        ch.bottom_half_floor_monster,
-                      ];
+                      const enemies = [ch.top_half_floor_monster, ch.bottom_half_floor_monster];
 
                       // const isSolo =
                       // const isContinious =
@@ -128,10 +124,7 @@ export const AbyssSchedule: React.FC<AbyssScheduleProps> = ({ uid }) => {
                           <div>
                             {ch.index} {"*".repeat(ch.star)}
                           </div>
-                          <div
-                            className="flex"
-                            style={{ justifyContent: "space-between" }}
-                          >
+                          <div className="flex" style={{ justifyContent: "space-between" }}>
                             {ch.battles.map((battle, i) => {
                               return (
                                 <div key={battle.timestamp}>
@@ -147,11 +140,7 @@ export const AbyssSchedule: React.FC<AbyssScheduleProps> = ({ uid }) => {
                                       return (
                                         <div key={`${av.icon}-${j}`}>
                                           {/* {av.id} */}
-                                          <img
-                                            style={{ width: 40 }}
-                                            alt=""
-                                            src={av.icon}
-                                          />
+                                          <img style={{ width: 40 }} alt="" src={av.icon} />
                                         </div>
                                       );
                                     })}

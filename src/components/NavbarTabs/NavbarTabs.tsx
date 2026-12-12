@@ -40,34 +40,20 @@ export const NavbarTabs: React.FC = () => {
         const isCombined = uid.startsWith("@");
 
         return (
-          <div
-            key={`tab-${uid}-${nickname}`}
-            className={classNames}
-            style={style}
-          >
+          <div key={`tab-${uid}-${nickname}`} className={classNames} style={style}>
             <Link to={`/profile/${uid}`}>
               {profilePictureLink && <img alt="" src={profilePictureLink} />}
               {nickname ?? uid}
               {!isCombined && isEnkaProfile && (
                 <span
-                  className={`enka-profile-tab ${
-                    !isEnkaProfile ? "" : ""
-                  }`}
-                  title={
-                    isEnkaProfile ? "Enka.Network Profile" : "Akasha Profile"
-                  }
+                  className={`enka-profile-tab ${!isEnkaProfile ? "" : ""}`}
+                  title={isEnkaProfile ? "Enka.Network Profile" : "Akasha Profile"}
                 />
               )}
               {isCombined && (
                 <>
-                  <span
-                    className={`enka-profile-tab akasha-icon`}
-                    title="Akasha Profile"
-                  />
-                  <span
-                    className={`enka-profile-tab`}
-                    title="Enka.Network Profile"
-                  />
+                  <span className={`enka-profile-tab akasha-icon`} title="Akasha Profile" />
+                  <span className={`enka-profile-tab`} title="Enka.Network Profile" />
                 </>
               )}
               {isFav && <FontAwesomeIcon icon={faStar} size="1x" />}

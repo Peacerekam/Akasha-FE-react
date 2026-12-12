@@ -21,12 +21,7 @@ export type ClearsFilters = {
   maxLimitedCost?: number;
 };
 
-export const COST_FIELDS = [
-  "minCost",
-  "maxCost",
-  "minLimitedCost",
-  "maxLimitedCost",
-] as const;
+export const COST_FIELDS = ["minCost", "maxCost", "minLimitedCost", "maxLimitedCost"] as const;
 
 export type CostField = (typeof COST_FIELDS)[number];
 
@@ -65,9 +60,7 @@ export const stringifyCharacters = (characters: CharacterFilter[]) =>
 export const parseFilters = (search: URLSearchParams): ClearsFilters => {
   const mode: StygianMode = search.get("mode") === "coop" ? "coop" : "solo";
   const difficultyParam = search.get("difficulty") || "";
-  const difficulty = /^[1-6]$/.test(difficultyParam)
-    ? +difficultyParam
-    : undefined;
+  const difficulty = /^[1-6]$/.test(difficultyParam) ? +difficultyParam : undefined;
   const scheduleIdParam = search.get("scheduleId") || "";
 
   const filters: ClearsFilters = {
@@ -104,16 +97,14 @@ export const filtersToSearch = (filters: ClearsFilters) => {
 // unfiltered results: drop them here instead (once the boss data is known).
 export const sanitizeFilters = (
   filters: ClearsFilters,
-  bosses?: StygianBossesData
+  bosses?: StygianBossesData,
 ): ClearsFilters => {
   if (!bosses) return filters;
   const stage = filters.scheduleId ? bosses.stages?.[filters.scheduleId] : undefined;
   const scheduleId = stage ? filters.scheduleId : undefined;
   const bossInStage = !stage || stage[filters.mode]?.includes(filters.bossId || "");
   const bossId =
-    filters.bossId && bosses.bosses?.[filters.bossId] && bossInStage
-      ? filters.bossId
-      : undefined;
+    filters.bossId && bosses.bosses?.[filters.bossId] && bossInStage ? filters.bossId : undefined;
   return { ...filters, scheduleId, bossId };
 };
 

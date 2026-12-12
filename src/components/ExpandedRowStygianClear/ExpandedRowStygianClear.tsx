@@ -33,7 +33,7 @@ export const ExpandedRowStygianClear: React.FC<ExpandedRowStygianClearProps> = (
             uid={uid}
             onClose={() => setOpenedCharacter(undefined)}
           />,
-          document.body
+          document.body,
         )}
     </div>
   );

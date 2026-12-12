@@ -1,3 +1,3 @@
 export type IHash = {
-  [key: string] : string;
+  [key: string]: string;
 };

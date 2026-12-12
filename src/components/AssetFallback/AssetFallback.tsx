@@ -6,10 +6,7 @@ type AssetFallbackProps = DetailedHTMLProps<
   HTMLImageElement
 > & { isArtifact?: boolean };
 
-export const AssetFallback: React.FC<AssetFallbackProps> = ({
-  isArtifact,
-  ...props
-}) => {
+export const AssetFallback: React.FC<AssetFallbackProps> = ({ isArtifact, ...props }) => {
   const imgRef = useRef<HTMLImageElement>(null);
 
   const handleError = () => {
@@ -21,13 +18,5 @@ export const AssetFallback: React.FC<AssetFallbackProps> = ({
     imgRef.current!.src = src?.replace(ENKA_ASSETS, replaceWith);
   };
 
-  return (
-    <img
-      alt={""}
-      {...props}
-      key={props.src}
-      onError={handleError}
-      ref={imgRef}
-    />
-  );
+  return <img alt={""} {...props} key={props.src} onError={handleError} ref={imgRef} />;
 };

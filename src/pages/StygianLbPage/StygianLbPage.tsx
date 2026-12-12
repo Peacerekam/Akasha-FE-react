@@ -22,19 +22,9 @@ import {
   uidsToQuery,
 } from "../../utils/helpers";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import axios, { AxiosRequestConfig } from "axios";
-import {
-  faChevronLeft,
-  faScroll,
-  faUser,
-} from "@fortawesome/free-solid-svg-icons";
+import { faChevronLeft, faScroll, faUser } from "@fortawesome/free-solid-svg-icons";
 
 import Achievevement from "../../assets/icons/Achievement.webp";
 import { BuildsColumns } from "../BuildsPage";
@@ -134,9 +124,7 @@ export const StygianLbPage: React.FC = () => {
 
           return (
             <a
-              className={`row-link-element ${
-                isEnkaProfile ? "enka-profile" : ""
-              }`}
+              className={`row-link-element ${isEnkaProfile ? "enka-profile" : ""}`}
               onClick={(event) => {
                 event.preventDefault();
                 navigate(`/profile/${row.uid}`);
@@ -144,9 +132,7 @@ export const StygianLbPage: React.FC = () => {
               href={`/profile/${row.uid}`}
             >
               {/* <ARBadge adventureRank={row.owner.adventureRank} /> */}
-              <RegionBadge
-                region={row.playerInfo?.region || uidToRegion(row.uid)}
-              />
+              <RegionBadge region={row.playerInfo?.region || uidToRegion(row.uid)} />
               {/* {isEnkaProfile ? <EnkaBadge /> : ""} */}
 
               <div className="table-icon-text-pair">
@@ -158,11 +144,7 @@ export const StygianLbPage: React.FC = () => {
                     title={row.playerInfo?.nickname}
                   />
                 ) : (
-                  <FontAwesomeIcon
-                    className="default-pfp-icon"
-                    icon={faUser}
-                    size="1x"
-                  />
+                  <FontAwesomeIcon className="default-pfp-icon" icon={faUser} size="1x" />
                 )}
               </div>
 
@@ -214,8 +196,7 @@ export const StygianLbPage: React.FC = () => {
         sortable: true,
         sortField: "playerInfo.finishAchievementNum",
         cell: (row) => {
-          const finishAchievementNum =
-            Math.round(row.playerInfo?.finishAchievementNum) || 0;
+          const finishAchievementNum = Math.round(row.playerInfo?.finishAchievementNum) || 0;
 
           return (
             // <div>
@@ -258,16 +239,9 @@ export const StygianLbPage: React.FC = () => {
           return (
             <span
               className="abyss-cell"
-              title={
-                translate("Characters at maximum Friendship Level") +
-                ` - ${count}`
-              }
+              title={translate("Characters at maximum Friendship Level") + ` - ${count}`}
             >
-              {count ? (
-                <img alt="F." width={16} height={16} src={FriendshipIcon} />
-              ) : (
-                ""
-              )}
+              {count ? <img alt="F." width={16} height={16} src={FriendshipIcon} /> : ""}
               {count || <span style={{ color: "gray" }}>-</span>}
             </span>
           );
@@ -350,20 +324,14 @@ export const StygianLbPage: React.FC = () => {
     <div className="flex">
       {hoverElement}
       <div id="content-container" className=" w-100">
-        <div
-          className="content-block w-100"
-          style={{ display: "inline-block" }}
-        >
+        <div className="content-block w-100" style={{ display: "inline-block" }}>
           <StylizedContentBlock
             revealCondition={!!stygianData}
             overrideImage={DomainBackground}
             variant="gradient-low-height"
           />
           <div className="flex-special-container">
-            <div
-              className="relative block-highlight w-100"
-              style={{ minHeight: 425 }}
-            >
+            <div className="relative block-highlight w-100" style={{ minHeight: 425 }}>
               <div style={{ padding: "10px 0px 0px 10px", marginBottom: 20 }}>
                 <a
                   className="pointer back-btn"
@@ -389,10 +357,7 @@ export const StygianLbPage: React.FC = () => {
                 >
                   <h2 style={{ marginTop: 0 }}>
                     {translate("Stygian Onslaught")} {apiVer || "??"}: "
-                    {stygianData?.schedule?.name
-                      ? translate(stygianData?.schedule?.name)
-                      : "..."}
-                    "
+                    {stygianData?.schedule?.name ? translate(stygianData?.schedule?.name) : "..."}"
                   </h2>
                   {stygianData?.schedule?.start_time && (
                     <div
@@ -403,35 +368,29 @@ export const StygianLbPage: React.FC = () => {
                       }}
                     >
                       <div>
-                        {new Date(
-                          +(stygianData?.schedule?.start_time || 0) * 1000,
-                        )?.toLocaleString(language, monthDayYear_shortNumNum)}
+                        {new Date(+(stygianData?.schedule?.start_time || 0) * 1000)?.toLocaleString(
+                          language,
+                          monthDayYear_shortNumNum,
+                        )}
                       </div>
                       <div>-</div>
                       <div>
-                        {new Date(
-                          +(stygianData?.schedule?.end_time || 0) * 1000,
-                        )?.toLocaleString(language, monthDayYear_shortNumNum)}
+                        {new Date(+(stygianData?.schedule?.end_time || 0) * 1000)?.toLocaleString(
+                          language,
+                          monthDayYear_shortNumNum,
+                        )}
                       </div>
                     </div>
                   )}
                   <div className="stygian-enemies-wrapper">
                     {enemiesArr.map((enemy: any) => {
                       const translatedEnemy = translate(enemy.enemyName);
-                      const _split = splitStygianEnemyName(
-                        translatedEnemy,
-                        language,
-                      );
+                      const _split = splitStygianEnemyName(translatedEnemy, language);
 
                       return (
-                        <div
-                          key={enemy.icon}
-                          className="stygian-enemy-container"
-                        >
+                        <div key={enemy.icon} className="stygian-enemy-container">
                           <img src={enemy.icon} alt="" />
-                          <div style={{ fontWeight: 700, fontSize: 18 }}>
-                            {_split[0]}
-                          </div>
+                          <div style={{ fontWeight: 700, fontSize: 18 }}>{_split[0]}</div>
                           <div style={{ fontSize: 14 }}>{_split[1]}</div>
                         </div>
                       );
@@ -446,10 +405,7 @@ export const StygianLbPage: React.FC = () => {
             >
               <HelpBox page="stygian" hideHeader noBackground />
               <div className="other-calculations-display stygian-selector">
-                <div
-                  className="flex w-100 mt-10"
-                  style={{ justifyContent: "center" }}
-                >
+                <div className="flex w-100 mt-10" style={{ justifyContent: "center" }}>
                   <b>Stygian schedule:</b>
                 </div>
                 <div className="flex w-100">{displayRelevantCategories}</div>
@@ -474,9 +430,7 @@ export const StygianLbPage: React.FC = () => {
                     setInputUID(event.target.value);
                   }}
                 />
-                {!inputUID && (
-                  <span className="fake-placeholder">type here...</span>
-                )}
+                {!inputUID && <span className="fake-placeholder">type here...</span>}
               </div>
             </div>
           </div>

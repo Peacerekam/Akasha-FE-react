@@ -1,1 +1,1 @@
-export * from './ArtifactListCompact'
+export * from "./ArtifactListCompact";

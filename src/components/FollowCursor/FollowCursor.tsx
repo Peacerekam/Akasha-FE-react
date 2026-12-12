@@ -58,8 +58,7 @@ export const FollowCursor: React.FC<FollowCursorProps> = ({
     },
   }[flipMode];
 
-  const left =
-    flipPoint.x - coords.clientX > 0 ? offsetX + 10 : -(offsetX + 10);
+  const left = flipPoint.x - coords.clientX > 0 ? offsetX + 10 : -(offsetX + 10);
 
   const top = flipPoint.y - coords.clientY > 0 ? offsetY + 10 : -(offsetY + 10);
 

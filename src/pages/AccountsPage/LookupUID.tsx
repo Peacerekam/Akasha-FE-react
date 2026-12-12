@@ -19,13 +19,7 @@ import {
   uidsToQuery,
 } from "../../utils/helpers";
 import { Link, useNavigate } from "react-router-dom";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import Achievevement from "../../assets/icons/Achievement.webp";
 import { BuildsColumns } from "../BuildsPage";
@@ -95,9 +89,7 @@ export const LookupUID: React.FC<LookupUIDProps> = ({ disableAd }) => {
 
           return (
             <a
-              className={`row-link-element ${
-                isEnkaProfile ? "enka-profile" : ""
-              }`}
+              className={`row-link-element ${isEnkaProfile ? "enka-profile" : ""}`}
               onClick={(event) => {
                 event.preventDefault();
                 navigate(`/profile/${row.uid}`);
@@ -117,11 +109,7 @@ export const LookupUID: React.FC<LookupUIDProps> = ({ disableAd }) => {
                     title={row.playerInfo.nickname}
                   />
                 ) : (
-                  <FontAwesomeIcon
-                    className="default-pfp-icon"
-                    icon={faUser}
-                    size="1x"
-                  />
+                  <FontAwesomeIcon className="default-pfp-icon" icon={faUser} size="1x" />
                 )}
               </div>
 
@@ -171,19 +159,14 @@ export const LookupUID: React.FC<LookupUIDProps> = ({ disableAd }) => {
         sortable: true,
         sortField: "playerInfo.finishAchievementNum",
         cell: (row) => {
-          const finishAchievementNum =
-            Math.round(row.playerInfo?.finishAchievementNum) || 0;
+          const finishAchievementNum = Math.round(row.playerInfo?.finishAchievementNum) || 0;
 
           return (
             // <div>
             //   <AchievementsBadge count={finishAchievementNum} />
             // </div>
             <div style={{ display: "flex", gap: 3 }}>
-              <img
-                style={{ width: 20 }}
-                alt=""
-                src={Achievevement}
-              />
+              <img style={{ width: 20 }} alt="" src={Achievevement} />
               {finishAchievementNum}
             </div>
           );
@@ -241,16 +224,9 @@ export const LookupUID: React.FC<LookupUIDProps> = ({ disableAd }) => {
           return (
             <span
               className="abyss-cell"
-              title={
-                translate("Characters at maximum Friendship Level") +
-                ` - ${count}`
-              }
+              title={translate("Characters at maximum Friendship Level") + ` - ${count}`}
             >
-              {count ? (
-                <img alt="F." width={16} height={16} src={FriendshipIcon} />
-              ) : (
-                ""
-              )}
+              {count ? <img alt="F." width={16} height={16} src={FriendshipIcon} /> : ""}
               {count || <span style={{ color: "gray" }}>-</span>}
             </span>
           );
@@ -263,12 +239,7 @@ export const LookupUID: React.FC<LookupUIDProps> = ({ disableAd }) => {
         cell: (row) => {
           if (!row?.lastProfileUpdate) return <></>;
 
-          return (
-            <LastUpdated
-              lastProfileUpdate={row.lastProfileUpdate}
-              format="rawText"
-            />
-          );
+          return <LastUpdated lastProfileUpdate={row.lastProfileUpdate} format="rawText" />;
         },
       },
       // {
@@ -296,12 +267,12 @@ export const LookupUID: React.FC<LookupUIDProps> = ({ disableAd }) => {
       //   },
       // },
     ],
-    [lookupUID, language, translate]
+    [lookupUID, language, translate],
   );
 
   const uidsQuery = useMemo(
     () => uidsToQuery(lastProfiles.map((a) => a.uid)),
-    [lastProfiles.length]
+    [lastProfiles.length],
   );
 
   const validRegion = uidToRegion(lookupUID);
@@ -317,9 +288,7 @@ export const LookupUID: React.FC<LookupUIDProps> = ({ disableAd }) => {
       return;
     }
     setError(
-      data.data.error?.title
-        ? data.data.error
-        : { title: data.data.error, description: "" }
+      data.data.error?.title ? data.data.error : { title: data.data.error, description: "" },
     );
   };
 
@@ -373,9 +342,7 @@ export const LookupUID: React.FC<LookupUIDProps> = ({ disableAd }) => {
                 setInputUID(event.target.value);
               }}
             />
-            {!inputUID && (
-              <span className="fake-placeholder">type here...</span>
-            )}
+            {!inputUID && <span className="fake-placeholder">type here...</span>}
           </div>
         </div>
       </div>
@@ -412,8 +379,7 @@ export const LookupUID: React.FC<LookupUIDProps> = ({ disableAd }) => {
           {!validRegion && (
             <div className="lookup-not-found-prompt">
               <div>
-                "<code>{lookupUID}</code>" doesn't appear to be a valid in-game
-                UID.
+                "<code>{lookupUID}</code>" doesn't appear to be a valid in-game UID.
               </div>
               <div>
                 If you're trying to load Enka profile into Akasha then click{" "}

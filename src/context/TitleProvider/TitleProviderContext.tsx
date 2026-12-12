@@ -58,9 +58,7 @@ const TitleContextProvider: React.FC<{ children: any }> = ({ children }) => {
     const isIgnoredPage = checkIfPageIsIgnored(location.pathname);
     if (isIgnoredPage) return;
 
-    const finalTitle = titlePrefix
-      ? `${titlePrefix} | Akasha System`
-      : "Akasha System";
+    const finalTitle = titlePrefix ? `${titlePrefix} | Akasha System` : "Akasha System";
 
     setTitle(finalTitle);
   }, [location.pathname]);
@@ -81,9 +79,7 @@ const TitleContextProvider: React.FC<{ children: any }> = ({ children }) => {
     title,
   };
 
-  return (
-    <TitleContext.Provider value={value}>{children}</TitleContext.Provider>
-  );
+  return <TitleContext.Provider value={value}>{children}</TitleContext.Provider>;
 };
 
 export { TitleContext, TitleContextProvider };

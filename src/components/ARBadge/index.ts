@@ -1,1 +1,1 @@
-export * from './ARBadge'
+export * from "./ARBadge";

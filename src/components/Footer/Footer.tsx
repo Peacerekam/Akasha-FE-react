@@ -30,11 +30,7 @@ export const Footer: React.FC = () => {
             }}
           />
         </a>
-        <a
-          href="https://www.playwire.com/contact-direct-sales"
-          rel="noreferrer"
-          target="_blank"
-        >
+        <a href="https://www.playwire.com/contact-direct-sales" rel="noreferrer" target="_blank">
           Advertise on this site.
         </a>
       </div>

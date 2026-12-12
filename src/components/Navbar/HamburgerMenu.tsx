@@ -23,37 +23,25 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const loginBtn = useMemo(
-    () => navigation[navigation.length - 1],
-    [navigation],
-  );
+  const loginBtn = useMemo(() => navigation[navigation.length - 1], [navigation]);
 
   const languageBtn = {
     name: "language",
     path: "language",
   };
 
-  const spacerIndex = useMemo(
-    () => navigation.findIndex((x) => x.name === "spacer"),
-    [navigation],
-  );
+  const spacerIndex = useMemo(() => navigation.findIndex((x) => x.name === "spacer"), [navigation]);
 
   const socialsNav = useMemo(
     () => navigation.filter((x) => x.hideName).reverse(),
     [spacerIndex, navigation],
   );
 
-  const pageNav = useMemo(
-    () => navigation.slice(0, spacerIndex),
-    [spacerIndex, navigation],
-  );
+  const pageNav = useMemo(() => navigation.slice(0, spacerIndex), [spacerIndex, navigation]);
 
   if (!isOpen) return null;
 
-  const handleCloseHamburger = (
-    event: React.MouseEvent<HTMLElement>,
-    allowChildren = false,
-  ) => {
+  const handleCloseHamburger = (event: React.MouseEvent<HTMLElement>, allowChildren = false) => {
     if (!allowChildren && event.target !== event.currentTarget) return;
     toggleHamburger();
     revertModalBodyStyle();
@@ -61,14 +49,9 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
 
   const closeDelay = 50; // honestly it might be useless anyways
 
-  const displayNavElement = (
-    nav: NavElement,
-    i: number,
-    delayClosing: boolean,
-  ) => {
+  const displayNavElement = (nav: NavElement, i: number, delayClosing: boolean) => {
     // hash !== "/" && location.pathname === nav.path ? "active-tab" : ""
-    const isActive =
-      location.pathname !== "/" && location.pathname === nav.path;
+    const isActive = location.pathname !== "/" && location.pathname === nav.path;
 
     return (
       <a
@@ -98,11 +81,7 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
     );
   };
 
-  const getNavElement = (
-    nav: NavElement,
-    i: number,
-    delayClosing: boolean = false,
-  ) => {
+  const getNavElement = (nav: NavElement, i: number, delayClosing: boolean = false) => {
     if (nav.name === "spacer") {
       return <div key={nav.name} className="navbar-spacer" />;
     }
@@ -115,16 +94,10 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
   };
 
   return (
-    <div
-      className="modal-wrapper justify-flex-end"
-      onClick={handleCloseHamburger}
-    >
+    <div className="modal-wrapper justify-flex-end" onClick={handleCloseHamburger}>
       <div className="hamburger">
         <div className="hamburger-header">
-          <button
-            className="close-btn"
-            onClick={(event) => handleCloseHamburger(event, true)}
-          >
+          <button className="close-btn" onClick={(event) => handleCloseHamburger(event, true)}>
             <FontAwesomeIcon className="filter-icon" icon={faX} size="1x" />
           </button>
         </div>
@@ -136,14 +109,9 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
 
           <div className="navbar-spacer with-label" data-label="navigation" />
 
-          <div className="page-nav">
-            {pageNav.map((nav, i) => getNavElement(nav, i, true))}
-          </div>
+          <div className="page-nav">{pageNav.map((nav, i) => getNavElement(nav, i, true))}</div>
 
-          <div
-            className="navbar-spacer with-label"
-            data-label="recently viewed"
-          />
+          <div className="navbar-spacer with-label" data-label="recently viewed" />
 
           <div className="player-tabs-nav">
             {lastProfiles.map((profile) => {
@@ -160,10 +128,7 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
               const isCombined = uid.startsWith("@");
 
               return (
-                <div
-                  key={`hamburger-tab-${uid}-${nickname}`}
-                  className={classNames}
-                >
+                <div key={`hamburger-tab-${uid}-${nickname}`} className={classNames}>
                   <a
                     href={`/profile/${uid}`}
                     onClick={(event) => {
@@ -182,26 +147,14 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
 
                     {!isCombined && isEnkaProfile && (
                       <span
-                        className={`enka-profile-tab ${
-                          !isEnkaProfile ? "" : ""
-                        }`}
-                        title={
-                          isEnkaProfile
-                            ? "Enka.Network Profile"
-                            : "Akasha Profile"
-                        }
+                        className={`enka-profile-tab ${!isEnkaProfile ? "" : ""}`}
+                        title={isEnkaProfile ? "Enka.Network Profile" : "Akasha Profile"}
                       />
                     )}
                     {isCombined && (
                       <>
-                        <span
-                          className={`enka-profile-tab akasha-icon`}
-                          title="Akasha Profile"
-                        />
-                        <span
-                          className={`enka-profile-tab`}
-                          title="Enka.Network Profile"
-                        />
+                        <span className={`enka-profile-tab akasha-icon`} title="Akasha Profile" />
+                        <span className={`enka-profile-tab`} title="Enka.Network Profile" />
                       </>
                     )}
                     {isFav && <FontAwesomeIcon icon={faStar} size="1x" />}
@@ -222,9 +175,7 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
 
           <div className="navbar-spacer with-label" data-label="other" />
 
-          <div className="login-auth-nav">
-            {socialsNav.map((nav, i) => getNavElement(nav, i))}
-          </div>
+          <div className="login-auth-nav">{socialsNav.map((nav, i) => getNavElement(nav, i))}</div>
         </div>
       </div>
     </div>

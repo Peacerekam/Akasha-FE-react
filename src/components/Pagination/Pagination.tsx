@@ -73,8 +73,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   alwaysShowIndexColumn = false,
 }) => {
   const { translate } = useContext(TranslationContext);
-  const lastPage =
-    Math.ceil(totalRows / pageSize) || (rows.length >= pageSize ? 0 : 1);
+  const lastPage = Math.ceil(totalRows / pageSize) || (rows.length >= pageSize ? 0 : 1);
   const disableNext = unknownPage ? false : pageNumber === lastPage;
   const disablePrevious = unknownPage ? false : pageNumber === 1;
 
@@ -221,10 +220,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         );
 
         const displayLastLabel = (
-          <span
-            onClick={() => handleSetPage(lastPage)}
-            className="button-label"
-          >
+          <span onClick={() => handleSetPage(lastPage)} className="button-label">
             last
           </span>
         );
@@ -242,7 +238,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           </span>
         );
       }),
-    [pageNumber, lastPage, getVisiblePages]
+    [pageNumber, lastPage, getVisiblePages],
   );
 
   // if (totalRows === 0) return null;
@@ -251,9 +247,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   const _mathFunc = totalRows !== 0 ? Math.min : Math.max;
 
   const to = unknownPage ? _mathFunc(_to, totalRows) : lastItem?.index;
-  const from = unknownPage
-    ? Math.max(to - pageSize + 1, 1)
-    : firstItem?.index;
+  const from = unknownPage ? Math.max(to - pageSize + 1, 1) : firstItem?.index;
 
   const handleSkipToValue = (value: number, dir?: "<" | ">") => {
     if (!setParams || !setHideIndexColumn || !setUnknownPage) return;
@@ -307,7 +301,7 @@ export const Pagination: React.FC<PaginationProps> = ({
     // accounts columns
     "playerInfo.finishAchievementNum": "Achievements",
     "playerInfo.stygianScore": "Stygian Score",
-    "stygianScore": "Stygian Score",
+    stygianScore: "Stygian Score",
     "playerInfo.maxFriendshipCount": "Max Friendship Count",
     "playerInfo.level": "Adventure Rank",
     lastProfileUpdate: "Last profile update",
@@ -320,7 +314,7 @@ export const Pagination: React.FC<PaginationProps> = ({
     scheduleId: "Stygian ID",
     cost: "Cost",
     limitedCost: "Limited Cost",
-    playerUids: "Player UID"
+    playerUids: "Player UID",
     // crappy columns
     // "sortableType": "Build Name",
     // "name": "Character Name",
@@ -352,10 +346,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         ) : (
           <div className="pagination-buttons">
             <span className="relative button-wrapper">
-              <button
-                disabled={disablePrevious || disableSkip}
-                onClick={handleFirstPage}
-              >
+              <button disabled={disablePrevious || disableSkip} onClick={handleFirstPage}>
                 <FontAwesomeIcon icon={faBackwardStep} size="1x" />
               </button>
               <span onClick={handleFirstPage} className="button-label">
@@ -367,8 +358,7 @@ export const Pagination: React.FC<PaginationProps> = ({
               defaultValue=""
               text={
                 <>
-                  Skip to {highlightedSort} values{" "}
-                  {order === 1 ? "lower" : "greater"} than:
+                  Skip to {highlightedSort} values {order === 1 ? "lower" : "greater"} than:
                 </>
               } // if on leaderboards page then shortcut values from context
               onConfirm={(value: number) => handleSkipToValue(value, ">")}
@@ -396,9 +386,7 @@ export const Pagination: React.FC<PaginationProps> = ({
               displayPageRange
             ) : (
               <span className="relative button-wrapper">
-                <button style={{ cursor: "default" }}>
-                  {unknownPage ? "??" : pageNumber}
-                </button>
+                <button style={{ cursor: "default" }}>{unknownPage ? "??" : pageNumber}</button>
               </span>
             )}
 
@@ -416,8 +404,7 @@ export const Pagination: React.FC<PaginationProps> = ({
               defaultValue=""
               text={
                 <>
-                  Skip to {highlightedSort} values{" "}
-                  {order === -1 ? "lower" : "greater"} than:
+                  Skip to {highlightedSort} values {order === -1 ? "lower" : "greater"} than:
                 </>
               } // if on leaderboards page then shortcut values from context
               onConfirm={(value: number) => handleSkipToValue(value, "<")}
@@ -433,10 +420,7 @@ export const Pagination: React.FC<PaginationProps> = ({
               </>
             </ConfirmInput>
             <span className="relative button-wrapper">
-              <button
-                disabled={disableNext || disableSkip}
-                onClick={handleLastPage}
-              >
+              <button disabled={disableNext || disableSkip} onClick={handleLastPage}>
                 <FontAwesomeIcon icon={faForwardStep} size="1x" />
               </button>
               <span onClick={handleLastPage} className="button-label">

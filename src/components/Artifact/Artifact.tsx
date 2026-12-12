@@ -36,11 +36,7 @@ type ArtifactProps = {
   equipped?: any;
 };
 
-export const Artifact: React.FC<ArtifactProps> = ({
-  artifact,
-  width = 270,
-  equipped,
-}) => {
+export const Artifact: React.FC<ArtifactProps> = ({ artifact, width = 270, equipped }) => {
   const { translate, language } = useContext(TranslationContext);
 
   const artifactBg =
@@ -57,9 +53,7 @@ export const Artifact: React.FC<ArtifactProps> = ({
     "--artifact-width": `${width}px`,
   } as React.CSSProperties;
 
-  const mainStatKey = artifact.mainStatKey
-    ?.replace("Flat ", "")
-    ?.replace("%", "");
+  const mainStatKey = artifact.mainStatKey?.replace("Flat ", "")?.replace("%", "");
 
   const isPercenrage =
     artifact.mainStatKey?.endsWith("%") ||
@@ -88,9 +82,7 @@ export const Artifact: React.FC<ArtifactProps> = ({
       translate="no"
     >
       <div className="artifact-name">{translate(artifact.name)}</div>
-      <div className="artifact-crit-value">
-        {critValue > 0 ? `${critValue} cv` : ""}
-      </div>
+      <div className="artifact-crit-value">{critValue > 0 ? `${critValue} cv` : ""}</div>
       {artifact.rerollNum ? (
         <div className="artifact-reroll-num">
           <FontAwesomeIcon icon={faRotateRight} />{" "}
@@ -118,21 +110,13 @@ export const Artifact: React.FC<ArtifactProps> = ({
       <div className="substats">
         {Object.keys(artifact.substats).map((key: any) => {
           const substatName = key.replace("%", "").replace("RATE", "Rate");
-          const substatValue = getInGameSubstatValue(
-            artifact.substats[key],
-            key
-          );
+          const substatValue = getInGameSubstatValue(artifact.substats[key], key);
           const isCV = key.includes("Crit");
           const normSubName = normalizeText(key);
-          const opacity = getSubstatPercentageEfficiency(
-            normSubName,
-            artifact.substats[key]
-          );
+          const opacity = getSubstatPercentageEfficiency(normSubName, artifact.substats[key]);
 
           const showRollsNum = summedArtifactRolls[key].count > 1;
-          const rollsNum = showRollsNum
-            ? summedArtifactRolls[key].count - 1
-            : "·";
+          const rollsNum = showRollsNum ? summedArtifactRolls[key].count - 1 : "·";
 
           return (
             <div
@@ -146,9 +130,7 @@ export const Artifact: React.FC<ArtifactProps> = ({
                 showRollsNum ? "show-rolls-num" : "",
               ])}
             >
-              <span className="substat-name">
-                {translate(substatName.replace("Flat ", ""))}
-              </span>
+              <span className="substat-name">{translate(substatName.replace("Flat ", ""))}</span>
               <span className="substat-value">
                 +{substatValue}
                 {isPercent(key) ? "%" : ""}

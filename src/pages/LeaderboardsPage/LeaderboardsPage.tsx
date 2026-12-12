@@ -27,19 +27,9 @@ import {
   timeAgo,
   uidsToQuery,
 } from "../../utils/helpers";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import axios, { AxiosRequestConfig } from "axios";
-import {
-  faChevronDown,
-  faChevronLeft,
-} from "@fortawesome/free-solid-svg-icons";
+import { faChevronDown, faChevronLeft } from "@fortawesome/free-solid-svg-icons";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { BuildsColumns } from "../BuildsPage";
@@ -96,8 +86,7 @@ type CalculationInfoResponse = {
 
 export const LeaderboardsPage: React.FC = () => {
   // state
-  const [calculationInfo, setCalculationInfo] =
-    useState<CalculationInfoResponse[]>();
+  const [calculationInfo, setCalculationInfo] = useState<CalculationInfoResponse[]>();
   const [inputUID, setInputUID] = useState<string>("");
   const [lookupUID, setLookupUID] = useState<string>("");
   const [rerender, setRerender] = useState<string>("");
@@ -140,9 +129,7 @@ export const LeaderboardsPage: React.FC = () => {
     c.weapons.find((w) => w.calculationId === calculationId),
   );
 
-  const thisWeaponCalc = thisCalc?.weapons.find(
-    (w) => w.calculationId === calculationId,
-  );
+  const thisWeaponCalc = thisCalc?.weapons.find((w) => w.calculationId === calculationId);
 
   useEffect(() => {
     setTimeout(() => {
@@ -178,17 +165,12 @@ export const LeaderboardsPage: React.FC = () => {
               : `${row.owner?.nickname} - ${timeAgo(row?.lastBuildUpdate)}`;
 
           const isNew = isEntryNew(row?.lastBuildUpdate);
-          const suffix = isNiche
-            ? `&calcId=${thisWeaponCalc?.calculationId}`
-            : "";
+          const suffix = isNiche ? `&calcId=${thisWeaponCalc?.calculationId}` : "";
 
           return (
             <a
               title={updatedAtLabel}
-              className={cssJoin([
-                "row-link-element",
-                isEnkaProfile ? "enka-profile" : "",
-              ])}
+              className={cssJoin(["row-link-element", isEnkaProfile ? "enka-profile" : ""])}
               onClick={(event) => {
                 event.preventDefault();
                 navigate(`/profile/${row.uid}?build=${row.md5}${suffix}`);
@@ -235,11 +217,7 @@ export const LeaderboardsPage: React.FC = () => {
         // sortFields: ["stats.critValue", "stats.critRate", "stats.critDMG"].map(
         //   (x) => `calculations.${currentCategory}.${x}`
         // ),
-        sortFields: [
-          "critValue",
-          "stats.critRate.value",
-          "stats.critDamage.value",
-        ],
+        sortFields: ["critValue", "stats.critRate.value", "stats.critDamage.value"],
         cell: (row) => {
           // const build = row.calculations[currentCategory]?.stats;
           // return build ? <CritRatio stats={build} /> : <></>;
@@ -280,8 +258,7 @@ export const LeaderboardsPage: React.FC = () => {
           const _stat = relevantStats?.[i];
           if (!_stat) return <></>;
 
-          const isPercent =
-            _stat.name.includes("Bonus") || _stat.name === "Energy Recharge";
+          const isPercent = _stat.name.includes("Bonus") || _stat.name === "Energy Recharge";
 
           let _value = _stat.value !== null ? +_stat.value : _stat.value;
 
@@ -298,9 +275,7 @@ export const LeaderboardsPage: React.FC = () => {
           return (
             <div
               key={normalizeText(_stat.name)}
-              className={`character-stat flex nowrap ${normalizeText(
-                _stat.name.replace("%", ""),
-              )}`}
+              className={`character-stat flex nowrap ${normalizeText(_stat.name.replace("%", ""))}`}
             >
               <span className="mr-3">
                 <StatIcon name={_stat.name.replace("%", "")} />
@@ -334,9 +309,7 @@ export const LeaderboardsPage: React.FC = () => {
         cell: (row: any) => {
           // const calcResult = row.calculations[currentCategory]?.result?.toFixed(0)
           const calcResult = row.calculation.result?.toFixed(0);
-          return (
-            <div style={{ color: "orange", fontWeight: 600 }}>{calcResult}</div>
-          );
+          return <div style={{ color: "orange", fontWeight: 600 }}>{calcResult}</div>;
         },
       },
     ],
@@ -406,10 +379,7 @@ export const LeaderboardsPage: React.FC = () => {
     setChartData(data);
   };
 
-  const namecardIcon = thisCalc?.characterIcon
-    ?.split("/")
-    .slice(-1)[0]
-    .split(".")[0];
+  const namecardIcon = thisCalc?.characterIcon?.split("/").slice(-1)[0].split(".")[0];
   const upscaledNamecardBg = `${axios.defaults.baseURL}/public/genshin_namecards/1280/${namecardIcon}.jpg`;
 
   const blockBackgroundImage = thisCalc?.characterIcon
@@ -497,8 +467,7 @@ export const LeaderboardsPage: React.FC = () => {
                         if (!filter) return <td key={key}></td>;
 
                         const isNoneActive = !variant && filter.name === "";
-                        const isActive =
-                          isNoneActive || variant === filter.name;
+                        const isActive = isNoneActive || variant === filter.name;
 
                         return (
                           <td key={filter.name}>
@@ -507,9 +476,7 @@ export const LeaderboardsPage: React.FC = () => {
                               className={isActive ? "current-selection" : ""}
                               onClick={(event) => {
                                 event.preventDefault();
-                                navigate(
-                                  `/leaderboards/${calculationId}/${filter.name}`,
-                                );
+                                navigate(`/leaderboards/${calculationId}/${filter.name}`);
                               }}
                               href={`/leaderboards/${calculationId}/${filter.name}`}
                             >
@@ -573,13 +540,8 @@ export const LeaderboardsPage: React.FC = () => {
               key={_cat.name}
               style={{
                 opacity: isCategoryNiche ? 0.5 : 1,
-                outline:
-                  !IS_PRODUCTION && _cat?.hidden ? "2px dashed #ff00ff44" : "",
-                display: IS_PRODUCTION
-                  ? _cat?.hidden
-                    ? "none"
-                    : "block"
-                  : "block",
+                outline: !IS_PRODUCTION && _cat?.hidden ? "2px dashed #ff00ff44" : "",
+                display: IS_PRODUCTION ? (_cat?.hidden ? "none" : "block") : "block",
               }}
             >
               {isCategoryNiche && (
@@ -616,19 +578,11 @@ export const LeaderboardsPage: React.FC = () => {
                       }}
                       href={`/${leaderboardPath}`}
                       style={{
-                        background:
-                          !IS_PRODUCTION && _weapon?.hidden ? "#ff00ff44" : "",
-                        display: IS_PRODUCTION
-                          ? _weapon?.hidden
-                            ? "none"
-                            : "block"
-                          : "block",
+                        background: !IS_PRODUCTION && _weapon?.hidden ? "#ff00ff44" : "",
+                        display: IS_PRODUCTION ? (_weapon?.hidden ? "none" : "block") : "block",
                       }}
                     >
-                      <WeaponMiniDisplay
-                        icon={weaponicon}
-                        refinement={weaponRefinement}
-                      />
+                      <WeaponMiniDisplay icon={weaponicon} refinement={weaponRefinement} />
                     </a>
                   );
                 })}
@@ -801,10 +755,7 @@ export const LeaderboardsPage: React.FC = () => {
             }}
           >
             <FontAwesomeIcon
-              className={cssJoin([
-                "chevron-down-icon",
-                toggleDetails ? "rotate-180deg" : "",
-              ])}
+              className={cssJoin(["chevron-down-icon", toggleDetails ? "rotate-180deg" : ""])}
               icon={faChevronDown}
               size="1x"
             />
@@ -812,11 +763,7 @@ export const LeaderboardsPage: React.FC = () => {
         )}
       </div>
     );
-  }, [
-    thisWeaponCalc?.details,
-    detailsElement?.current?.clientHeight,
-    toggleDetails,
-  ]);
+  }, [thisWeaponCalc?.details, detailsElement?.current?.clientHeight, toggleDetails]);
 
   return (
     <div className="flex" key={calculationId}>
@@ -897,15 +844,9 @@ export const LeaderboardsPage: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                    <div
-                      className="lb-team-display-wrapper"
-                      style={{ margin: "20px 10px" }}
-                    >
+                    <div className="lb-team-display-wrapper" style={{ margin: "20px 10px" }}>
                       <div>Team:</div>
-                      <TeammatesCompact
-                        teammates={thisWeaponCalc?.teammates}
-                        scale={2.75}
-                      />
+                      <TeammatesCompact teammates={thisWeaponCalc?.teammates} scale={2.75} />
                     </div>
                     <div>
                       {isNiche && (
@@ -938,8 +879,7 @@ export const LeaderboardsPage: React.FC = () => {
                               {thisCalc.label?.toUpperCase()}
                             </span>
                           </span>
-                          and will <b>not</b> be prioritized on profile
-                          highlights
+                          and will <b>not</b> be prioritized on profile highlights
                         </div>
                       )}
                     </div>
@@ -1003,9 +943,7 @@ export const LeaderboardsPage: React.FC = () => {
                     setInputUID(event.target.value);
                   }}
                 />
-                {!inputUID && (
-                  <span className="fake-placeholder">type here...</span>
-                )}
+                {!inputUID && <span className="fake-placeholder">type here...</span>}
               </div>
             </div>
           </div>

@@ -12,11 +12,7 @@ type PubliftAdsComponentProps = {
   hideOnMobile?: boolean;
 };
 
-type PubliftAdTypes =
-  | "LeaderboardATF"
-  | "LeaderboardBTF"
-  | "RichMedia"
-  | "Video";
+type PubliftAdTypes = "LeaderboardATF" | "LeaderboardBTF" | "RichMedia" | "Video";
 
 const AD_TYPE_TO_KEY: { [key: string]: string } = {
   LeaderboardATF: "header",
@@ -54,8 +50,7 @@ export const PubliftAdsComponent: React.FC<PubliftAdsComponentProps> = ({
     if (!adID || !adType) return;
 
     try {
-      const fusetag =
-        (window as any).fusetag || ((window as any).fusetag = { que: [] });
+      const fusetag = (window as any).fusetag || ((window as any).fusetag = { que: [] });
 
       fusetag.que.push(function () {
         fusetag.registerZone(adID);

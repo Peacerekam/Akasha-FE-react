@@ -69,7 +69,7 @@ axios.interceptors.request.use(
   (error) => {
     // Do something with request error
     return Promise.reject(error);
-  }
+  },
 );
 
 // Add a response interceptor
@@ -88,7 +88,7 @@ axios.interceptors.response.use(
     //   console.log(error?.message, "-", error?.config?.url)
     // }
     return Promise.reject(error);
-  }
+  },
 );
 
 // const queryClient = new QueryClient({
@@ -200,11 +200,7 @@ const App = () => {
                           const { Element, path } = route;
 
                           return (
-                            <Route
-                              key={path}
-                              path={path}
-                              element={<Element {...route?.props} />}
-                            />
+                            <Route key={path} path={path} element={<Element {...route?.props} />} />
                           );
                         })}
                       </Routes>

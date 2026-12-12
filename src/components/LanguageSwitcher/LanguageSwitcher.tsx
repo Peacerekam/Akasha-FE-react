@@ -5,12 +5,7 @@ import {
   TranslationContext,
   languages,
 } from "../../context/TranslationProvider/TranslationProviderContext";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGlobe } from "@fortawesome/free-solid-svg-icons";

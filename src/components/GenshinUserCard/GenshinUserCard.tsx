@@ -52,18 +52,18 @@ type GenshinUserCardProps = {
   showBackgroundImage?: boolean;
   isAccountOwner?: boolean;
   handleToggleModal?: any;
+  showcaseOverride?: boolean;
   accountData: {
     account: AccountDataForUserCard;
   };
-  showcaseOverride?: boolean;
 };
 
 export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
   showBackgroundImage = false,
   isAccountOwner = false,
   handleToggleModal,
-  accountData,
   showcaseOverride,
+  accountData,
 }) => {
   const { showcaseState } = useContext(SettingsContext);
   const { favouriteTab, lastProfiles } = useContext(LastProfilesContext);
@@ -103,9 +103,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
     );
   }
 
-  const relatedProfile = lastProfiles.find(
-    (a) => a.uid?.toLowerCase() === uid?.toLowerCase()
-  );
+  const relatedProfile = lastProfiles.find((a) => a.uid?.toLowerCase() === uid?.toLowerCase());
   const favourites = lastProfiles.filter((a) => (a.priority || 1) > 1);
   const disableNewFavs = favourites.length >= 10;
   const favourited = (relatedProfile?.priority || 1) > 1;
@@ -132,13 +130,9 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
     <img
       alt=""
       className="profile-picture"
-      style={
-        isHoyolab ? { borderRadius: 999, scale: "0.8", aspectRatio: "1/1" } : {}
-      }
+      style={isHoyolab ? { borderRadius: 999, scale: "0.8", aspectRatio: "1/1" } : {}}
       src={
-        isHoyolab
-          ? accountData.account.hoyolab?.avatar_url
-          : accountData.account.profilePictureLink
+        isHoyolab ? accountData.account.hoyolab?.avatar_url : accountData.account.profilePictureLink
       }
     />
   ) : (
@@ -156,15 +150,12 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
         favourited
           ? "Unmark as favourite"
           : disableNewFavs
-          ? "Favourites tab limit (10) reached"
-          : "Mark as favourite"
+            ? "Favourites tab limit (10) reached"
+            : "Mark as favourite"
       }
       onClick={handleMarkAsFavourite}
     >
-      <FontAwesomeIcon
-        icon={favourited ? faStar : (faStarRegular as IconProp)}
-        size="2x"
-      />
+      <FontAwesomeIcon icon={favourited ? faStar : (faStarRegular as IconProp)} size="2x" />
     </div>
   );
 
@@ -188,12 +179,16 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
     "genshin-user-card-wrapper",
     isAccountOwner ? "pointer clickable-card" : "",
     isHoyolab ? "hoyolab-card" : "",
-    showcaseOverride !== undefined
-      ? showcaseOverride
-      : showcaseState
-      ? "expanded"
-      : "",
+    showcaseOverride !== undefined ? showcaseOverride : showcaseState ? "expanded" : "",
   ]);
+
+  // @TODO: lets do this one later
+  // const displayStygianHistory = (
+  //   event: React.MouseEvent<HTMLDivElement, MouseEvent>
+  // ) => {
+  //   event.preventDefault();
+  //   event.stopPropagation();
+  // };
 
   return (
     <div className={wrapperClassNames}>
@@ -223,7 +218,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
         <div className="genshin-card-content">
           <div className="genshin-card-top-row">
             <div>
-              <div className="card-big-text">
+              <div className="card-big-text" translate="no">
                 {playerInfo.nickname}
                 {isEnkaProfile && !isCombined ? (
                   <span className="enka-icon" title="Enka.Network Profile" />
@@ -237,6 +232,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
               className="badges-container-outer"
               ref={badgesRef}
               style={{ fontSize: badgesFontSize }}
+              translate="no"
             >
               <div className="badges-container">
                 <RegionBadge region={playerInfo.region} />
@@ -244,12 +240,14 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
                 <ARBadge adventureRank={playerInfo.level} />
               </div>
               <div className="badges-container endgame">
-                <StygianRankText row={accountData.account} badge />
-                <TheaterRankText
-                  hideOutOf={hideOutOfStella}
-                  row={accountData.account}
-                  badge
-                />
+                <div
+                // @TODO: lets do this one later
+                // className="clickable-badge-wrapper"
+                // onClick={displayStygianHistory}
+                >
+                  <StygianRankText row={accountData.account} badge />
+                </div>
+                <TheaterRankText hideOutOf={hideOutOfStella} row={accountData.account} badge />
                 <AbyssRankText row={accountData.account} badge onlyStars />
               </div>
             </div>

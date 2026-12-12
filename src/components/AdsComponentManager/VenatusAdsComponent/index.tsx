@@ -1,1 +1,1 @@
-export * from "./VenatusAdsComponent"
+export * from "./VenatusAdsComponent";

@@ -101,7 +101,7 @@ export const CustomQueryBuilder = ({
           acc[index].options.push(...val.options);
           return acc;
         }, [] as CustomOptionGroup[]),
-    [optionGroups, textInput, translate]
+    [optionGroups, textInput, translate],
   );
 
   const selectedOptions = useMemo(() => {

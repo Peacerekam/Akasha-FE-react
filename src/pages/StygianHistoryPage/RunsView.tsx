@@ -38,7 +38,7 @@ import { STAT_KEYS } from "../../components/StatIcon";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
 
 // top % leaderboard rank of the clear; solo runs only (co-op runs have no rank)
-const RunRankBadge: React.FC<{ run: StygianRun, label?: string }> = ({ run, label }) => {
+const RunRankBadge: React.FC<{ run: StygianRun; label?: string }> = ({ run, label }) => {
   const { getTopRanking } = useContext(SettingsContext);
   const { stygianRanking: ranking, stygianOutOf: outOf } = run;
   if (typeof ranking !== "number" || !ranking || !outOf) return null;
@@ -49,12 +49,13 @@ const RunRankBadge: React.FC<{ run: StygianRun, label?: string }> = ({ run, labe
       className={cssJoin(["sh-run-rank", top <= 1 ? "is-top1" : ""])}
       title={`${ranking} / ${outOf}`}
     >
-      {label ? `${label} ` : ""}{top || "?"}%
+      {label ? `${label} ` : ""}
+      {top || "?"}%
     </span>
   );
 };
 
-const RunRankNumBadge: React.FC<{ run: StygianRun, label?: string }> = ({ run, label }) => {
+const RunRankNumBadge: React.FC<{ run: StygianRun; label?: string }> = ({ run, label }) => {
   const { getTopRanking } = useContext(SettingsContext);
   const { stygianRanking: ranking, stygianOutOf: outOf } = run;
   if (typeof ranking !== "number" || !ranking || !outOf) return null;
@@ -65,7 +66,8 @@ const RunRankNumBadge: React.FC<{ run: StygianRun, label?: string }> = ({ run, l
       className={cssJoin(["sh-run-rank", top <= 1 ? "is-top1" : ""])}
       title={`${ranking} / ${outOf}`}
     >
-      {label ? `${label} ` : ""}{`${run.stygianRanking} / ${toShortThousands((run.stygianOutOf || 0))}`}
+      {label ? `${label} ` : ""}
+      {`${run.stygianRanking} / ${toShortThousands(run.stygianOutOf || 0)}`}
     </span>
   );
 };
@@ -119,9 +121,7 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, mode, onOpen }
     <>
       <div className="sh-card-img">
         <CharacterIcon character={character} />
-        {isSolo && (
-          <span className="sh-card-show-build">Show card</span>
-        )}
+        {isSolo && <span className="sh-card-show-build">Show card</span>}
       </div>
       {STAT_KEYS[character.element] ? (
         <img
@@ -138,7 +138,9 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, mode, onOpen }
         />
       )}
       {character.constellation > 0 && (
-        <span className={cssJoin(["sh-card-const", character.constellation === 6 ? "is-c6" : ""])}>{character.constellation}</span>
+        <span className={cssJoin(["sh-card-const", character.constellation === 6 ? "is-c6" : ""])}>
+          {character.constellation}
+        </span>
       )}
       {isSolo && <RankBadge character={character} />}
       {isSolo && <ArtifactSetBadges character={character} />}
@@ -151,7 +153,9 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, mode, onOpen }
           {artifactsCount}/5
         </span>
       )}
-      <div className="sh-card-lv">{translate("Lv.")} {character.level}</div>
+      <div className="sh-card-lv">
+        {translate("Lv.")} {character.level}
+      </div>
     </>
   );
 
@@ -239,13 +243,17 @@ export const BattleSection: React.FC<{
           {translate("Battlefield")} {battle.battlefield}
           {bossName ? `: ${bossName}` : ""}
         </span>
-        <span className="sh-battle-time">{translate("Battle Time")}: {battle.battleTime}s</span>
+        <span className="sh-battle-time">
+          {translate("Battle Time")}: {battle.battleTime}s
+        </span>
       </h3>
       <div className="sh-battle-row">
         <div className="sh-boss" title={bossName || "Boss not mapped yet"}>
           <BossIcon boss={battle.boss} />
           {battle.boss?.monsterLevel && (
-            <span className="sh-boss-lv">{translate("Lv.")} {battle.boss.monsterLevel}</span>
+            <span className="sh-boss-lv">
+              {translate("Lv.")} {battle.boss.monsterLevel}
+            </span>
           )}
         </div>
         <div className="sh-teams">
@@ -332,10 +340,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
     const activeRect = active.getBoundingClientRect();
     list.scrollTo({
       left:
-        list.scrollLeft +
-        activeRect.left -
-        listRect.left -
-        (listRect.width - activeRect.width) / 2,
+        list.scrollLeft + activeRect.left - listRect.left - (listRect.width - activeRect.width) / 2,
       behavior: "smooth",
     });
   }, [runs, selectedIndex]);
@@ -381,7 +386,8 @@ export const RunsView: React.FC<RunsViewProps> = ({
       <div className="sh-run-detail">
         <div className="sh-run-header">
           <span>
-            {translate('Stygian Onslaught')}{version ? ` · Version ${version}` : ""}
+            {translate("Stygian Onslaught")}
+            {version ? ` · Version ${version}` : ""}
             <span className="sh-run-mode-wide"> · {modeLabel}</span>
           </span>
           <span>

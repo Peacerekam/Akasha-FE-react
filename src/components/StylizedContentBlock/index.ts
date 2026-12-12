@@ -1,1 +1,1 @@
-export * from './StylizedContentBlock'
+export * from "./StylizedContentBlock";

@@ -16,10 +16,9 @@ export const helpContentBuilds = (
     </div>
     <div className="help-box-p">
       Entries on this page happen to be sorted by CV by default, however
-      <b> you cannot judge builds by CV alone</b>. You should not use
-      information on this page as any meaningful character strength ranking or
-      leaderboard. Actually meaningful rankings can be found on the{" "}
-      <Link to="/leaderboards">Leaderboards page</Link>.
+      <b> you cannot judge builds by CV alone</b>. You should not use information on this page as
+      any meaningful character strength ranking or leaderboard. Actually meaningful rankings can be
+      found on the <Link to="/leaderboards">Leaderboards page</Link>.
     </div>
     <div className="help-box-p">
       What is this page for then? Thats up to you, here are some examples:
@@ -28,13 +27,11 @@ export const helpContentBuilds = (
           What weapons are popular on {getIconElement("Ayaka")} Ayaka?
         </div>
         <div className="list-element">
-          What artifact sets are most commonly used on {getIconElement("Chiori")}{" "}
-          Chiori ?
+          What artifact sets are most commonly used on {getIconElement("Chiori")} Chiori ?
         </div>
         <div className="list-element">
           How popular is
-          {getIconElement("Shougun")} Raiden Shogun in comparison to{" "}
-          {getIconElement("Clorinde")}
+          {getIconElement("Shougun")} Raiden Shogun in comparison to {getIconElement("Clorinde")}
           Clorinde ?
         </div>
         <div className="list-element">

@@ -15,11 +15,7 @@ export const ABYSS_COLORS = {
   4: "rgb(128, 128, 128)",
 };
 
-export const abyssProgressToColor = (
-  floor: number,
-  chamber: number,
-  badge?: boolean
-) => {
+export const abyssProgressToColor = (floor: number, chamber: number, badge?: boolean) => {
   // if (floor === 10) {
   //   return "gray";
   // }
@@ -51,11 +47,7 @@ type AbyssRankTextProps = {
   onlyStars?: boolean;
 };
 
-export const AbyssRankText: React.FC<AbyssRankTextProps> = ({
-  row,
-  badge,
-  onlyStars,
-}) => {
+export const AbyssRankText: React.FC<AbyssRankTextProps> = ({ row, badge, onlyStars }) => {
   const { translate } = useContext(TranslationContext);
 
   const floor = row?.playerInfo?.towerFloorIndex || "";
@@ -73,20 +65,10 @@ export const AbyssRankText: React.FC<AbyssRankTextProps> = ({
   const classNames = cssJoin(["abyss-cell", badge ? "abyss-badge" : ""]);
 
   return (
-    <div
-      style={{ "--color": color } as React.CSSProperties}
-      className={classNames}
-      title={title}
-    >
+    <div style={{ "--color": color } as React.CSSProperties} className={classNames} title={title}>
       {stars !== undefined ? (
         <>
-          <img
-            className="abyss-star"
-            width={16}
-            height={16}
-            alt=""
-            src={Star}
-          />
+          <img className="abyss-star" width={16} height={16} alt="" src={Star} />
           {onlyStars ? `${stars || 0}` : `${stars || 0} • ${abyssProgress}`}
         </>
       ) : (

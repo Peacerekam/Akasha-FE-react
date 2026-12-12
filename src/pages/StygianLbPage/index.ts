@@ -1,1 +1,1 @@
-export * from './StygianLbPage'
+export * from "./StygianLbPage";

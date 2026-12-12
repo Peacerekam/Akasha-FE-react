@@ -16,11 +16,7 @@ import {
   splitStygianEnemyName,
   uidsToQuery,
 } from "../../utils/helpers";
-import {
-  FETCH_ARTIFACTS_URL,
-  FETCH_BUILDS_URL,
-  FETCH_LEADERBOARDS_URL,
-} from "../../utils/helpers";
+import { FETCH_ARTIFACTS_URL, FETCH_BUILDS_URL, FETCH_LEADERBOARDS_URL } from "../../utils/helpers";
 import { FilterOption, FiltersContainer } from "./Filters";
 import {
   GenshinUserCard,
@@ -30,13 +26,7 @@ import {
   TeammatesCompact,
   WeaponMiniDisplay,
 } from "../../components";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import axios, { AxiosRequestConfig } from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -175,8 +165,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
   const { updateTableHoverElement } = useContext(HoverElementContext);
   const { translate, language } = useContext(TranslationContext);
   const { lastProfiles } = useContext(LastProfilesContext);
-  const { adProvider, setContentWidth, setPreventContentShrinking } =
-    useContext(AdProviderContext);
+  const { adProvider, setContentWidth, setPreventContentShrinking } = useContext(AdProviderContext);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -219,9 +208,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
       const { data } = response.data;
 
       const newRows = rows.map((row) => {
-        const newDataIndex = data.findIndex(
-          (x: any) => x._id === row._id && !x.isExpandRow,
-        );
+        const newDataIndex = data.findIndex((x: any) => x._id === row._id && !x.isExpandRow);
         const newData = newDataIndex > -1 ? data[newDataIndex] : {};
         const isDeleted = !!(md5 === row.md5 && data.length === 0);
         const isExpandRow = !!row.isExpandRow;
@@ -242,8 +229,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
       setRows(newRows);
 
       newRows.forEach((row, rowIndex) => {
-        const closeExpandRow =
-          row?.isExpandRow && newRows[rowIndex - 1]?.isDeleted;
+        const closeExpandRow = row?.isExpandRow && newRows[rowIndex - 1]?.isDeleted;
 
         if (!closeExpandRow) return;
         setExpandedRows((prev) => arrayPushOrSplice(prev, row._id));
@@ -265,10 +251,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
   // const rows = _data?.data || []
   // const totalRowsHash = _data?.totalRowsHash || ''
 
-  const noDataFound = useMemo(
-    () => rows.length === 0 && !isLoading,
-    [rows.length, isLoading],
-  );
+  const noDataFound = useMemo(() => rows.length === 0 && !isLoading, [rows.length, isLoading]);
 
   const appendParamsToURL = () => {
     if (!paramsProjection) return;
@@ -370,10 +353,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
     ignoreEmptyUidsArray,
   ]);
 
-  const getSetTotalRows = async (
-    totalRowsHash: string,
-    abortController: AbortController,
-  ) => {
+  const getSetTotalRows = async (totalRowsHash: string, abortController: AbortController) => {
     if (!fetchURL) return;
 
     const collectionName = getCollectionName(fetchURL);
@@ -428,10 +408,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
 
     if (isFlexibleContent) {
       const hasExpandedRows = expandedRows.length > 0;
-      setPreventContentShrinking(
-        "custom-table",
-        hasExpandedRows ? "add" : "remove",
-      );
+      setPreventContentShrinking("custom-table", hasExpandedRows ? "add" : "remove");
     }
 
     return () => {
@@ -475,9 +452,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
       // rows are tracked by _id (expanding, keys): fall back to the position
       // for rows that have none, e.g. co-op stygian clears
       setRows(
-        (data || []).map((row: any, i: number) =>
-          row._id ? row : { ...row, _id: `row-${i}` },
-        ),
+        (data || []).map((row: any, i: number) => (row._id ? row : { ...row, _id: `row-${i}` })),
       );
       setTotalRowsHash(totalRowsHash);
     };
@@ -536,10 +511,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
     };
 
     const displaySortIcon = (order: number = 1) => {
-      const iconClassNames = cssJoin([
-        "sort-direction-icon",
-        order === -1 ? "rotate-180deg" : "",
-      ]);
+      const iconClassNames = cssJoin(["sort-direction-icon", order === -1 ? "rotate-180deg" : ""]);
 
       return (
         <FontAwesomeIcon
@@ -555,19 +527,12 @@ export const CustomTable: React.FC<CustomTableProps> = ({
       const displayKey = key.replace(".value", "").split(".").pop(); // get last
       if (!displayKey) return null;
       const isHighlighted = params.sort && key === params.sort;
-      const classNames = cssJoin([
-        "flex nowrap gap-5",
-        isHighlighted ? "highlight-cell" : "",
-      ]);
+      const classNames = cssJoin(["flex nowrap gap-5", isHighlighted ? "highlight-cell" : ""]);
 
       const fixKey = getFixedSortKey(displayKey, fetchURL);
 
       return (
-        <div
-          key={key}
-          className={classNames}
-          onClick={() => handleSetSort(key)}
-        >
+        <div key={key} className={classNames} onClick={() => handleSetSort(key)}>
           <StatIcon name={fixKey} />
           {translate(fixKey)}
           {isHighlighted ? displaySortIcon(params.order) : null}
@@ -578,8 +543,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
     return columns.map((column: any, index) => {
       const { name, sortable, sortField, sortFields, colSpan } = column;
       const isHighlighted =
-        params.sort &&
-        (sortField === params.sort || sortFields?.includes(params.sort));
+        params.sort && (sortField === params.sort || sortFields?.includes(params.sort));
 
       const classNames = cssJoin([
         "relative",
@@ -587,8 +551,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
         sortable ? "sortable-column" : "",
       ]);
 
-      let columnName: string | JSX.Element =
-        typeof name === "string" ? translate(name) : name;
+      let columnName: string | JSX.Element = typeof name === "string" ? translate(name) : name;
 
       if (sortFields?.includes(params.sort)) {
         const key = params.sort.replace(".value", "").split(".").pop(); //
@@ -612,10 +575,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
           style={{
             width: column.width,
             display:
-              (hideIndexColumn && name === "#") ||
-              (isHighlighted && colSpan === 0)
-                ? "none"
-                : "",
+              (hideIndexColumn && name === "#") || (isHighlighted && colSpan === 0) ? "none" : "",
           }}
         >
           <span className="header-wrapper">
@@ -623,9 +583,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
             {isHighlighted ? displaySortIcon(params.order) : null}
           </span>
           {sortFields && (
-            <span className="sort-fields-picker-wrapper">
-              {sortFields.map(renderSortField)}
-            </span>
+            <span className="sort-fields-picker-wrapper">{sortFields.map(renderSortField)}</span>
           )}
         </th>
       );
@@ -691,10 +649,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
                       href={`/${leaderboardPath}`}
                     >
                       <div className="table-icon-text-pair">
-                        <WeaponMiniDisplay
-                          icon={weapon.icon}
-                          refinement={weapon.refinement}
-                        />
+                        <WeaponMiniDisplay icon={weapon.icon} refinement={weapon.refinement} />
                         {translate(weapon.name)}
                       </div>
                     </a>
@@ -703,10 +658,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
               </div>
 
               <div>
-                <TeammatesCompact
-                  teammates={row.weapons[0].teammates}
-                  scale={3}
-                />
+                <TeammatesCompact teammates={row.weapons[0].teammates} scale={3} />
                 {isNiche && (
                   <div
                     style={{
@@ -758,8 +710,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
             <div className="stygian-expanded-row">
               <div className="stygian-details-row">
                 <div>
-                  {translate("Stygian Onslaught")} {row.version}: "
-                  {translate(row.name)}"
+                  {translate("Stygian Onslaught")} {row.version}: "{translate(row.name)}"
                 </div>
                 <div>
                   {new Date(+(`${row?.start_time}000` || 0))?.toLocaleString(
@@ -777,10 +728,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
                 {row.enemies &&
                   row.enemies.map((enemy: any) => {
                     const translatedEnemy = translate(enemy.enemyName);
-                    const [baseName, nameCont] = splitStygianEnemyName(
-                      translatedEnemy,
-                      language,
-                    );
+                    const [baseName, nameCont] = splitStygianEnemyName(translatedEnemy, language);
 
                     return (
                       <span
@@ -788,11 +736,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
                         key={enemy.enemyName}
                         style={{ alignItems: "center" }}
                       >
-                        <img
-                          style={{ height: 100, width: 100 }}
-                          src={enemy.image}
-                          alt=""
-                        />
+                        <img style={{ height: 100, width: 100 }} src={enemy.image} alt="" />
                         <div>
                           <div style={{ fontSize: 18 }}>
                             <b>{baseName}</b>
@@ -893,8 +837,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
           {columns.map((column, index) => {
             const { sortField, sortFields, getDynamicTdClassName } = column;
             const isHighlighted =
-              params.sort &&
-              (sortField === params.sort || sortFields?.includes(params.sort));
+              params.sort && (sortField === params.sort || sortFields?.includes(params.sort));
 
             const tdClassNames = cssJoin([
               isHighlighted ? "highlight-cell" : "",
@@ -947,10 +890,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
     [columns.length],
   );
 
-  const wrapperClassNames = cssJoin([
-    "custom-table-wrapper",
-    isLoading ? "disable-table" : "",
-  ]);
+  const wrapperClassNames = cssJoin(["custom-table-wrapper", isLoading ? "disable-table" : ""]);
 
   const fillerRow = useMemo(() => {
     if (totalRowsCount < params.size) return null;
@@ -1026,10 +966,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
         <table className={tableClassNames} cellSpacing={0}>
           <thead>
             {warningText && (
-              <tr
-                className="warning-message"
-                onClick={() => setWarningText(undefined)}
-              >
+              <tr className="warning-message" onClick={() => setWarningText(undefined)}>
                 <td className="text">{warningMessage}</td>
                 <td className="backdrop"></td>
               </tr>

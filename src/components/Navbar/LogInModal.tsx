@@ -1,14 +1,6 @@
-import {
-  faCheck,
-  faRightFromBracket,
-  faX,
-  faXmark,
-} from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faRightFromBracket, faX, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { faDiscord, faPatreon } from "@fortawesome/free-brands-svg-icons";
-import {
-  optsHeadersSessionID,
-  revertModalBodyStyle,
-} from "../../utils/helpers";
+import { optsHeadersSessionID, revertModalBodyStyle } from "../../utils/helpers";
 
 import { ARBadge } from "../ARBadge";
 import { ConfirmTooltip } from "../ConfirmTooltip";
@@ -24,23 +16,16 @@ type LogInModalProps = {
   toggleModal: (event: React.MouseEvent<HTMLElement>) => void;
 };
 
-export const LogInModal: React.FC<LogInModalProps> = ({
-  isOpen,
-  toggleModal,
-}) => {
+export const LogInModal: React.FC<LogInModalProps> = ({ isOpen, toggleModal }) => {
   const navigate = useNavigate();
-  const { profileObject, isAuthenticated, boundAccounts } =
-    useContext(SessionDataContext);
+  const { profileObject, isAuthenticated, boundAccounts } = useContext(SessionDataContext);
 
   if (!isOpen) return null;
 
   const patreonAuthLink = `${axios.defaults.baseURL}/auth/patreon`;
   const discordAuthLink = `${axios.defaults.baseURL}/auth/discord`;
 
-  const handleCloseModal = (
-    event: React.MouseEvent<HTMLElement>,
-    allowChildren = false
-  ) => {
+  const handleCloseModal = (event: React.MouseEvent<HTMLElement>, allowChildren = false) => {
     if (!allowChildren && event.target !== event.currentTarget) return;
     toggleModal(event);
     revertModalBodyStyle();
@@ -60,13 +45,8 @@ export const LogInModal: React.FC<LogInModalProps> = ({
     <div className="modal-wrapper" onClick={handleCloseModal}>
       <div className="modal" style={{ width: 450 }}>
         <div className="modal-header">
-          <span className="modal-title">
-            {isAuthenticated ? "Account settings" : "Log In"}
-          </span>
-          <button
-            className="close-btn"
-            onClick={(event) => handleCloseModal(event, true)}
-          >
+          <span className="modal-title">{isAuthenticated ? "Account settings" : "Log In"}</span>
+          <button className="close-btn" onClick={(event) => handleCloseModal(event, true)}>
             <FontAwesomeIcon className="filter-icon" icon={faX} size="1x" />
           </button>
         </div>
@@ -84,13 +64,8 @@ export const LogInModal: React.FC<LogInModalProps> = ({
                           className="navbar-img"
                           src={profileObject.profilePicture}
                         />
-                        <span style={{ flex: 1 }}>
-                          {profileObject?.username}
-                        </span>
-                        <ConfirmTooltip
-                          text="Do you want to log out?"
-                          onConfirm={handleLogout}
-                        >
+                        <span style={{ flex: 1 }}>{profileObject?.username}</span>
+                        <ConfirmTooltip text="Do you want to log out?" onConfirm={handleLogout}>
                           <FontAwesomeIcon
                             className="filter-icon hoverable-icon"
                             icon={faRightFromBracket}
@@ -117,9 +92,7 @@ export const LogInModal: React.FC<LogInModalProps> = ({
                     </td>
                   </tr>
                   <tr>
-                    <td className="flex">
-                      {boundAccounts.length > 0 && "Bound accounts:"}
-                    </td>
+                    <td className="flex">{boundAccounts.length > 0 && "Bound accounts:"}</td>
                     <td>
                       {boundAccounts.map((acc) => {
                         const { nickname, level } = acc.playerInfo;
@@ -137,11 +110,7 @@ export const LogInModal: React.FC<LogInModalProps> = ({
                               }}
                               href={`/profile/${uid}`}
                             >
-                              <img
-                                alt="Avatar"
-                                className="table-icon"
-                                src={profilePictureLink}
-                              />
+                              <img alt="Avatar" className="table-icon" src={profilePictureLink} />
                               <div
                                 style={{ flex: 1 }}
                                 className={isEnkaProfile ? "enka-profile" : ""}
@@ -175,17 +144,11 @@ export const LogInModal: React.FC<LogInModalProps> = ({
           <div className="log-in-container">
             <div className="log-in-title">Select authentication method</div>
             <div className="log-in-methods-container">
-              <a
-                href={patreonAuthLink}
-                className="method-wrapper patreon-wrapper"
-              >
+              <a href={patreonAuthLink} className="method-wrapper patreon-wrapper">
                 <FontAwesomeIcon icon={faPatreon} size="3x" />{" "}
                 <span className="method-text">Patreon</span>
               </a>
-              <a
-                href={discordAuthLink}
-                className="method-wrapper discord-wrapper"
-              >
+              <a href={discordAuthLink} className="method-wrapper discord-wrapper">
                 <FontAwesomeIcon icon={faDiscord} size="3x" />{" "}
                 <span className="method-text">Discord</span>
               </a>

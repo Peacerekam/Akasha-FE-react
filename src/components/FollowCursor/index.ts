@@ -1,1 +1,1 @@
-export * from './FollowCursor'
+export * from "./FollowCursor";

@@ -33,9 +33,7 @@ const defaultValue = {
 
 const SessionDataContext = createContext(defaultValue);
 
-const SessionDataContextProvider: React.FC<{ children: any }> = ({
-  children,
-}) => {
+const SessionDataContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [isFetching, setIsFetching] = useState(true);
   const [boundAccounts, setBoundAccounts] = useState<any[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -54,7 +52,7 @@ const SessionDataContextProvider: React.FC<{ children: any }> = ({
       });
       return index > -1;
     },
-    [boundAccounts]
+    [boundAccounts],
   );
 
   const setIsFetchingIfTrue = (modifyIsFetching: boolean, value: boolean) =>
@@ -81,13 +79,7 @@ const SessionDataContextProvider: React.FC<{ children: any }> = ({
       if (data.username) {
         setIsAuthenticated(true);
 
-        const {
-          username,
-          profilePicture,
-          isPatreon,
-          isEnkaPatreon,
-          disableDbUpdates,
-        } = data;
+        const { username, profilePicture, isPatreon, isEnkaPatreon, disableDbUpdates } = data;
 
         setProfileObject({
           username,
@@ -120,11 +112,7 @@ const SessionDataContextProvider: React.FC<{ children: any }> = ({
     sessionFetched,
   };
 
-  return (
-    <SessionDataContext.Provider value={value}>
-      {children}
-    </SessionDataContext.Provider>
-  );
+  return <SessionDataContext.Provider value={value}>{children}</SessionDataContext.Provider>;
 };
 
 export { SessionDataContext, SessionDataContextProvider };

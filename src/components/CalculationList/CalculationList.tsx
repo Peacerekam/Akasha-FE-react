@@ -61,7 +61,7 @@ export const CalculationList: React.FC<CalculationListProps> = ({
 
         return +valA < +valB ? -1 : 1;
       }),
-    [JSON.stringify(calculations)]
+    [JSON.stringify(calculations)],
   );
 
   const compactList = useMemo(
@@ -96,9 +96,7 @@ export const CalculationList: React.FC<CalculationListProps> = ({
 
           const fullCalcId = `${_id}${_variant}`;
           const trClassName = cssJoin([
-            fullCalcId === selectedCalculationId
-              ? "decorate-row patreon-cyan"
-              : "",
+            fullCalcId === selectedCalculationId ? "decorate-row patreon-cyan" : "",
           ]);
 
           return (
@@ -109,16 +107,11 @@ export const CalculationList: React.FC<CalculationListProps> = ({
                     -
                   </span>
                 )}
-                <span className="opacity-5">
-                  /{toShortThousands(outOf) || "???"}
-                </span>
+                <span className="opacity-5">/{toShortThousands(outOf) || "???"}</span>
               </td>
               <td>{_top}</td>
               <td className="pr-0">
-                <WeaponMiniDisplay
-                  icon={weapon?.icon}
-                  refinement={weapon?.refinement || 1}
-                />
+                <WeaponMiniDisplay icon={weapon?.icon} refinement={weapon?.refinement || 1} />
               </td>
               <td
                 className="max-width-130-ellipsis"
@@ -166,12 +159,7 @@ export const CalculationList: React.FC<CalculationListProps> = ({
             </tr>
           );
         }),
-    [
-      JSON.stringify(calculationIds),
-      translate,
-      getTopRanking,
-      selectedCalculationId,
-    ]
+    [JSON.stringify(calculationIds), translate, getTopRanking, selectedCalculationId],
   );
 
   // const tilesList = useMemo(
@@ -222,10 +210,7 @@ export const CalculationList: React.FC<CalculationListProps> = ({
     return <></>;
   }
 
-  const iconClassNames = cssJoin([
-    "sort-direction-icon",
-    !show ? "rotate-180deg" : "",
-  ]);
+  const iconClassNames = cssJoin(["sort-direction-icon", !show ? "rotate-180deg" : ""]);
 
   return calculationIds.length > 0 ? (
     <div className="expanded-row flex">

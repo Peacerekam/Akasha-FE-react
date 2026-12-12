@@ -149,7 +149,9 @@
         &:focus {
           // background-color: rgba(0, 0, 0, 0.5) !important;
           background-color: rgba(0, 0, 0, 0.45) !important;
-          text-shadow: 0 0 0.2em rgba(orange, 0.5), 0 0 0.3em rgba(orange, 0.4);
+          text-shadow:
+            0 0 0.2em rgba(orange, 0.5),
+            0 0 0.3em rgba(orange, 0.4);
           letter-spacing: 0.15px;
 
           ol {

@@ -47,7 +47,7 @@
   .profile-label {
     opacity: 0.5;
   }
-  
+
   .profile-type,
   .profile-label {
     font-size: 12px;
@@ -82,7 +82,8 @@
         color: orange;
         .profile-pfp {
           &:first-child {
-            box-shadow: rgba(orange, 0.5) 0 0 0 1px,
+            box-shadow:
+              rgba(orange, 0.5) 0 0 0 1px,
               rgba(0, 0, 0, 0.24) 0px 3px 8px;
           }
         }
@@ -90,13 +91,15 @@
 
       .profile-selection-item.is-patreon {
         .profile-pfp {
-          box-shadow: rgba(0, 255, 255, 0.341) 0 0 0 1px,
+          box-shadow:
+            rgba(0, 255, 255, 0.341) 0 0 0 1px,
             rgba(0, 0, 0, 0.24) 0px 3px 8px;
         }
 
         color: cyan !important;
         .profile-pfp {
-          box-shadow: rgba(0, 255, 255, 0.6) 0 0 0 1px,
+          box-shadow:
+            rgba(0, 255, 255, 0.6) 0 0 0 1px,
             rgba(0, 0, 0, 0.24) 0px 3px 8px;
         }
       }
@@ -141,10 +144,13 @@
     }
 
     &.current-profile {
-      box-shadow: rgba(orange, 0.6) 0 0 0 1px, rgba(0, 0, 0, 0.24) 0px 3px 8px;
+      box-shadow:
+        rgba(orange, 0.6) 0 0 0 1px,
+        rgba(0, 0, 0, 0.24) 0px 3px 8px;
 
       &.is-patreon {
-        box-shadow: rgba(0, 255, 255, 0.6) 0 0 0 1px,
+        box-shadow:
+          rgba(0, 255, 255, 0.6) 0 0 0 1px,
           rgba(0, 0, 0, 0.24) 0px 3px 8px;
       }
     }
@@ -200,7 +206,8 @@
         color: orange;
         .profile-pfp {
           &:first-child {
-            box-shadow: rgba(orange, 0.5) 0 0 0 1px,
+            box-shadow:
+              rgba(orange, 0.5) 0 0 0 1px,
               rgba(0, 0, 0, 0.24) 0px 3px 8px;
           }
         }
@@ -208,13 +215,15 @@
 
       &.is-patreon {
         .profile-pfp {
-          box-shadow: rgba(0, 255, 255, 0.341) 0 0 0 1px,
+          box-shadow:
+            rgba(0, 255, 255, 0.341) 0 0 0 1px,
             rgba(0, 0, 0, 0.24) 0px 3px 8px;
         }
         &.current-profile {
           color: cyan !important;
           .profile-pfp {
-            box-shadow: rgba(0, 255, 255, 0.6) 0 0 0 1px,
+            box-shadow:
+              rgba(0, 255, 255, 0.6) 0 0 0 1px,
               rgba(0, 0, 0, 0.24) 0px 3px 8px;
           }
         }
@@ -228,7 +237,8 @@
         position: relative;
         z-index: 5;
         &:first-child {
-          box-shadow: rgba(black, 0.25) 0 0 0 1px,
+          box-shadow:
+            rgba(black, 0.25) 0 0 0 1px,
             rgba(0, 0, 0, 0.24) 0px 3px 8px;
         }
       }

@@ -1,1 +1,1 @@
-export * from "./GoogleAdsComponent"
+export * from "./GoogleAdsComponent";

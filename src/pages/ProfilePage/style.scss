@@ -657,12 +657,7 @@
   $bg-0: #2c3333;
   $default-bg: rgba(0, 0, 0, 0.3);
   $faded-bg-2: darken($bg-0, 5);
-  background: linear-gradient(
-    0deg,
-    $default-bg 0%,
-    $faded-bg-2 50%,
-    $default-bg 100%
-  ) !important;
+  background: linear-gradient(0deg, $default-bg 0%, $faded-bg-2 50%, $default-bg 100%) !important;
 
   &.debug-mode::after {
     content: "DEBUG";
@@ -781,8 +776,7 @@
 
     text-shadow: 0px 0px 10px #000;
 
-    box-shadow: inset 0 0 0px 1px
-      rgba(rgba(0, 255, 0, 0.1254901961), 0.1254901961);
+    box-shadow: inset 0 0 0px 1px rgba(rgba(0, 255, 0, 0.1254901961), 0.1254901961);
 
     &::after {
       pointer-events: none;
@@ -792,43 +786,27 @@
       height: 100%;
       top: 0;
       left: 0;
-      background: linear-gradient(
-        0deg,
-        rgba(0, 255, 0, 0.1254901961) 0%,
-        transparent 80%
-      );
+      background: linear-gradient(0deg, rgba(0, 255, 0, 0.1254901961) 0%, transparent 80%);
     }
 
     &.chests-highlight {
       box-shadow: inset 0 0 0px 1px rgba(magenta, 0.1254901961);
       &::after {
-        background: linear-gradient(
-          0deg,
-          rgba(magenta, 0.1254901961) 0%,
-          transparent 80%
-        );
+        background: linear-gradient(0deg, rgba(magenta, 0.1254901961) 0%, transparent 80%);
       }
     }
 
     &.oculi-highlight {
       box-shadow: inset 0 0 0px 1px rgba(cyan, 0.1254901961);
       &::after {
-        background: linear-gradient(
-          0deg,
-          rgba(cyan, 0.1254901961) 0%,
-          transparent 80%
-        );
+        background: linear-gradient(0deg, rgba(cyan, 0.1254901961) 0%, transparent 80%);
       }
     }
 
     &.endgame-highlight {
       box-shadow: inset 0 0 0px 1px rgba(orange, 0.1254901961);
       &::after {
-        background: linear-gradient(
-          0deg,
-          rgba(orange, 0.1254901961) 0%,
-          transparent 80%
-        );
+        background: linear-gradient(0deg, rgba(orange, 0.1254901961) 0%, transparent 80%);
       }
     }
 

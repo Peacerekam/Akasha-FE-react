@@ -11,11 +11,7 @@ type SnigelAdsComponentProps = {
   hideOnMobile?: boolean;
 };
 
-type SnigelAdTypes =
-  | "LeaderboardATF"
-  | "LeaderboardBTF"
-  | "RichMedia"
-  | "Video";
+type SnigelAdTypes = "LeaderboardATF" | "LeaderboardBTF" | "RichMedia" | "Video";
 
 const AD_TYPE_TO_KEY: { [key: string]: string } = {
   LeaderboardATF: "lb1",
@@ -69,14 +65,10 @@ export const SnigelAdsComponent: React.FC<SnigelAdsComponentProps> = ({
 
       {/* lb1 is the top ad on Desktop */}
       {/* lb2 is the top ad on Mobile */}
-      {adID === "lb1" && isMobile ? (
-        <div id={`nn_mobile_lb2`} className={classNamesAd} />
-      ) : null}
+      {adID === "lb1" && isMobile ? <div id={`nn_mobile_lb2`} className={classNamesAd} /> : null}
 
       {/* mobile lb1 is auto-injected, do not place it */}
-      {adID !== "lb1" && (
-        <div id={`nn_mobile_${adID}`} className={classNamesAd} />
-      )}
+      {adID !== "lb1" && <div id={`nn_mobile_${adID}`} className={classNamesAd} />}
     </div>
   );
 };

@@ -1,1 +1,1 @@
-export * from './AchievementsBadge'
+export * from "./AchievementsBadge";

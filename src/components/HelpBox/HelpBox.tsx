@@ -25,11 +25,7 @@ const helpBoxContents = {
   stygian: helpContentLeaderboardsStygian,
 };
 
-export const HelpBox: React.FC<HelpBoxProps> = ({
-  page,
-  hideHeader,
-  noBackground,
-}) => {
+export const HelpBox: React.FC<HelpBoxProps> = ({ page, hideHeader, noBackground }) => {
   const [isClosed, setIsClosed] = useState(false);
 
   const lsKey = "helpBox";
@@ -82,9 +78,7 @@ export const HelpBox: React.FC<HelpBoxProps> = ({
       >
         <FontAwesomeIcon icon={faX} size="1x" />
       </div> */}
-      <div className={isClosed ? "hide-help-box" : "open-help-box"}>
-        {content}
-      </div>
+      <div className={isClosed ? "hide-help-box" : "open-help-box"}>{content}</div>
     </div>
   );
   // <FontAwesomeIcon icon={faCheck} size="1x" />

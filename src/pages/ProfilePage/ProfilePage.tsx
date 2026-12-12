@@ -52,16 +52,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profileType }) => {
 
   const cssVariables = {
     "--name-card-url": `url(${
-      isHoyolab
-        ? responseData?.account?.hoyolab?.bg_url
-        : upscaledNamecardBg // responseData?.account?.nameCardLink
+      isHoyolab ? responseData?.account?.hoyolab?.bg_url : upscaledNamecardBg // responseData?.account?.nameCardLink
     })`,
   } as React.CSSProperties;
 
   const hideSelector = useMemo(() => {
     const profilesWithCounts = relevantProfiles.filter((profile) => {
       if (uid === profile.uid) return true;
-      const _count = (profile?.buildsCount || profile?.stygianRunsCount) || 0;
+      const _count = profile?.buildsCount || profile?.stygianRunsCount || 0;
       return _count > 0;
     });
 

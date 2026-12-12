@@ -50,28 +50,16 @@ export const TheaterRankText: React.FC<TheaterRankTextProps> = ({
   // const mode = theaterModeMap[row?.playerInfo?.theater?.modeIndex] || "...";
 
   const color = theaterProgressToColor(stars, badge);
-  const title =
-    `${translate("Imaginarium Theater")}: ` +
-    `Act ${act} - ${stars || 0} Stars`;
+  const title = `${translate("Imaginarium Theater")}: Act ${act} - ${stars || 0} Stars`;
   // const title = `${mode} Mode: Act ${act} - ${stars} Stars`;
 
   const classNames = cssJoin(["theater-cell", badge ? "theater-badge" : ""]);
 
   return (
-    <div
-      style={{ "--color": color } as React.CSSProperties}
-      className={classNames}
-      title={title}
-    >
+    <div style={{ "--color": color } as React.CSSProperties} className={classNames} title={title}>
       {stars !== undefined ? (
         <>
-          <img
-            className="abyss-star"
-            width={16}
-            height={16}
-            alt=""
-            src={Star}
-          />
+          <img className="abyss-star" width={16} height={16} alt="" src={Star} />
           {stars < act ? (
             <>
               {stars}

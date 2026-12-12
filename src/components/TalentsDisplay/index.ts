@@ -1,1 +1,1 @@
-export * from './TalentsDisplay'
+export * from "./TalentsDisplay";
