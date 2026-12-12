@@ -23,9 +23,7 @@ const defaultValue = {
 
 const LastProfilesContext = createContext(defaultValue);
 
-const LastProfilesContextProvider: React.FC<{ children: any }> = ({
-  children,
-}) => {
+const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [lastProfiles, setLastProfiles] = useState<NicknameUidPair[]>([]);
 
   const tabLimit = 10;
@@ -67,7 +65,7 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({
       const index = findUID(prev, uid);
       if (index > -1) {
         // 1. update nickname if it was ever changed
-        // 2. add (or update) profile picture link 
+        // 2. add (or update) profile picture link
         prev[index] = {
           ...prev[index],
           nickname,
@@ -140,11 +138,7 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({
     removeTab,
   };
 
-  return (
-    <LastProfilesContext.Provider value={value}>
-      {children}
-    </LastProfilesContext.Provider>
-  );
+  return <LastProfilesContext.Provider value={value}>{children}</LastProfilesContext.Provider>;
 };
 
 export { LastProfilesContext, LastProfilesContextProvider };

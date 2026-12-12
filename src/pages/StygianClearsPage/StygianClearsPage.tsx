@@ -80,8 +80,7 @@ const toTeammate = (character: StygianCharacter): CalculationTeammate => ({
     name: character.name || character.key,
     icon: character.icon || undefined,
     element: character.element as Elements,
-    rarity:
-      character.rarity === 4 ? "4" : character.rarity === 5 ? "5" : undefined,
+    rarity: character.rarity === 4 ? "4" : character.rarity === 5 ? "5" : undefined,
     constellation: character.constellation as 0 | 1 | 2 | 3 | 4 | 5 | 6,
   },
 });
@@ -90,11 +89,7 @@ const toTeammate = (character: StygianCharacter): CalculationTeammate => ({
 const TeamCell: React.FC<{ battle: StygianBattle }> = ({ battle }) => (
   <div className="sc-team">
     {battle.teams.map((team, i) => (
-      <TeammatesCompact
-        key={i}
-        teammates={team.characters.map(toTeammate)}
-        scale={1}
-      />
+      <TeammatesCompact key={i} teammates={team.characters.map(toTeammate)} scale={1} />
     ))}
   </div>
 );
@@ -120,18 +115,11 @@ const BossCell: React.FC<{ battle: StygianBattle }> = ({ battle }) => {
   if (hasPrefix) baseName = baseName.split(" ").slice(1).join(" ");
 
   return (
-    <span
-      className="table-icon-text-pair sc-boss"
-      title={`${title}: ${translatedName}`}
-    >
+    <span className="table-icon-text-pair sc-boss" title={`${title}: ${translatedName}`}>
       <BossIcon boss={battle.boss} className="table-icon" />
       <span>
         {hasPrefix && <div className="sc-boss-prefix">{prefix}</div>}
-        <span
-          className={cssJoin(["sc-boss-name", hasPrefix ? "has-prefix" : ""])}
-        >
-          {baseName}
-        </span>
+        <span className={cssJoin(["sc-boss-name", hasPrefix ? "has-prefix" : ""])}>{baseName}</span>
       </span>
     </span>
   );
@@ -140,17 +128,31 @@ const BossCell: React.FC<{ battle: StygianBattle }> = ({ battle }) => {
 // a battle's cost and limited cost (two lines, like the Crit Ratio column),
 // "?" when a weapon is missing from the upload (they may be higher)
 const CostCell: React.FC<{ row: ClearRow }> = ({ row }) => {
-  const { cost, limitedCost, runCost, runLimitedCost, costIncomplete } = row;
+  const {
+    cost,
+    limitedCost,
+    // runCost,
+    // runLimitedCost,
+    costIncomplete,
+  } = row;
   if (cost === undefined && limitedCost === undefined) {
     return <span className="sh-muted">-</span>;
   }
 
+  // const title = [
+  //   runCost !== null ? `Whole run cost: ${runCost}` : "",
+  //   runLimitedCost !== null ? `Whole run limited cost: ${runLimitedCost}` : "",
+  //   costIncomplete
+  //     ? "Some weapons are missing from the upload, the cost may be higher"
+  //     : "",
+  // ]
+  //   .filter(Boolean)
+  //   .join("\n");
+
   const title = [
-    runCost !== null ? `Whole run cost: ${runCost}` : "",
-    runLimitedCost !== null ? `Whole run limited cost: ${runLimitedCost}` : "",
-    costIncomplete
-      ? "Some weapons are missing from the upload, the cost may be higher"
-      : "",
+    cost !== null ? `Cost: ${cost}` : "",
+    limitedCost !== null ? `Limited cost: ${limitedCost}` : "",
+    costIncomplete ? "Some weapons are missing from the upload, the cost may be higher" : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -170,13 +172,14 @@ const CostCell: React.FC<{ row: ClearRow }> = ({ row }) => {
         {incompleteMark}
       </span>
       <span className="sc-cost-limited">
-      {alwaysShowLimitedCost || cost !== limitedCost ? (
-          <>{"| "}
+        {alwaysShowLimitedCost || cost !== limitedCost ? (
+          <>
+            {"| "}
             {limitedCost ?? "-"}
             {incompleteMark}
           </>
-      ) : null}
-        </span>
+        ) : null}
+      </span>
     </div>
   );
 };
@@ -238,9 +241,9 @@ const getColumns = (
     // by the whole run's time (none when it's unknown)
     cell: (row) => (
       <StygianRankText
-        row={{ 
+        row={{
           ...row,
-          stygianIndex: row.difficulty, 
+          stygianIndex: row.difficulty,
           stygianSeconds: row.battleTime,
         }}
         medalSeconds={row.runTotalTime ?? Infinity}
@@ -274,9 +277,7 @@ const getColumns = (
       const version = getVersion(bosses, row);
       return (
         <div className="sc-rotation">
-          {version && (
-            <span className={versionPillClass(version)}>{version}</span>
-          )}
+          {version && <span className={versionPillClass(version)}>{version}</span>}
           <span>{getSeasonMonth(bosses, row)}</span>
         </div>
       );
@@ -307,10 +308,7 @@ export const StygianClearsPage: React.FC = () => {
     [searchParams, bosses],
   );
   const apiFilters = useMemo(() => filtersToApiParams(filters), [filters]);
-  const columns = useMemo(
-    () => getColumns(bosses, filters.mode),
-    [bosses, filters.mode],
-  );
+  const columns = useMemo(() => getColumns(bosses, filters.mode), [bosses, filters.mode]);
 
   useEffect(() => {
     fetchStygianBosses().then(setBosses);
@@ -341,14 +339,11 @@ export const StygianClearsPage: React.FC = () => {
         params: { mode: filters.mode, difficulty: filters.difficulty },
       })
       .then((response) => {
-        const rows: { characterKey: string; name?: string }[] =
-          response.data?.data || [];
+        const rows: { characterKey: string; name?: string }[] = response.data?.data || [];
         const names: Record<string, string> = {};
         for (const row of rows) names[row.characterKey] = row.name || row.characterKey;
         setCharacterNames(names);
-        setCharacterKeys(
-          Object.keys(names).sort((a, b) => names[a].localeCompare(names[b])),
-        );
+        setCharacterKeys(Object.keys(names).sort((a, b) => names[a].localeCompare(names[b])));
       })
       .catch(() => {});
     return () => controller.abort();
@@ -375,11 +370,10 @@ export const StygianClearsPage: React.FC = () => {
             Experimental page, you can upload your Stygian data here.
           </p>
           <p className="sh-muted sc-intro">
-            todo: fix styling here todo: fix styling here todo: fix styling here
-            todo: fix styling here todo: fix styling here todo: fix styling here
-            todo: fix styling here todo: fix styling here todo: fix styling here
-            todo: fix styling here todo: fix styling here todo: fix styling here
-            todo: fix styling here todo: fix styling here todo: fix styling here
+            todo: fix styling here todo: fix styling here todo: fix styling here todo: fix styling
+            here todo: fix styling here todo: fix styling here todo: fix styling here todo: fix
+            styling here todo: fix styling here todo: fix styling here todo: fix styling here todo:
+            fix styling here todo: fix styling here todo: fix styling here todo: fix styling here
             todo: fix styling here todo: fix styling here todo: fix styling here
           </p>
         </div>
@@ -391,9 +385,7 @@ export const StygianClearsPage: React.FC = () => {
             characterKeys={characterKeys}
             characterNames={characterNames}
             onChange={updateFilters}
-            onReset={() =>
-              setSearchParams(new URLSearchParams(), { replace: true })
-            }
+            onReset={() => setSearchParams(new URLSearchParams(), { replace: true })}
           />
 
           <CustomTable

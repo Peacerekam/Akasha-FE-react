@@ -94,9 +94,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
   row,
   selectedCalculationId,
 }) => {
-  const [calculationId, setCalculationId] = useState<string>(
-    selectedCalculationId || "",
-  );
+  const [calculationId, setCalculationId] = useState<string>(selectedCalculationId || "");
   const [allDamageData, setAllDamageData] = useState<DamageData[]>();
   const [highlighted, setHighlighted] = useState<Additional>();
   const [show, setShow] = useState(false);
@@ -104,10 +102,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
   const { translate } = useContext(TranslationContext);
   const { getTopRanking } = useContext(SettingsContext);
 
-  const variantlessId = useMemo(
-    () => calculationId.slice(0, 10),
-    [calculationId],
-  );
+  const variantlessId = useMemo(() => calculationId.slice(0, 10), [calculationId]);
 
   const damageData = useMemo(() => {
     // .findIndex(
@@ -144,9 +139,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
 
     setAllDamageData(data.data);
 
-    const toHighlight: DamageData = data.data.find(
-      (x: DamageData) => x.id === variantlessId,
-    );
+    const toHighlight: DamageData = data.data.find((x: DamageData) => x.id === variantlessId);
 
     setLargestValueAsHighlighted(toHighlight);
   };
@@ -167,12 +160,9 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
     }
 
     const isInfused = highlighted.type?.endsWith(infusedSuffix);
-    const _MAP =
-      isInfused || isReaction(highlighted.name) ? VAPE_COLORS_MAP : COLORS_MAP;
+    const _MAP = isInfused || isReaction(highlighted.name) ? VAPE_COLORS_MAP : COLORS_MAP;
 
-    const lunarColor = highlighted.type
-      ? LUNAR_STELLAR_COLORS_MAP[highlighted.type]
-      : false;
+    const lunarColor = highlighted.type ? LUNAR_STELLAR_COLORS_MAP[highlighted.type] : false;
 
     let _color = lunarColor
       ? lunarColor
@@ -273,18 +263,14 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
             // const displayValue = +val.toFixed(0);
             const _quantity = roundToFixed(el?.quantity ?? 1, 2);
             const _title =
-              (el?.quantity || el.quantity === 0
-                ? `${_quantity}x ${el.name}`
-                : el.name) + ` = ${roundToFixed(val, 2)}`;
+              (el?.quantity || el.quantity === 0 ? `${_quantity}x ${el.name}` : el.name) +
+              ` = ${roundToFixed(val, 2)}`;
 
             const isInfused = el.type?.endsWith(infusedSuffix);
-            const _MAP =
-              isInfused || isReaction(el.name) ? VAPE_COLORS_MAP : COLORS_MAP;
+            const _MAP = isInfused || isReaction(el.name) ? VAPE_COLORS_MAP : COLORS_MAP;
             const lunarColor = LUNAR_STELLAR_COLORS_MAP[el.type || ""];
 
-            let _color =
-              lunarColor ||
-              (el.type ? _MAP[el.type.slice(0, 1)] || "gray" : "gray");
+            let _color = lunarColor || (el.type ? _MAP[el.type.slice(0, 1)] || "gray" : "gray");
 
             // if (el.type?.endsWith(infusedPrefix)) {
             //   _color = infusedColor
@@ -313,9 +299,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
                 onClick={() => setHighlighted({ ...el, index: i })}
               >
                 <div tabIndex={0} className="damage-data-content">
-                  {(isInfused
-                    ? el?.type?.replace(infusedSuffix, "")
-                    : el.type) || "?"}
+                  {(isInfused ? el?.type?.replace(infusedSuffix, "") : el.type) || "?"}
                 </div>
               </div>
             );
@@ -351,13 +335,10 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
           const val = el.value;
 
           const isInfused = el.type?.endsWith(infusedSuffix);
-          const _MAP =
-            isInfused || isReaction(el.name) ? VAPE_COLORS_MAP : COLORS_MAP;
+          const _MAP = isInfused || isReaction(el.name) ? VAPE_COLORS_MAP : COLORS_MAP;
 
           const lunarColor = LUNAR_STELLAR_COLORS_MAP[el.type || ""];
-          let _color =
-            lunarColor ||
-            (el.type ? _MAP[el.type.slice(0, 1)] || "gray" : "gray");
+          let _color = lunarColor || (el.type ? _MAP[el.type.slice(0, 1)] || "gray" : "gray");
 
           // if (el.type?.endsWith(infusedPrefix)) {
           //   _color = infusedColor
@@ -368,9 +349,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
           const _quantity = roundToFixed(el?.quantity ?? 1, 2);
           const _title =
             _quantity || _quantity === 0
-              ? `${_quantity}x ${el.name} = ${
-                  _quantity === 0 ? 0 : roundToFixed(val, 2)
-                }`
+              ? `${_quantity}x ${el.name} = ${_quantity === 0 ? 0 : roundToFixed(val, 2)}`
               : `${el.name} = ${roundToFixed(val, 2)}`;
 
           const classNames = cssJoin([
@@ -396,9 +375,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
                 {(el?.quantity ?? 1) !== 1 ? `${_quantity}×` : ""}
                 {Math.abs(displayValue)}
               </span>
-              {nextValue !== undefined && (
-                <span>{nextValue >= 0 ? " + " : " - "}</span>
-              )}
+              {nextValue !== undefined && <span>{nextValue >= 0 ? " + " : " - "}</span>}
             </span>
           );
         })}
@@ -432,10 +409,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
     );
   }, [damageData, highlighted]);
 
-  const iconClassNames = cssJoin([
-    "sort-direction-icon",
-    !show ? "rotate-180deg" : "",
-  ]);
+  const iconClassNames = cssJoin(["sort-direction-icon", !show ? "rotate-180deg" : ""]);
 
   const calcOptions = useMemo(
     () =>
@@ -481,8 +455,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
                       <img alt="" src={toEnkaUrl(calc?.weapon?.icon)} />
                       {translate(calc?.weapon?.name)}
                       {/* - top {_top} */}
-                      {/* {calc.variant ? <div>({calc.variant})</div> : ""}{" "} */}{" "}
-                      {calc?.name}
+                      {/* {calc.variant ? <div>({calc.variant})</div> : ""}{" "} */} {calc?.name}
                     </span>
                   </span>
                 </>
@@ -518,9 +491,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
             calcOptions.length === 0 ? "no-calcs" : ""
           }`}
         >
-          <span className="substat-priority-select-label">
-            Select leaderboard
-          </span>
+          <span className="substat-priority-select-label">Select leaderboard</span>
           <div className="substat-priority-select">
             <div className="react-select-calcs-wrapper">
               <ReactSelect
@@ -533,9 +504,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
                 menuPlacement="auto"
                 getOptionValue={(option: any) => option.rawLabel}
                 placeholder={
-                  calcOptions.length === 0
-                    ? "No leaderboards available"
-                    : "Choose leaderboards"
+                  calcOptions.length === 0 ? "No leaderboards available" : "Choose leaderboards"
                 }
                 value={selectedOption}
                 defaultValue={selectedOption}
@@ -556,11 +525,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
       <div className="damage-distribution-wrapper">
         <div className="clickable" onClick={() => setShow((prev) => !prev)}>
           {show ? "Hide" : "Show"} damage distribution
-          <FontAwesomeIcon
-            className={iconClassNames}
-            icon={faChevronUp}
-            size="1x"
-          />
+          <FontAwesomeIcon className={iconClassNames} icon={faChevronUp} size="1x" />
         </div>
         {show &&
           (!damageData ? (

@@ -1,1 +1,1 @@
-export * from "./AdsComponentManager"
+export * from "./AdsComponentManager";

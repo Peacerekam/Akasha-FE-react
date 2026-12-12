@@ -21,14 +21,7 @@ import {
   StygianPlayerData,
   StygianRun,
 } from "../../StygianHistoryPage/types";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   StygianShareHeader,
   StygianShareModal,
@@ -66,8 +59,7 @@ const TABS: { tab: Tab; label: string }[] = [
   { tab: "pairs", label: "Pairs" },
 ];
 
-const isTab = (value: string | null): value is Tab =>
-  TABS.some(({ tab }) => tab === value);
+const isTab = (value: string | null): value is Tab => TABS.some(({ tab }) => tab === value);
 
 // share modal: blob undefined while the image renders
 type ShareState = { blob?: Blob; error?: string; fileName: string };
@@ -187,10 +179,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         setAccount(account || null);
         setNickname(account?.playerInfo?.nickname || undefined);
         const nameCardLink: string | undefined = account?.nameCardLink;
-        const namecardIcon = nameCardLink
-          ?.split("/")
-          .slice(-1)[0]
-          .split(".")[0];
+        const namecardIcon = nameCardLink?.split("/").slice(-1)[0].split(".")[0];
         setNamecardURL(
           namecardIcon
             ? `${axios.defaults.baseURL}/public/genshin_namecards/1280/${namecardIcon}.jpg`
@@ -221,8 +210,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         setRelevantProfiles(profiles);
         // the Stygian entry carries the time of the newest upload
         setLastUploadedAt(
-          profiles.find((p: any) => p.isStygian && p.uid === uid)
-            ?.stygianLastUploadedAt,
+          profiles.find((p: any) => p.isStygian && p.uid === uid)?.stygianLastUploadedAt,
         );
         setIsFetchingProfiles(false);
       })
@@ -238,23 +226,17 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
 
   useEffect(() => {
     setTimeout(() => {
-      setTitle(
-        `${nickname || "?"} - ${translate("Stygian Onslaught")} | Akasha System`,
-      );
+      setTitle(`${nickname || "?"} - ${translate("Stygian Onslaught")} | Akasha System`);
     }, 0);
   }, [nickname, translate]);
 
   const soloRuns = playerData?.solo || [];
   const coopRuns = playerData?.coop || [];
   const hasRecords = soloRuns.length + coopRuns.length > 0;
-  const visibleTabs = TABS.filter(
-    ({ tab }) => tab !== "coop" || coopRuns.length > 0,
-  );
+  const visibleTabs = TABS.filter(({ tab }) => tab !== "coop" || coopRuns.length > 0);
   // ?tab=coop on an account without co-op runs falls back to solo
   const tab: Tab =
-    requestedTab === "coop" && playerData && !coopRuns.length
-      ? "solo"
-      : requestedTab;
+    requestedTab === "coop" && playerData && !coopRuns.length ? "solo" : requestedTab;
 
   const listedRuns = tab === "coop" ? coopRuns : soloRuns;
   const selectedIndex = Math.max(
@@ -300,12 +282,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
       if (error) {
         setUploadStatus({ type: "error", message: error });
       } else {
-        const {
-          insert = 0,
-          replace = 0,
-          merge = 0,
-          keep = 0,
-        } = data?.runs || {};
+        const { insert = 0, replace = 0, merge = 0, keep = 0 } = data?.runs || {};
         const counts = [
           `${insert} new`,
           `${replace} replaced`,
@@ -326,9 +303,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
       const tooLarge = err?.response?.status === 400;
       setUploadStatus({
         type: "error",
-        message: tooLarge
-          ? "The file is too large (max 10 MB)."
-          : "Upload failed.",
+        message: tooLarge ? "The file is too large (max 10 MB)." : "Upload failed.",
       });
     }
 
@@ -344,12 +319,8 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     // backlight (and border) in the difficulty color of the shown run; the
     // stats tabs show no single run, so that of the newest one
     const isRunTab = tab === "solo" || tab === "coop";
-    const run = isRunTab
-      ? listedRuns[selectedIndex]
-      : soloRuns[0] || coopRuns[0];
-    const difficultyColor = run
-      ? stygianProgressToColor(run.difficulty)
-      : undefined;
+    const run = isRunTab ? listedRuns[selectedIndex] : soloRuns[0] || coopRuns[0];
+    const difficultyColor = run ? stygianProgressToColor(run.difficulty) : undefined;
     setShare({ fileName });
     applyModalBodyStyle(getRelativeCoords(event));
     try {
@@ -358,9 +329,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         difficultyColor,
       });
       // a closed modal (undefined) or one for another render stays as it is
-      setShare((prev) =>
-        prev?.fileName === fileName && !prev.blob ? { blob, fileName } : prev,
-      );
+      setShare((prev) => (prev?.fileName === fileName && !prev.blob ? { blob, fileName } : prev));
     } catch (err) {
       console.log(err);
       setShare((prev) =>
@@ -385,10 +354,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         {isOwner && (
           <label
             title="Upload Irminsul export"
-            className={cssJoin([
-              "floating-button",
-              isUploading ? "disable-btn" : "",
-            ])}
+            className={cssJoin(["floating-button", isUploading ? "disable-btn" : ""])}
           >
             <FontAwesomeIcon icon={faUpload} size="1x" />
             <input
@@ -404,10 +370,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         {hasRecords && (
           <div
             title="Share this tab as an image"
-            className={cssJoin([
-              "floating-button",
-              isRenderingShare ? "disable-btn" : "",
-            ])}
+            className={cssJoin(["floating-button", isRenderingShare ? "disable-btn" : ""])}
             onClick={handleShare}
           >
             <FontAwesomeIcon icon={faShareNodes} size="1x" />
@@ -419,9 +382,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
 
   const uploadStatusMessage = uploadStatus && (
     <div className="sh-upload">
-      <span className={`sh-upload-status ${uploadStatus.type}`}>
-        {uploadStatus.message}
-      </span>
+      <span className={`sh-upload-status ${uploadStatus.type}`}>{uploadStatus.message}</span>
     </div>
   );
 
@@ -431,10 +392,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     releaseVersions: playerData?.releaseVersions,
     onGoToRun: goToRun,
   };
-  const soloBattles = useMemo(
-    () => soloRuns.flatMap((run) => run.battles),
-    [soloRuns],
-  );
+  const soloBattles = useMemo(() => soloRuns.flatMap((run) => run.battles), [soloRuns]);
 
   const content = (() => {
     if (isLoading && !playerData) {
@@ -450,14 +408,12 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     if (!hasRecords) {
       return (
         <>
-          <p className="sh-empty">
-            No Stygian Onslaught records uploaded for this UID.
-          </p>
+          <p className="sh-empty">No Stygian Onslaught records uploaded for this UID.</p>
           {isOwner && (
             <>
               <p className="sh-empty">
-                Export your history with Irminsul and upload the .json file with
-                the upload button in the top right.
+                Export your history with Irminsul and upload the .json file with the upload button
+                in the top right.
               </p>
             </>
           )}
@@ -535,11 +491,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
                 )}
               </header>
               <div ref={shareTarget}>
-                <StygianShareHeader
-                  uid={uid}
-                  account={account}
-                  namecardURL={namecardURL}
-                />
+                <StygianShareHeader uid={uid} account={account} namecardURL={namecardURL} />
                 {content}
               </div>
             </div>

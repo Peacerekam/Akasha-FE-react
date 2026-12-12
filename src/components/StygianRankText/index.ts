@@ -1,1 +1,1 @@
-export * from './StygianRankText'
+export * from "./StygianRankText";

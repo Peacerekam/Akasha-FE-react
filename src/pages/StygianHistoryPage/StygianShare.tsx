@@ -115,7 +115,7 @@ const paintNamecardBackground = (
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   width: number,
-  height: number
+  height: number,
 ) => {
   const withFilter = supportsCanvasFilter();
   const downscale = withFilter ? 8 : 40;
@@ -130,7 +130,7 @@ const paintNamecardBackground = (
   const bleed = withFilter ? 2 * blur : 0;
   const cover = Math.max(
     (small.width + 2 * bleed) / img.naturalWidth,
-    (small.height + 2 * bleed) / img.naturalHeight
+    (small.height + 2 * bleed) / img.naturalHeight,
   );
   const w = img.naturalWidth * cover;
   const h = img.naturalHeight * cover;
@@ -221,7 +221,7 @@ const createShadowFixCanvas = (
   width: number,
   height: number,
   scale: number,
-  dropShadows: ImageDropShadow[] = []
+  dropShadows: ImageDropShadow[] = [],
 ) => {
   const canvas = document.createElement("canvas");
   canvas.width = Math.floor(width * scale);
@@ -334,7 +334,7 @@ const createShadowFixCanvas = (
         (s) =>
           s.src === image.src &&
           Math.abs(s.width - args[7]) < 1 &&
-          Math.abs(s.height - args[8]) < 1
+          Math.abs(s.height - args[8]) < 1,
       );
     if (!shadow) return drawImage.apply(this, args);
     this.save();
@@ -356,7 +356,7 @@ const roundedRectPath = (
   y: number,
   width: number,
   height: number,
-  radius: number
+  radius: number,
 ) => {
   const r = Math.max(0, Math.min(radius, width / 2, height / 2));
   ctx.beginPath();
@@ -379,7 +379,7 @@ type ShareImageOptions = {
 // over the player's blurred namecard, with rounded corners and a backlight
 export const renderStygianShareImage = async (
   node: HTMLElement,
-  { namecardURL, difficultyColor }: ShareImageOptions = {}
+  { namecardURL, difficultyColor }: ShareImageOptions = {},
 ) => {
   // set in onclone, from the clone's size
   let scale = MAX_SCALE;
@@ -404,8 +404,8 @@ export const renderStygianShareImage = async (
       const tableOverflow = Math.max(
         0,
         ...Array.from(element.querySelectorAll<HTMLElement>(".sh-table-wrap")).map(
-          (el) => el.scrollWidth - el.clientWidth
-        )
+          (el) => el.scrollWidth - el.clientWidth,
+        ),
       );
       if (tableOverflow > 0) {
         element.style.width = `${SHARE_CONTENT_WIDTH + tableOverflow}px`;
@@ -417,7 +417,7 @@ export const renderStygianShareImage = async (
       scale = Math.min(
         MAX_SCALE,
         MAX_CANVAS_SIDE / Math.ceil(rect.width),
-        MAX_CANVAS_SIDE / Math.ceil(rect.height)
+        MAX_CANVAS_SIDE / Math.ceil(rect.height),
       );
       options.scale = scale;
       captureSize = {
@@ -433,7 +433,7 @@ export const renderStygianShareImage = async (
         Math.max(Math.ceil(rect.width), pageRight / scale),
         Math.max(Math.ceil(rect.height), pageBottom / scale),
         scale,
-        collectDropShadows(element)
+        collectDropShadows(element),
       );
     },
   };
@@ -498,10 +498,7 @@ export const renderStygianShareImage = async (
   }
 
   return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("Empty image"))),
-      "image/png"
-    )
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Empty image"))), "image/png"),
   );
 };
 
@@ -528,7 +525,7 @@ export const StygianShareModal: React.FC<StygianShareModalProps> = ({
     () => () => {
       if (imageURL) URL.revokeObjectURL(imageURL);
     },
-    [imageURL]
+    [imageURL],
   );
 
   const body = (() => {

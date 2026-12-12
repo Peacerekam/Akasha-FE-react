@@ -1,1 +1,1 @@
-export * from './ReplaceRowDataOnHover'
+export * from "./ReplaceRowDataOnHover";

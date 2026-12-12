@@ -6,7 +6,14 @@
 // - builds: the rank of every build of these characters, by md5
 // - data: the best rank per character, the same as the profile page shows
 
-import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { StygianBattle, StygianCharacter } from "./types";
 
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
@@ -87,14 +94,18 @@ const getCharacterRank = (character: StygianCharacter, mode: RankMode, data?: Ra
   if (mode === "best") return data.best[character.avatarId] ?? null;
 
   const md5 = getEquippedBuildMd5(character);
-  return md5 ? data.builds[md5] ?? null : null;
+  return md5 ? (data.builds[md5] ?? null) : null;
 };
 
 // The saved build closest to a character that has none matched (no md5): the
 // best ranked one with the same weapon, else the best ranked one.
-export const pickClosestBuild = (character: StygianCharacter, builds: Record<string, BuildRank>) => {
+export const pickClosestBuild = (
+  character: StygianCharacter,
+  builds: Record<string, BuildRank>,
+) => {
   const ranked = Object.values(builds).filter(
-    (build) => build.characterId === character.avatarId && build.outOf && toRankNumber(build.ranking)
+    (build) =>
+      build.characterId === character.avatarId && build.outOf && toRankNumber(build.ranking),
   );
   const sameWeapon = ranked.filter((build) => build.buildWeaponKey === character.weapon?.key);
   const candidates = sameWeapon.length ? sameWeapon : ranked;
@@ -120,7 +131,7 @@ const getBestRanks = (rows: any[]) => {
 const fetchRanks = async (
   uid: string | number,
   characterIds: string, // comma separated
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<RanksData> => {
   const response = await axios.get(`/api/getCalculationsForUser/${encodeURIComponent(`${uid}`)}`, {
     params: { characterIds },
@@ -203,7 +214,7 @@ export const StygianRanksProvider: React.FC<StygianRanksProviderProps> = ({
 
   const value = useMemo(
     () => ({ mode, data: hasResult ? result?.data : undefined }),
-    [mode, hasResult, result]
+    [mode, hasResult, result],
   );
 
   return <StygianRanksContext.Provider value={value}>{children}</StygianRanksContext.Provider>;
@@ -223,7 +234,9 @@ export const RankBadge: React.FC<{ character: StygianCharacter }> = ({ character
   if (!rank || !ranking || !rank.outOf) return null;
 
   const top = getTopRanking(ranking, rank.outOf);
-  const calcName = rank.variant?.displayName ? `${rank.name} (${rank.variant.displayName})` : rank.name;
+  const calcName = rank.variant?.displayName
+    ? `${rank.name} (${rank.variant.displayName})`
+    : rank.name;
   const weapon = rank.weapon?.name ? `${rank.weapon.name} R${rank.weapon.refinement || 1}` : "";
   const title = [
     context?.mode === "best" ? "Best rank" : "Equipped build rank",

@@ -55,9 +55,7 @@ const defaultValue = {
 
 const TranslationContext = createContext(defaultValue);
 
-const TranslationContextProvider: React.FC<{ children: any }> = ({
-  children,
-}) => {
+const TranslationContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [language, setLanguage] = useState<Language>("en");
   const [textMap, setTextMap] = useState<Partial<TextMap>>({});
 
@@ -75,20 +73,14 @@ const TranslationContextProvider: React.FC<{ children: any }> = ({
   const getTranslation = useCallback(
     async (requestedWords: Hashmap) => {
       try {
-        const requestHasNewTranslations = hasNewKeys(
-          textMap[language],
-          requestedWords
-        );
+        const requestHasNewTranslations = hasNewKeys(textMap[language], requestedWords);
 
         if (!requestHasNewTranslations) {
           (window as any).tnQueue = {};
           return;
         }
 
-        const getTextmapInChunks = async (
-          requestedWords: Hashmap,
-          chunkSize = 200
-        ) => {
+        const getTextmapInChunks = async (requestedWords: Hashmap, chunkSize = 200) => {
           const fetchURL = `/api/textmap/${language}`;
 
           let words = Array.from(new Set(Object.keys(requestedWords)));
@@ -109,10 +101,7 @@ const TranslationContextProvider: React.FC<{ children: any }> = ({
 
         const _translation = await getTextmapInChunks(requestedWords);
 
-        const responseHasNewTranslations = hasNewKeys(
-          textMap[language],
-          _translation
-        );
+        const responseHasNewTranslations = hasNewKeys(textMap[language], _translation);
 
         if (responseHasNewTranslations) {
           const lowerCased = Object.keys(requestedWords).reduce((acc, val) => {
@@ -132,7 +121,7 @@ const TranslationContextProvider: React.FC<{ children: any }> = ({
           console.log(
             `[Akasha-${language}] Fetched ${
               Object.keys(_translation || {}).length
-            } new translation(s)`
+            } new translation(s)`,
           );
         }
 
@@ -142,13 +131,11 @@ const TranslationContextProvider: React.FC<{ children: any }> = ({
         (window as any).tnQueue = {};
       }
     },
-    [language, textMap]
+    [language, textMap],
   );
 
   useEffect(() => {
-    const textMapFromLS = JSON.parse(
-      localStorage.getItem(lsKeyTextMap) ?? "{}"
-    );
+    const textMapFromLS = JSON.parse(localStorage.getItem(lsKeyTextMap) ?? "{}");
 
     let outdated = false;
     for (const language of Object.keys(textMapFromLS)) {
@@ -171,22 +158,16 @@ const TranslationContextProvider: React.FC<{ children: any }> = ({
 
     let navigatorLanguage: any = navigator?.language;
 
-    const isNonChina =
-      !navigatorLanguage?.startsWith("zh") && navigatorLanguage?.includes("-");
+    const isNonChina = !navigatorLanguage?.startsWith("zh") && navigatorLanguage?.includes("-");
 
     if (isNonChina) navigatorLanguage = navigatorLanguage.split("-")[0];
 
     const languageNotDefined = !languages.includes(navigatorLanguage);
-    const defaultLangauge = navigatorLanguage?.startsWith("zh")
-      ? "zh-CN"
-      : "en";
+    const defaultLangauge = navigatorLanguage?.startsWith("zh") ? "zh-CN" : "en";
 
-    const detectedLanguage = languageNotDefined
-      ? defaultLangauge
-      : navigatorLanguage;
+    const detectedLanguage = languageNotDefined ? defaultLangauge : navigatorLanguage;
 
-    const languageFromLS =
-      localStorage.getItem(lsKeyLanguage) ?? detectedLanguage;
+    const languageFromLS = localStorage.getItem(lsKeyLanguage) ?? detectedLanguage;
     setLanguage(languageFromLS as Language);
   }, []);
 
@@ -233,9 +214,7 @@ const TranslationContextProvider: React.FC<{ children: any }> = ({
           /* eslint-disable no-useless-escape */
           return matchedTranslation
             .replace(/^#/, "")
-            .replace(/\{([^#]+)#([^\}]+)\}/g, (_, $1, $2) =>
-              $1 === gender ? $2 : ""
-            );
+            .replace(/\{([^#]+)#([^\}]+)\}/g, (_, $1, $2) => ($1 === gender ? $2 : ""));
           /* eslint-enable no-useless-escape */
         }
         return matchedTranslation || "";
@@ -245,7 +224,7 @@ const TranslationContextProvider: React.FC<{ children: any }> = ({
       addToQueue(word);
       return word;
     },
-    [language, textMap]
+    [language, textMap],
   );
 
   const value = {
@@ -254,11 +233,7 @@ const TranslationContextProvider: React.FC<{ children: any }> = ({
     language,
   };
 
-  return (
-    <TranslationContext.Provider value={value}>
-      {children}
-    </TranslationContext.Provider>
-  );
+  return <TranslationContext.Provider value={value}>{children}</TranslationContext.Provider>;
 };
 
 export { TranslationContext, TranslationContextProvider };

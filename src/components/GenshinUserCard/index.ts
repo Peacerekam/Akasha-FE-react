@@ -1,1 +1,1 @@
-export * from './GenshinUserCard'
+export * from "./GenshinUserCard";

@@ -9,9 +9,7 @@ type AkashaNotification = {
 type NotificationsContextType = {
   notification: AkashaNotification;
   hideNotification: boolean;
-  handleCloseNotification: (
-    event: React.MouseEvent<HTMLDivElement, MouseEvent>
-  ) => void;
+  handleCloseNotification: (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => void;
 };
 
 const defaultValue = {
@@ -22,13 +20,9 @@ const defaultValue = {
 
 const NotificationsContext = createContext(defaultValue);
 
-const NotificationsContextProvider: React.FC<{ children: any }> = ({
-  children,
-}) => {
+const NotificationsContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [hideNotification, setHideNotification] = useState(true);
-  const [notification, setNotification] = useState<AkashaNotification>(
-    defaultValue.notification
-  );
+  const [notification, setNotification] = useState<AkashaNotification>(defaultValue.notification);
 
   const lsKey = "seenNotification";
 
@@ -76,11 +70,7 @@ const NotificationsContextProvider: React.FC<{ children: any }> = ({
     handleCloseNotification: handleClose,
   };
 
-  return (
-    <NotificationsContext.Provider value={value}>
-      {children}
-    </NotificationsContext.Provider>
-  );
+  return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 };
 
 export { NotificationsContext, NotificationsContextProvider };

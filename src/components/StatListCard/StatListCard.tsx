@@ -85,11 +85,7 @@ export const StatListCard: React.FC<StatListProps> = ({ row }) => {
       };
 
       return (
-        <div
-          key={name}
-          className="table-stat-row green-tint"
-          {...artifactTooltip}
-        >
+        <div key={name} className="table-stat-row green-tint" {...artifactTooltip}>
           <div className="flex gap-5 w-100">
             <AssetFallback alt="" className="stat-icon" src={icon} isArtifact />
             <span>{translate(name)}</span>

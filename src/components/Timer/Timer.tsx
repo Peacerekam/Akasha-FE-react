@@ -66,11 +66,7 @@ export const Timer: React.FC<TimerProps> = ({
 
   const classNames = removeStyling
     ? ""
-    : cssJoin([
-        "refresh-timer",
-        label ? "" : "no-label",
-        value.length > 5 ? "has-hours" : "",
-      ]);
+    : cssJoin(["refresh-timer", label ? "" : "no-label", value.length > 5 ? "has-hours" : ""]);
 
   return (
     <span className={classNames}>

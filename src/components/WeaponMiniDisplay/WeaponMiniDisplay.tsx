@@ -19,9 +19,7 @@ export const WeaponMiniDisplay: React.FC<WeaponMiniDisplayProps> = ({
   return (
     <div className="table-icon-text-pair relative" style={_style}>
       <AssetFallback alt=" " src={icon} className="table-icon" />
-      <span className="bottom-right-absolute">
-        {refinement ? `R${refinement}` : "?"}
-      </span>
+      <span className="bottom-right-absolute">{refinement ? `R${refinement}` : "?"}</span>
     </div>
   );
 };

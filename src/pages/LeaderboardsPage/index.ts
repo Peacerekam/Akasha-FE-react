@@ -1,1 +1,1 @@
-export * from './LeaderboardsPage'
+export * from "./LeaderboardsPage";

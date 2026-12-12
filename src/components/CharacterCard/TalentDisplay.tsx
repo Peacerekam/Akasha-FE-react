@@ -20,11 +20,7 @@ type TalentProps = {
 
 export const travelerIds = ["10000007", "10000005"];
 
-export const TalentDisplay: React.FC<TalentProps> = ({
-  talent,
-  characterId,
-  element,
-}) => {
+export const TalentDisplay: React.FC<TalentProps> = ({ talent, characterId, element }) => {
   const { language } = useContext(TranslationContext);
 
   const isBoosted = !!talent?.boosted;
@@ -32,13 +28,9 @@ export const TalentDisplay: React.FC<TalentProps> = ({
     ? talent?.rawLevel === 10
     : talent?.level === (isBoosted ? 13 : 10);
 
-  const isTraveler = characterId
-    ? travelerIds.includes("" + characterId)
-    : false;
+  const isTraveler = characterId ? travelerIds.includes("" + characterId) : false;
 
-  const suffix = isTraveler
-    ? `-${element === "None" ? "Anemo" : element}`.toLowerCase()
-    : "";
+  const suffix = isTraveler ? `-${element === "None" ? "Anemo" : element}`.toLowerCase() : "";
 
   const charId = `${characterId}${suffix}`;
 
@@ -72,9 +64,7 @@ export const TalentDisplay: React.FC<TalentProps> = ({
       )}
       <div className={"talent-display-value"}>
         <span>{talent?.level || "-"}</span>
-        {isCrowned && (
-          <img alt="crown" className="crown-of-insight" src={CrownOfInsight} />
-        )}
+        {isCrowned && <img alt="crown" className="crown-of-insight" src={CrownOfInsight} />}
       </div>
     </div>
   );

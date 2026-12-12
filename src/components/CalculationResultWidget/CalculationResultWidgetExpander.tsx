@@ -8,9 +8,9 @@ type CalculationResultWidgetExpanderProps = {
   style?: Record<string, any>;
 };
 
-export const CalculationResultWidgetExpander: React.FC<
-  CalculationResultWidgetExpanderProps
-> = ({ style = {} }) => {
+export const CalculationResultWidgetExpander: React.FC<CalculationResultWidgetExpanderProps> = ({
+  style = {},
+}) => {
   const { showcaseState, setShowcaseState } = useContext(SettingsContext);
 
   return (
@@ -23,10 +23,7 @@ export const CalculationResultWidgetExpander: React.FC<
       >
         {/* expand */}
         <FontAwesomeIcon
-          className={cssJoin([
-            "chevron-down-icon",
-            showcaseState ? "rotate-180deg" : "",
-          ])}
+          className={cssJoin(["chevron-down-icon", showcaseState ? "rotate-180deg" : ""])}
           icon={faChevronDown}
           size="1x"
         />

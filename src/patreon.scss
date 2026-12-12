@@ -66,10 +66,13 @@ $patreon-colors: lime, red, white, orange, fuchsia, gold, brown, royalblue, cyan
 
 @keyframes patreonBoxShadowFadeIn {
   0% {
-    box-shadow: rgba(0, 255, 255, 0) 0 0 0 1px, rgba(0, 0, 0, 0) 0px 3px 8px;
+    box-shadow:
+      rgba(0, 255, 255, 0) 0 0 0 1px,
+      rgba(0, 0, 0, 0) 0px 3px 8px;
   }
   100% {
-    box-shadow: rgba(0, 255, 255, 0.341) 0 0 0 1px,
+    box-shadow:
+      rgba(0, 255, 255, 0.341) 0 0 0 1px,
       rgba(0, 0, 0, 0.24) 0px 3px 8px;
   }
 }

@@ -36,8 +36,7 @@ export type NavElement = {
 
 export const Navbar: React.FC = () => {
   const { screenWidth } = useContext(AdProviderContext);
-  const { profileObject, isAuthenticated, isFetching } =
-    useContext(SessionDataContext);
+  const { profileObject, isAuthenticated, isFetching } = useContext(SessionDataContext);
 
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showHamburger, setShowHamburger] = useState(false);
@@ -205,9 +204,7 @@ export const Navbar: React.FC = () => {
         key={`${nav.name}-${i}`}
         className={
           // hash !== "/" && location.pathname === nav.path ? "active-tab" : ""
-          location.pathname !== "/" && location.pathname === nav.path
-            ? "active-tab"
-            : ""
+          location.pathname !== "/" && location.pathname === nav.path ? "active-tab" : ""
         }
         title={nav.icon ? nav.name : undefined}
         target={nav.external ? "_blank" : undefined}
@@ -293,12 +290,7 @@ export const Navbar: React.FC = () => {
           handleToggleHamburger();
         }}
       >
-        <FontAwesomeIcon
-          className="hamburger-icon"
-          icon={faBars}
-          size="1x"
-          title="Menu"
-        />
+        <FontAwesomeIcon className="hamburger-icon" icon={faBars} size="1x" title="Menu" />
       </a>
     </>
   );

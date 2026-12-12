@@ -66,23 +66,18 @@ export const ArtifactBackgroundOnCanvas: React.FC<ArtifactBgOnCanvasProps> = ({
         (namecardBg ? 0 : -128) + offset,
         namecardBg ? -125 : -23,
         (namecardBg ? canvasWidth : img.width) * conditionalScale,
-        (namecardBg ? canvasHeight : img.height) * conditionalScale
+        (namecardBg ? canvasHeight : img.height) * conditionalScale,
       );
 
       const gradientCoords = [0, 0, 0, canvasHeight] as const;
 
       if (adaptiveBgColor && adaptiveColors) {
-        const adaptiveGradientSolid = ctx!.createLinearGradient(
-          ...gradientCoords
-        );
+        const adaptiveGradientSolid = ctx!.createLinearGradient(...gradientCoords);
         const adaptiveGradient = ctx!.createLinearGradient(...gradientCoords);
 
         const fillColorSolid = adaptiveColors[0];
         adaptiveGradientSolid.addColorStop(0, fillColorSolid[0]);
-        adaptiveGradientSolid.addColorStop(
-          0.5,
-          fillColorSolid[fillColorSolid.length - 2]
-        );
+        adaptiveGradientSolid.addColorStop(0.5, fillColorSolid[fillColorSolid.length - 2]);
 
         const fillColor = adaptiveColors[1];
         adaptiveGradient.addColorStop(0, fillColor[0]);

@@ -17,9 +17,7 @@ const defaultValue = {
 
 const HoverElementContext = createContext(defaultValue);
 
-const HoverElementContextProvider: React.FC<{ children: any }> = ({
-  children,
-}) => {
+const HoverElementContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [hoverElement, setHoverElement] = useState<JSX.Element>(<></>);
   const [calculationColumn, setCalculationColumn] = useState<string>();
   const location = useLocation();
@@ -31,12 +29,10 @@ const HoverElementContextProvider: React.FC<{ children: any }> = ({
 
   const updateTableHoverElement = useCallback(
     (props: any) => {
-      const el = (
-        <TableHoverElement currentCategory={calculationColumn} {...props} />
-      );
+      const el = <TableHoverElement currentCategory={calculationColumn} {...props} />;
       setHoverElement(el);
     },
-    [calculationColumn]
+    [calculationColumn],
   );
 
   const value = {
@@ -45,11 +41,7 @@ const HoverElementContextProvider: React.FC<{ children: any }> = ({
     setCalculationColumn,
   };
 
-  return (
-    <HoverElementContext.Provider value={value}>
-      {children}
-    </HoverElementContext.Provider>
-  );
+  return <HoverElementContext.Provider value={value}>{children}</HoverElementContext.Provider>;
 };
 
 export { HoverElementContext, HoverElementContextProvider };

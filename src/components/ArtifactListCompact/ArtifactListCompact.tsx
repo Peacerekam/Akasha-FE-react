@@ -1,9 +1,6 @@
 import "./style.scss";
 
-import {
-  ArtifactBackgroundOnCanvas,
-  ArtifactBgOnCanvasProps,
-} from "./ArtifactBackgroundOnCanvas";
+import { ArtifactBackgroundOnCanvas, ArtifactBgOnCanvasProps } from "./ArtifactBackgroundOnCanvas";
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   cssJoin,
@@ -86,26 +83,18 @@ export const CompactArtifact: React.FC<CompactArtifactProps> = ({
         <div className="no-artifact">×</div>
       )}
       {artifact.icon !== null && (
-        <ArtifactMetricDisplay
-          row={row}
-          artifact={artifact}
-          overrideMetric={overrideMetric}
-        />
+        <ArtifactMetricDisplay row={row} artifact={artifact} overrideMetric={overrideMetric} />
       )}
       <div className="compact-artifact-subs">
         {substatKeys.map((key: any) => {
           if (!key) return <></>;
 
-          const substatValue = getInGameSubstatValue(
-            artifact.substats[key],
-            key,
-          );
+          const substatValue = getInGameSubstatValue(artifact.substats[key], key);
           const isCV = key.includes("Crit");
 
           const normSubName = normalizeText(key.replace("substats", ""));
 
-          const isFactored =
-            _metric === "CV" ? isCV : !!customRvFilter[row.name]?.includes(key);
+          const isFactored = _metric === "CV" ? isCV : !!customRvFilter[row.name]?.includes(key);
 
           const classNames = cssJoin([
             "substat flex nowrap gap-5",
@@ -114,10 +103,7 @@ export const CompactArtifact: React.FC<CompactArtifactProps> = ({
             isFactored ? "rv-relevant" : "rv-not-relevant",
           ]);
 
-          const opacity = getSubstatPercentageEfficiency(
-            normSubName,
-            artifact.substats[key],
-          );
+          const opacity = getSubstatPercentageEfficiency(normSubName, artifact.substats[key]);
 
           const rollDots = "•".repeat(summedArtifactRolls[key].count);
 
@@ -149,21 +135,15 @@ export const ArtifactMetricDisplay: React.FC<{
   overrideMetric?: "RV" | "CV";
 }> = ({ row, artifact, overrideMetric }) => {
   const [displayFormula, setDisplayFormula] = useState<boolean>(false);
-  const { metric, setMetric, getArtifactMetricValue, customRvFilter } =
-    useContext(SettingsContext);
+  const { metric, setMetric, getArtifactMetricValue, customRvFilter } = useContext(SettingsContext);
 
   const _metric = overrideMetric || metric;
 
   const substatKeys = Object.keys(artifact.substats);
-  const metricValue = getArtifactMetricValue(
-    row.name,
-    artifact,
-    overrideMetric,
-  );
+  const metricValue = getArtifactMetricValue(row.name, artifact, overrideMetric);
 
   const summedArtifactRolls = getSummedArtifactRolls(artifact);
-  const characterRvStats =
-    customRvFilter[row.name] || getDefaultRvFilters(row.name);
+  const characterRvStats = customRvFilter[row.name] || getDefaultRvFilters(row.name);
 
   const critRate = roundToFixed(artifact.substats?.["Crit RATE"] || 0, 1);
   const critDmg = roundToFixed(artifact.substats?.["Crit DMG"] || 0, 1);
@@ -180,8 +160,8 @@ export const ArtifactMetricDisplay: React.FC<{
               <span key={substatName}>
                 {index !== 0 ? <span> + </span> : ""}
                 <span className="white-space-nowrap">
-                  <StatIcon sizeOverride={iconSize} name={substatName} />{" "}
-                  {sub.rv} <span className="smol-percentage">%</span>
+                  <StatIcon sizeOverride={iconSize} name={substatName} /> {sub.rv}{" "}
+                  <span className="smol-percentage">%</span>
                 </span>
               </span>
             );
@@ -191,8 +171,7 @@ export const ArtifactMetricDisplay: React.FC<{
           <span className="white-space-nowrap">
             {critRate ? (
               <>
-                <StatIcon sizeOverride={iconSize} name={"Crit RATE"} />{" "}
-                {critRate} × 2
+                <StatIcon sizeOverride={iconSize} name={"Crit RATE"} /> {critRate} × 2
               </>
             ) : (
               ""
@@ -227,13 +206,8 @@ export const ArtifactMetricDisplay: React.FC<{
       onMouseLeave={() => setDisplayFormula(false)}
     >
       <span
-        className={cssJoin([
-          "compact-artifact-crit-value",
-          overrideMetric ? "" : "pointer",
-        ])}
-        onClick={() =>
-          !overrideMetric && setMetric(_metric === "CV" ? "RV" : "CV")
-        }
+        className={cssJoin(["compact-artifact-crit-value", overrideMetric ? "" : "pointer"])}
+        onClick={() => !overrideMetric && setMetric(_metric === "CV" ? "RV" : "CV")}
         title="Click to toggle between CV and RV"
       >
         {displayFormula ? metricMathDisplay : ""}
@@ -285,10 +259,7 @@ export const ArtifactOnCanvas: React.FC<{
 
       // get the scale
       // it is the min of the 2 ratios
-      const scaleFactor = Math.max(
-        canvasWidth / img.width,
-        canvasHeight / img.height,
-      );
+      const scaleFactor = Math.max(canvasWidth / img.width, canvasHeight / img.height);
 
       // Finding the new width and height based on the scale factor
       const newWidth = img.width * scaleFactor;
@@ -340,10 +311,7 @@ export const ArtifactOnCanvas: React.FC<{
   );
 };
 
-export const ArtifactListCompact: React.FC<ArtifactListCompactProps> = ({
-  row,
-  artifacts,
-}) => {
+export const ArtifactListCompact: React.FC<ArtifactListCompactProps> = ({ row, artifacts }) => {
   const { translate, language } = useContext(TranslationContext);
   const { metric, customRvFilter } = useContext(SettingsContext);
 
@@ -357,13 +325,7 @@ export const ArtifactListCompact: React.FC<ArtifactListCompactProps> = ({
       <>
         <div className="artifacts-row">
           {reordered.map((artifact: any, i: number) => {
-            return (
-              <CompactArtifact
-                key={artifact._id}
-                artifact={artifact}
-                row={row}
-              />
-            );
+            return <CompactArtifact key={artifact._id} artifact={artifact} row={row} />;
           })}
         </div>
         <RollList artifacts={reordered} character={row.name} />
@@ -373,34 +335,23 @@ export const ArtifactListCompact: React.FC<ArtifactListCompactProps> = ({
 
   if (!row.owner) return null;
 
-  const isTraveler = row.characterId
-    ? travelerIds.includes("" + row.characterId)
-    : false;
+  const isTraveler = row.characterId ? travelerIds.includes("" + row.characterId) : false;
 
   const element = row?.characterMetadata?.element;
-  const suffix = isTraveler
-    ? `-${element === "None" ? "Anemo" : element}`.toLowerCase()
-    : "";
+  const suffix = isTraveler ? `-${element === "None" ? "Anemo" : element}`.toLowerCase() : "";
 
   const characterId = `${row.characterId}${suffix}`;
 
   const characterName = translate(row.name);
 
   const updatedAtLabel =
-    (row?.lastBuildUpdate || 0) < 1000
-      ? ""
-      : `${timeAgo(row?.lastBuildUpdate)}`;
+    (row?.lastBuildUpdate || 0) < 1000 ? "" : `${timeAgo(row?.lastBuildUpdate)}`;
 
   return (
     <div className="flex expanded-row" translate="no">
       <div className="character-preview">
         <div className="character-type-preview">
-          <AssetFallback
-            alt=""
-            className="table-icon"
-            src={row.icon}
-            title={row?.name}
-          />
+          <AssetFallback alt="" className="table-icon" src={row.icon} title={row?.name} />
           {translate("Lv.")} {row?.propMap?.level?.val || "??"}
           {" - "}
           {row.type === "current" ? characterName : row.type}
@@ -412,9 +363,7 @@ export const ArtifactListCompact: React.FC<ArtifactListCompactProps> = ({
           language={language}
         />
         <div className="owner-wrapper">
-          {updatedAtLabel && (
-            <div className="element-updated-at">{updatedAtLabel}</div>
-          )}
+          {updatedAtLabel && <div className="element-updated-at">{updatedAtLabel}</div>}
 
           <div className="character-owner-preview">
             {row.owner.nickname}

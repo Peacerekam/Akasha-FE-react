@@ -123,7 +123,7 @@ const SLOT_NAMES: Record<string, string> = {
 };
 
 // an empty gear slot that has unassigned gear of the battle that could fit it
-const CandidatesButton: React.FC<{ count: number; onClick: () => void, type?: string }> = ({
+const CandidatesButton: React.FC<{ count: number; onClick: () => void; type?: string }> = ({
   count,
   onClick,
   type,
@@ -223,9 +223,7 @@ const GearArtifacts: React.FC<{
         {[...ordered, ...extra].map((artifact, i) => {
           // getArtifactsInOrder fills empty slots in equipTypeOrder
           const emptySlot = artifact.equipType ? null : equipTypeOrder[i];
-          const count = emptySlot
-            ? candidates.filter((c) => c.equipType === emptySlot).length
-            : 0;
+          const count = emptySlot ? candidates.filter((c) => c.equipType === emptySlot).length : 0;
           return (
             <div className="sh-gear-artifact" key={artifact._id}>
               <CompactArtifact artifact={artifact} row={row} />
@@ -359,7 +357,9 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
   const renderClosestBuild = () => {
     if (closest === undefined || (closest && closestBuild === undefined)) return <Spinner />;
     if (!closest || !closestBuild) {
-      return <p className="sh-muted">No ranked builds of this character are saved on the profile.</p>;
+      return (
+        <p className="sh-muted">No ranked builds of this character are saved on the profile.</p>
+      );
     }
     const weaponName = character.weapon ? translate(character.weapon.name) : "";
     return (

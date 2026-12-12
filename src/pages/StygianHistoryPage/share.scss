@@ -148,9 +148,13 @@
       // its inset 0 0 15px 15px box-shadow as edge gradients: html2canvas
       // fills an inset shadow's spread solid, leaving a hard-edged rectangle
       $edge: rgba(black, 0.1);
-      $fade: $edge 0, $edge 8px, transparent 26px;
+      $fade:
+        $edge 0,
+        $edge 8px,
+        transparent 26px;
       box-shadow: none;
-      background-image: linear-gradient(to right, $fade), linear-gradient(to left, $fade),
+      background-image:
+        linear-gradient(to right, $fade), linear-gradient(to left, $fade),
         linear-gradient(to bottom, $fade), linear-gradient(to top, $fade);
     }
 

@@ -36,10 +36,7 @@ const Ramp: React.FC<RampProps> = ({ PUB_ID, WEBSITE_ID }) => {
 
       configScript.onload = () => {
         (window as any).ramp.que.push(() => {
-          console.log(
-            `%c[onload] window.ramp.spaNewPage("${location.pathname}")`,
-            "color: green;"
-          );
+          console.log(`%c[onload] window.ramp.spaNewPage("${location.pathname}")`, "color: green;");
           (window as any).ramp.spaNewPage(location.pathname);
           setOnLoadSuccess(true);
         });
@@ -59,10 +56,7 @@ const Ramp: React.FC<RampProps> = ({ PUB_ID, WEBSITE_ID }) => {
     // Cleanup function to handle component unmount
     return () => {
       (window as any).ramp.que.push(() => {
-        console.log(
-          `%c[unmount] window.ramp.spaNewPage("${location.pathname}")`,
-          "color: red;"
-        );
+        console.log(`%c[unmount] window.ramp.spaNewPage("${location.pathname}")`, "color: red;");
         (window as any).ramp.spaNewPage(location.pathname);
       });
     };
@@ -81,7 +75,7 @@ const Ramp: React.FC<RampProps> = ({ PUB_ID, WEBSITE_ID }) => {
     (window as any).ramp.que.push(() => {
       console.log(
         `%c[navigation] window.ramp.spaNewPage("${location.pathname}")`,
-        "color: orange;"
+        "color: orange;",
       );
       (window as any).ramp.spaNewPage(location.pathname);
     });
@@ -97,10 +91,8 @@ const Ramp: React.FC<RampProps> = ({ PUB_ID, WEBSITE_ID }) => {
         if (adUnits?.length === 0) return;
 
         console.log(
-          `%c[navigation] window.ramp.destroyUnits(["${adUnits.join(
-            `", "`
-          )}"])`,
-          "color: red;"
+          `%c[navigation] window.ramp.destroyUnits(["${adUnits.join(`", "`)}"])`,
+          "color: red;",
         );
         (window as any)?.ramp?.destroyUnits?.(adUnits);
         (window as any)?.ramp?.destroyCornerAdVideo?.();

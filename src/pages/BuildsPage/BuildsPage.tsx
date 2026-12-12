@@ -87,10 +87,7 @@ export const BuildsPage: React.FC = () => {
           return (
             <a
               title={updatedAtLabel}
-              className={cssJoin([
-                "row-link-element",
-                isEnkaProfile ? "enka-profile" : "",
-              ])}
+              className={cssJoin(["row-link-element", isEnkaProfile ? "enka-profile" : ""])}
               onClick={(event) => {
                 event.preventDefault();
                 navigate(`/profile/${row.uid}?build=${row.md5}`);
@@ -116,12 +113,7 @@ export const BuildsPage: React.FC = () => {
 
           return (
             <div className="table-icon-text-pair">
-              <AssetFallback
-                alt=""
-                className="table-icon"
-                src={row.icon}
-                title={row?.name}
-              />
+              <AssetFallback alt="" className="table-icon" src={row.icon} title={row?.name} />
               {/* <div className="table-icon-text-pair relative">
                 <img src={row.icon} className="table-icon" title={row?.name} />
                 <span className="bottom-right-absolute">
@@ -129,10 +121,7 @@ export const BuildsPage: React.FC = () => {
                 </span>
               </div> */}
               {row.type !== "current" ? (
-                <ReplaceRowDataOnHover
-                  data={characterName}
-                  onHoverData={row.type}
-                />
+                <ReplaceRowDataOnHover data={characterName} onHoverData={row.type} />
               ) : (
                 characterName
               )}
@@ -149,9 +138,7 @@ export const BuildsPage: React.FC = () => {
           const constellation = row.constellation ?? 0;
           return (
             <div className="c-badge-wrapper">
-              <div className={`c-badge c-${constellation}-badge`}>
-                C{constellation}
-              </div>
+              <div className={`c-badge c-${constellation}-badge`}>C{constellation}</div>
             </div>
           );
         },
@@ -164,12 +151,9 @@ export const BuildsPage: React.FC = () => {
         sortable: false,
         sortField: "weapon.name",
         cell: (row) => {
-          const refinement =
-            (row.weapon.weaponInfo?.refinementLevel?.value ?? 0) + 1;
+          const refinement = (row.weapon.weaponInfo?.refinementLevel?.value ?? 0) + 1;
 
-          return (
-            <WeaponMiniDisplay icon={row.weapon.icon} refinement={refinement} />
-          );
+          return <WeaponMiniDisplay icon={row.weapon.icon} refinement={refinement} />;
         },
       },
       {
@@ -184,11 +168,7 @@ export const BuildsPage: React.FC = () => {
       {
         name: "Crit Ratio",
         sortable: true,
-        sortFields: [
-          "critValue",
-          "stats.critRate.value",
-          "stats.critDamage.value",
-        ],
+        sortFields: ["critValue", "stats.critRate.value", "stats.critDamage.value"],
         cell: (row) => {
           return <CritRatio row={row} overrideCV={row.critValue} />;
         },
@@ -227,8 +207,7 @@ export const BuildsPage: React.FC = () => {
           const _stat = relevantStats?.[i];
           if (!_stat) return <></>;
 
-          const isPercent =
-            _stat.name.includes("Bonus") || _stat.name === "Energy Recharge";
+          const isPercent = _stat.name.includes("Bonus") || _stat.name === "Energy Recharge";
 
           let _value = _stat.value !== null ? +_stat.value : _stat.value;
 
@@ -245,9 +224,7 @@ export const BuildsPage: React.FC = () => {
           return (
             <div
               key={normalizeText(_stat.name)}
-              className={`character-stat flex nowrap ${normalizeText(
-                _stat.name.replace("%", "")
-              )}`}
+              className={`character-stat flex nowrap ${normalizeText(_stat.name.replace("%", ""))}`}
             >
               <span className="mr-3">
                 <StatIcon name={_stat.name.replace("%", "")} />
@@ -332,7 +309,7 @@ export const BuildsPage: React.FC = () => {
       //   },
       // },
     ],
-    [translate]
+    [translate],
   );
 
   return (

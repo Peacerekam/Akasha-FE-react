@@ -1,1 +1,1 @@
-export * from './PageMessage'
+export * from "./PageMessage";

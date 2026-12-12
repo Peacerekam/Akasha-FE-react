@@ -1,1 +1,1 @@
-export * from './ArtifactsPage'
+export * from "./ArtifactsPage";

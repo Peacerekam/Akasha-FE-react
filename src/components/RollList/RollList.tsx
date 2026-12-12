@@ -1,15 +1,6 @@
-import {
-  REAL_SUBSTAT_VALUES,
-  STAT_NAMES,
-  getSubstatEfficiency,
-} from "../../utils/substats";
+import { REAL_SUBSTAT_VALUES, STAT_NAMES, getSubstatEfficiency } from "../../utils/substats";
 import React, { useCallback, useContext, useEffect, useMemo } from "react";
-import {
-  allSubstatsInOrder,
-  cssJoin,
-  getInGameSubstatValue,
-  isPercent,
-} from "../../utils/helpers";
+import { allSubstatsInOrder, cssJoin, getInGameSubstatValue, isPercent } from "../../utils/helpers";
 import { getDefaultRvFilters, getOverrideRvFilters } from "./defaultFilters";
 
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
@@ -22,11 +13,7 @@ type RollListProps = {
   calculationId?: string;
 };
 
-export const RollList: React.FC<RollListProps> = ({
-  artifacts,
-  character,
-  calculationId,
-}) => {
+export const RollList: React.FC<RollListProps> = ({ artifacts, character, calculationId }) => {
   const { customRvFilter, setCustomRvFilter } = useContext(SettingsContext);
 
   const filter = customRvFilter[character] || getDefaultRvFilters(character);
@@ -74,9 +61,7 @@ export const RollList: React.FC<RollListProps> = ({
   const highestCount = useMemo(() => {
     const _arr = Object.values(summedTotalArtifactRolls);
     if (_arr.length === 0) return null;
-    return Math.max(
-      ...Object.values(summedTotalArtifactRolls).map((o) => o.count)
-    );
+    return Math.max(...Object.values(summedTotalArtifactRolls).map((o) => o.count));
   }, [summedTotalArtifactRolls]);
 
   const displayRolls = useMemo(
@@ -86,15 +71,9 @@ export const RollList: React.FC<RollListProps> = ({
         .map((key) => {
           if (!highestCount) return null;
 
-          const readableValue = getInGameSubstatValue(
-            summedTotalArtifactRolls[key].sum,
-            key
-          );
+          const readableValue = getInGameSubstatValue(summedTotalArtifactRolls[key].sum, key);
           const count = summedTotalArtifactRolls[key].count;
-          const opacity = Math.min(
-            Math.max(count / (highestCount - 5), 0.35),
-            1
-          );
+          const opacity = Math.min(Math.max(count / (highestCount - 5), 0.35), 1);
 
           const toggleFilter = (key: string) => {
             const arr = [...filter];
@@ -114,11 +93,7 @@ export const RollList: React.FC<RollListProps> = ({
           ]);
 
           return (
-            <div
-              key={key}
-              className={className}
-              onClick={() => toggleFilter(key)}
-            >
+            <div key={key} className={className} onClick={() => toggleFilter(key)}>
               <span>
                 <span>{count}</span>
                 <span style={{ opacity }}>
@@ -132,7 +107,7 @@ export const RollList: React.FC<RollListProps> = ({
             </div>
           );
         }),
-    [highestCount, summedTotalArtifactRolls, filter]
+    [highestCount, summedTotalArtifactRolls, filter],
   );
 
   const getTotalRV = useCallback(() => {

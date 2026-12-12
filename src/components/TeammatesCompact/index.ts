@@ -1,1 +1,1 @@
-export * from './TeammatesCompact'
+export * from "./TeammatesCompact";

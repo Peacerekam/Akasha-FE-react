@@ -9,13 +9,7 @@ import {
   StylizedContentBlock,
   Timer,
 } from "../../../components";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { abortSignalCatcher, cssJoin } from "../../../utils/helpers";
 import axios, { AxiosRequestConfig } from "axios";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -41,9 +35,7 @@ type AkashaProfileProps = {
   setRelevantProfiles: React.Dispatch<React.SetStateAction<any[]>>;
   setIsFetchingProfiles: React.Dispatch<React.SetStateAction<boolean>>;
   setResponseData: React.Dispatch<React.SetStateAction<ResponseData>>;
-  setEnkaErrorMessage: React.Dispatch<
-    React.SetStateAction<JSX.Element | undefined>
-  >;
+  setEnkaErrorMessage: React.Dispatch<React.SetStateAction<JSX.Element | undefined>>;
 };
 
 export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
@@ -79,10 +71,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
 
   const genshinUID = uid?.slice(1);
 
-  const isAccountOwner = useMemo(
-    () => isBound(uid),
-    [uid, isAuthenticated, boundAccounts],
-  );
+  const isAccountOwner = useMemo(() => isBound(uid), [uid, isAuthenticated, boundAccounts]);
 
   const abortControllers = useMemo(
     () => ({
@@ -178,9 +167,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
     const { data } = await axios.get(relevantProfilesURL, opts);
     _setRelevantProfiles(data.data || []);
 
-    const defaultUID = data?.data?.find(
-      (x: any) => x?.defaultProfile,
-    )?.defaultProfile;
+    const defaultUID = data?.data?.find((x: any) => x?.defaultProfile)?.defaultProfile;
 
     return defaultUID;
   };
@@ -262,12 +249,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
   };
 
   const displayGenshinCard = useMemo(
-    () => (
-      <GenshinUserCard
-        accountData={responseData}
-        isAccountOwner={isAccountOwner}
-      />
-    ),
+    () => <GenshinUserCard accountData={responseData} isAccountOwner={isAccountOwner} />,
     [JSON.stringify(responseData.account), isAccountOwner, lastProfiles],
   );
 
@@ -276,13 +258,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
   };
 
   const displayFloatingButtons = useCallback(
-    ({
-      refresh = false,
-      enkaLink = false,
-    }: {
-      refresh?: boolean;
-      enkaLink?: boolean;
-    }) => {
+    ({ refresh = false, enkaLink = false }: { refresh?: boolean; enkaLink?: boolean }) => {
       const DISABLE_FLOATING_BUTTONS = false;
       const defaultBtnClassName = DISABLE_FLOATING_BUTTONS ? "disable-btn" : "";
 
@@ -306,17 +282,11 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
         !isAccountLocked && isAccountLoaded && refresh ? (
           <>
             {refreshTime && getTimestamp() > 0 ? (
-              <Timer
-                until={refreshTime}
-                label={"refresh cooldown:"}
-                onFinish={handleTimerFinish}
-              />
+              <Timer until={refreshTime} label={"refresh cooldown:"} onFinish={handleTimerFinish} />
             ) : (
               <LastUpdated
                 label="last update"
-                lastProfileUpdate={
-                  responseData.account?.hoyolab?.lastProfileUpdate
-                }
+                lastProfileUpdate={responseData.account?.hoyolab?.lastProfileUpdate}
               />
             )}
             <div
@@ -388,27 +358,22 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
           <div>
             Time left to bind the account:{" "}
             <span className="important-text">
-              <Timer
-                removeStyling
-                until={bindTime}
-                onFinish={() => setBindSecret("")}
-              />
+              <Timer removeStyling until={bindTime} onFinish={() => setBindSecret("")} />
             </span>
           </div>
           <div>
-            Your binding code is:{" "}
-            <span className="important-text">{bindSecret}</span>
+            Your binding code is: <span className="important-text">{bindSecret}</span>
           </div>
           <div className="less-important">
             Add binding code to your in-game signature and press refresh button.
           </div>
           <div className="less-important">
-            If you get "contains illegal characters" message then you can bypass
-            it by separating the code with spaces (e.g. "123 45").
+            If you get "contains illegal characters" message then you can bypass it by separating
+            the code with spaces (e.g. "123 45").
           </div>
           <div className="less-important">
-            Be aware it might take around 5 minutes for in-game changes to be
-            reflected on the profile page.
+            Be aware it might take around 5 minutes for in-game changes to be reflected on the
+            profile page.
           </div>
         </div>
       </div>
@@ -427,11 +392,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
           </div>
           <div className="less-important enka-status-link">
             Enka.network API status can be checked{" "}
-            <a
-              href={`http://status.enka.network/`}
-              rel="noreferrer"
-              target="_blank"
-            >
+            <a href={`http://status.enka.network/`} rel="noreferrer" target="_blank">
               here
             </a>
             .
@@ -560,10 +521,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
       <div id="content-container">
         <div className="flex">
           <div className={contentBlockClassNames} key={fetchCount}>
-            <StylizedContentBlock
-              variant="gradient"
-              revealCondition={!!responseData.account}
-            />
+            <StylizedContentBlock variant="gradient" revealCondition={!!responseData.account} />
             <div className="flex profile-header-wrapper">
               <div className="flex gap-10 profile-header">
                 {displayGenshinCard}
@@ -582,10 +540,9 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
                           {profileSummaryFields.map((field) => {
                             const isChest = field.label.endsWith("Chests");
                             const isOculi = field.label.endsWith("oculi");
-                            const isEndgame = [
-                              "Spiral Abyss",
-                              "Imaginarium Theater",
-                            ].includes(field.label);
+                            const isEndgame = ["Spiral Abyss", "Imaginarium Theater"].includes(
+                              field.label,
+                            );
 
                             const classNames = cssJoin([
                               "hoyo-highlight-tile",
@@ -649,9 +606,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
                       <div>{responseData?.bosses?.totalBossKills}</div>
                     </div> */}
                     {Object.values(responseData?.bosses?.data || {})
-                      ?.sort((a: any, b: any) =>
-                        a.kill_num < b.kill_num ? 1 : -1,
-                      )
+                      ?.sort((a: any, b: any) => (a.kill_num < b.kill_num ? 1 : -1))
                       .map((boss: any) => {
                         return (
                           <div className="flex gap-10" key={boss.name}>
@@ -673,8 +628,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
 
                 <div className="big-grid block-highlight">
                   <div className="hoyo-header">
-                    Materials ({responseData?.inventory?.totalInventoryCount}{" "}
-                    total)
+                    Materials ({responseData?.inventory?.totalInventoryCount} total)
                   </div>
                   <PerfectScrollbar>
                     {/* <div className="flex gap-5">
@@ -714,10 +668,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
           <div className={contentBlockClassNames} key={fetchCount}>
             <StylizedContentBlock revealCondition={!!responseData.account} />
 
-            <div
-              className="block-highlight"
-              style={{ margin: 10, padding: 10 }}
-            >
+            <div className="block-highlight" style={{ margin: 10, padding: 10 }}>
               <AbyssSchedule uid={genshinUID} />
             </div>
           </div>
@@ -727,10 +678,7 @@ export const HoyolabProfile: React.FC<AkashaProfileProps> = ({
           <div className={contentBlockClassNames} key={fetchCount}>
             <StylizedContentBlock revealCondition={!!responseData.account} />
 
-            <div
-              className="block-highlight"
-              style={{ margin: 10, padding: 10 }}
-            >
+            <div className="block-highlight" style={{ margin: 10, padding: 10 }}>
               Theater here<div>and there...</div>
             </div>
           </div>

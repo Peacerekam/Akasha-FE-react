@@ -46,10 +46,8 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
     const isCombined = ("" + handle).startsWith("@");
     const isHoyolab = ("" + handle).startsWith("!");
 
-    const isEnkaProfile =
-      !isStygian && !isCombined && !isHoyolab && isNaN(+handle);
-    const isAkashaProfile =
-      !isStygian && !isEnkaProfile && !isCombined && !isHoyolab;
+    const isEnkaProfile = !isStygian && !isCombined && !isHoyolab && isNaN(+handle);
+    const isAkashaProfile = !isStygian && !isEnkaProfile && !isCombined && !isHoyolab;
     const isPatreon = profile?.patreon?.active;
 
     const classNamesItemWrapper = cssJoin([
@@ -77,17 +75,16 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
 
     const displayAvatarLink = profile?.displayAvatarLink;
 
-    const namecardIcon = profile?.namecardURL
-      ?.split("/")
-      .slice(-1)[0]
-      .split(".")[0];
+    const namecardIcon = profile?.namecardURL?.split("/").slice(-1)[0].split(".")[0];
     const upscaledNamecardBg = `${axios.defaults.baseURL}/public/genshin_namecards/1280/${namecardIcon}.jpg`;
 
     const styleObj = {
       "--name-card-url-pfp": `url(${upscaledNamecardBg})`,
     } as React.CSSProperties;
 
-    const stygianIcon = isStygian ? `https://enka.network/ui/UI_LeyLineChallenge_Medal_${profile?.stygianHighestDifficulty}.png` : null;
+    const stygianIcon = isStygian
+      ? `https://enka.network/ui/UI_LeyLineChallenge_Medal_${profile?.stygianHighestDifficulty}.png`
+      : null;
 
     return (
       <Link
@@ -128,27 +125,15 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
                       <img
                         alt=""
                         className="profile-pfp"
-                        src={
-                          profile?.enkaAvatar ||
-                          profile?.uidAvatar ||
-                          displayAvatarLink
-                        }
+                        src={profile?.enkaAvatar || profile?.uidAvatar || displayAvatarLink}
                       />
                     </div>
                   ) : (
-                    <img
-                      alt=""
-                      className="profile-pfp"
-                      src={stygianIcon || displayAvatarLink}
-                    />
+                    <img alt="" className="profile-pfp" src={stygianIcon || displayAvatarLink} />
                   )}
                 </div>
               )}
-              {isHoyolab
-                ? ""
-                : isStygian
-                  ? profile?.playerInfo?.nickname
-                  : label}
+              {isHoyolab ? "" : isStygian ? profile?.playerInfo?.nickname : label}
             </div>
           </div>
           <div className="responsive-p2">

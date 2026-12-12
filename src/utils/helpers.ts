@@ -1,13 +1,5 @@
-import {
-  REAL_SUBSTAT_VALUES,
-  STAT_NAMES,
-  getSubstatEfficiency,
-  roundToFixed,
-} from "./substats";
-import {
-  getDefaultRvFilters,
-  getOverrideRvFilters,
-} from "../components/RollList/defaultFilters";
+import { REAL_SUBSTAT_VALUES, STAT_NAMES, getSubstatEfficiency, roundToFixed } from "./substats";
+import { getDefaultRvFilters, getOverrideRvFilters } from "../components/RollList/defaultFilters";
 
 import { IHash } from "../types/IHash";
 import { getStatsFromRow } from "../components";
@@ -124,21 +116,15 @@ export const equipTypeOrder = [
   "EQUIP_DRESS", // circlet
 ];
 
-export const getArtifactsInOrder = (
-  artifacts: { equipType: string }[],
-  fillEmpty?: boolean,
-) => {
+export const getArtifactsInOrder = (artifacts: { equipType: string }[], fillEmpty?: boolean) => {
   if (!artifacts) return [];
 
   const reordered: any[] = [];
 
-  const artifactsMapped = Object.values(artifacts).reduce(
-    (acc: any, val: any) => {
-      acc[val.equipType] = val;
-      return acc;
-    },
-    {},
-  );
+  const artifactsMapped = Object.values(artifacts).reduce((acc: any, val: any) => {
+    acc[val.equipType] = val;
+    return acc;
+  }, {});
 
   equipTypeOrder.forEach((key) => {
     const desiredArtifact = artifactsMapped[key];
@@ -209,8 +195,7 @@ export const getArtifactCvColor = (artifact?: any) => {
   let cv = artifact.critValue;
 
   const isCritCirclet =
-    artifact?.equipType === "EQUIP_DRESS" &&
-    artifact?.mainStatKey.startsWith("Crit");
+    artifact?.equipType === "EQUIP_DRESS" && artifact?.mainStatKey.startsWith("Crit");
 
   if (isCritCirclet) cv += 7.77;
 
@@ -230,8 +215,7 @@ export const getArtifactCvClassName = (artifact?: any) => {
   let cv = artifact.critValue;
 
   const isCritCirclet =
-    artifact?.equipType === "EQUIP_DRESS" &&
-    artifact?.mainStatKey.startsWith("Crit");
+    artifact?.equipType === "EQUIP_DRESS" && artifact?.mainStatKey.startsWith("Crit");
 
   if (isCritCirclet) cv += 7.77;
 
@@ -303,14 +287,8 @@ export const getInGameSubstatValue = (value: number, key: string) => {
 export const isPercent = (key: string) => {
   if (!key) return false;
   return (
-    [
-      "HP%",
-      "ATK%",
-      "DEF%",
-      "Energy Recharge",
-      "Crit RATE",
-      "Crit DMG",
-    ].includes(key) || key.includes("Bonus")
+    ["HP%", "ATK%", "DEF%", "Energy Recharge", "Crit RATE", "Crit DMG"].includes(key) ||
+    key.includes("Bonus")
     //|| key.endsWith('%')
   );
 };
@@ -385,8 +363,7 @@ export const abortSignalCatcher = async (cb: any, onError?: any) => {
       await cb();
     } catch (err) {
       const _err = err as any;
-      const ERR_CANCELED =
-        _err?.name === "CanceledError" || _err?.code === "ERR_CANCELED";
+      const ERR_CANCELED = _err?.name === "CanceledError" || _err?.code === "ERR_CANCELED";
 
       if (ERR_CANCELED) return;
       if (onError) await onError(_err);
@@ -464,12 +441,9 @@ export const shadeColor = (color: string, percent: number) => {
   G = Math.round(G);
   B = Math.round(B);
 
-  const RR =
-    R.toString(16).length === 1 ? "0" + R.toString(16) : R.toString(16);
-  const GG =
-    G.toString(16).length === 1 ? "0" + G.toString(16) : G.toString(16);
-  const BB =
-    B.toString(16).length === 1 ? "0" + B.toString(16) : B.toString(16);
+  const RR = R.toString(16).length === 1 ? "0" + R.toString(16) : R.toString(16);
+  const GG = G.toString(16).length === 1 ? "0" + G.toString(16) : G.toString(16);
+  const BB = B.toString(16).length === 1 ? "0" + B.toString(16) : B.toString(16);
 
   return "#" + RR + GG + BB;
 };
@@ -477,11 +451,7 @@ export const shadeColor = (color: string, percent: number) => {
 export const getGenderFromIcon = (icon?: string) => {
   if (!icon) return undefined;
 
-  const gender = icon.includes("PlayerGirl")
-    ? "F"
-    : icon.includes("PlayerBoy")
-      ? "M"
-      : undefined;
+  const gender = icon.includes("PlayerGirl") ? "F" : icon.includes("PlayerBoy") ? "M" : undefined;
 
   return gender;
 };
@@ -489,9 +459,7 @@ export const getGenderFromIcon = (icon?: string) => {
 export const delay = async (ms: number) =>
   new Promise((resolve, reject) => setTimeout(resolve, ms));
 
-export const getCharacterStatsInOrder = (
-  stats: { name: string; value: number }[],
-) => {
+export const getCharacterStatsInOrder = (stats: { name: string; value: number }[]) => {
   const reordered: any[] = [];
   const damageBonusStat = stats.find((x) => x.name.endsWith("DMG Bonus"));
 
@@ -505,14 +473,7 @@ export const getCharacterStatsInOrder = (
     // });
   }
 
-  const customOrder = [
-    "HP",
-    "ATK",
-    "DEF",
-    "Healing Bonus",
-    "Elemental Mastery",
-    "Energy Recharge",
-  ];
+  const customOrder = ["HP", "ATK", "DEF", "Healing Bonus", "Elemental Mastery", "Energy Recharge"];
 
   customOrder.forEach((key) => {
     Object.values(stats).forEach((stat) => {
@@ -530,8 +491,7 @@ export const getRelevantMainStats = (row: any) => {
   // first pass, check by artifact main stats
   for (const artifactSlot of Object.keys(row.artifactObjects)) {
     const mainStatKey: string = row.artifactObjects[artifactSlot].mainStatKey;
-    if (mainStatKey.includes("Crit") || mainStatKey.includes("DMG Bonus"))
-      continue;
+    if (mainStatKey.includes("Crit") || mainStatKey.includes("DMG Bonus")) continue;
 
     const keyValue =
       {
@@ -554,16 +514,8 @@ export const getRelevantMainStats = (row: any) => {
 export const getRelevantDmgBonuses = (row: any) => {
   const stats: any = getStatsFromRow(row);
 
-  const {
-    pyroDMG,
-    hydroDMG,
-    cryoDMG,
-    dendroDMG,
-    electroDMG,
-    anemoDMG,
-    geoDMG,
-    physicalDMG,
-  } = stats;
+  const { pyroDMG, hydroDMG, cryoDMG, dendroDMG, electroDMG, anemoDMG, geoDMG, physicalDMG } =
+    stats;
 
   const dmgStats: any[] = [
     {
@@ -691,10 +643,7 @@ export const getRelevantEmErHb = (row: any) => {
 //   return relevantExtraStats;
 // };
 
-export const getRelevantStatFromRvFilter = (
-  row: any,
-  calcId?: string | number,
-) => {
+export const getRelevantStatFromRvFilter = (row: any, calcId?: string | number) => {
   const rvOverride = getOverrideRvFilters(calcId);
   const rvFilter = rvOverride || getDefaultRvFilters(row.name);
   const formattedRvFilter = rvFilter
@@ -725,9 +674,7 @@ export const getRelevantStatFromRvFilter = (
 
 export const fillUpToFourStats = (stats: any[], row: any) => {
   while (stats.length < 4) {
-    const hasER = stats.findIndex((x: any) =>
-      x.name.includes("Energy Recharge"),
-    );
+    const hasER = stats.findIndex((x: any) => x.name.includes("Energy Recharge"));
     if (hasER === -1) {
       stats.push({
         name: "Energy Recharge",
@@ -763,9 +710,7 @@ export const fillUpToFourStats = (stats: any[], row: any) => {
       continue;
     }
 
-    const hasEM = stats.findIndex((x: any) =>
-      x.name.includes("Elemental Mastery"),
-    );
+    const hasEM = stats.findIndex((x: any) => x.name.includes("Elemental Mastery"));
     if (hasEM === -1) {
       stats.push({
         name: "Elemental Mastery",
@@ -783,10 +728,7 @@ export const fillUpToFourStats = (stats: any[], row: any) => {
   return stats;
 };
 
-export const getRelevantCharacterStats = (
-  row: any,
-  calcId?: string | number,
-) => {
+export const getRelevantCharacterStats = (row: any, calcId?: string | number) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [mainDmgBonus, ...otherDmgBonuses] = getRelevantDmgBonuses(row);
 
@@ -886,11 +828,7 @@ export const getSummedArtifactRolls = (artifact: any) => {
   return counted;
 };
 
-function getFormattedDate(
-  date: any,
-  prefomattedDate?: string,
-  hideYear?: boolean,
-) {
+function getFormattedDate(date: any, prefomattedDate?: string, hideYear?: boolean) {
   const MONTH_NAMES = [
     "January",
     "February",
@@ -1056,9 +994,7 @@ export const supportsHEVCAlpha = () => {
     navigator.mediaCapabilities && navigator.mediaCapabilities.decodingInfo
   );
   const isSafari =
-    ua.indexOf("safari") !== -1 &&
-    !(ua.indexOf("chrome") !== -1) &&
-    ua.indexOf("version/") !== -1;
+    ua.indexOf("safari") !== -1 && !(ua.indexOf("chrome") !== -1) && ua.indexOf("version/") !== -1;
   return isSafari && hasMediaCapabilities;
 };
 
@@ -1120,9 +1056,7 @@ export const getStygianEnemyPrefix = (name: string, language: string) => {
   }
 
   const hasPrefix =
-    separator.fn === "startsWith"
-      ? name.startsWith(separator.text)
-      : name.includes(separator.text);
+    separator.fn === "startsWith" ? name.startsWith(separator.text) : name.includes(separator.text);
 
   let _split = name.split(" ");
 

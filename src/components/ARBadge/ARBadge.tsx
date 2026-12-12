@@ -11,9 +11,7 @@ export const ARBadge: React.FC<ARBadgeProps> = ({ adventureRank }) => {
   const roundedAR = Math.round(adventureRank || 0);
   const { translate } = useContext(TranslationContext);
 
-  const className = roundedAR
-    ? `ar-${Math.floor(roundedAR / 5) * 5}-badge`
-    : "ar-0-badge";
+  const className = roundedAR ? `ar-${Math.floor(roundedAR / 5) * 5}-badge` : "ar-0-badge";
 
   return (
     <span

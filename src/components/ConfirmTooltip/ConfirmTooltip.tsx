@@ -79,17 +79,11 @@ export const ConfirmTooltip: React.FC<ConfirmTooltipProps> = ({
       {isOpen && (
         <div className="relative">
           <div
-            className={cssJoin([
-              "confirm-tooltip",
-              justifyRight ? "flex-row-reverse" : "",
-            ])}
+            className={cssJoin(["confirm-tooltip", justifyRight ? "flex-row-reverse" : ""])}
             style={{ left: justifyRight ? 0 : "unset" }}
           >
             <div className="confirm-tooltip-text">{text}</div>
-            <div
-              className="flex confirm-buttons"
-              style={{ justifyContent: "space-between" }}
-            >
+            <div className="flex confirm-buttons" style={{ justifyContent: "space-between" }}>
               <div onClick={handleConfirm} title="Confirm">
                 <FontAwesomeIcon icon={faCheck} size="1x" />
               </div>

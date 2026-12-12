@@ -6,15 +6,9 @@ import {
   CompactArtifact,
   StylizedContentBlock,
 } from "../../components";
-import {
-  Metric,
-  SettingsContext,
-} from "../../context/SettingsProvider/SettingsProvider";
+import { Metric, SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
 import React, { useContext } from "react";
-import {
-  dummyArtifactResponseData,
-  dummyCharacterResponseData,
-} from "./dummyData";
+import { dummyArtifactResponseData, dummyCharacterResponseData } from "./dummyData";
 
 import DomainBackground from "../../assets/images/Depths_of_Mt._Yougou_Concept_Art.webp";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -35,13 +29,11 @@ export const SettingsPage: React.FC = () => {
     <div className="settings-group">
       <div>
         <div>
-          Artifact rating metric:{" "}
-          <span className="current-value">{metric}</span>
+          Artifact rating metric: <span className="current-value">{metric}</span>
         </div>
         <div className="opacity-5 smaller-font">
-          This can also be toggled by clicking on RV/CV value in the top left
-          corner of artifact display. Neither are perfect but using RV makes you
-          cooler.
+          This can also be toggled by clicking on RV/CV value in the top left corner of artifact
+          display. Neither are perfect but using RV makes you cooler.
         </div>
       </div>
       <div className="flex rv-or-cv">
@@ -56,9 +48,7 @@ export const SettingsPage: React.FC = () => {
             >
               <div className="metric-name">
                 {label}
-                {isDefault && (
-                  <span className="default opacity-5">(default)</span>
-                )}
+                {isDefault && <span className="default opacity-5">(default)</span>}
               </div>
               <div className="relative">
                 {isSelected && <div className="selected-metric" />}
@@ -79,12 +69,11 @@ export const SettingsPage: React.FC = () => {
     <div className="settings-group">
       <div>
         <div>
-          Build ranking decimals:{" "}
-          <span className="current-value">{topDecimals}</span>
+          Build ranking decimals: <span className="current-value">{topDecimals}</span>
         </div>
         <div className="opacity-5 smaller-font">
-          For extra precision, but you shouldn't really care about this as it is
-          for the very few leaderboard chasers.
+          For extra precision, but you shouldn't really care about this as it is for the very few
+          leaderboard chasers.
         </div>
         <div style={{ marginTop: 20 }}>
           Profile showcase state:{" "}
@@ -101,8 +90,8 @@ export const SettingsPage: React.FC = () => {
           </span>
         </div>
         <div className="opacity-5 smaller-font">
-          Useful if you want to make a screenshot of all your ranks at once or
-          if you find scrolling cringe.
+          Useful if you want to make a screenshot of all your ranks at once or if you find scrolling
+          cringe.
         </div>
       </div>
       <div>
@@ -117,9 +106,7 @@ export const SettingsPage: React.FC = () => {
                 className={isSelected ? "" : "pointer opacity-5"}
               >
                 {isSelected && <div className="selected-decimals" />}
-                {isDefault && (
-                  <span className="default opacity-5">(default)</span>
-                )}
+                {isDefault && <span className="default opacity-5">(default)</span>}
                 <div>{num}</div>
               </div>
             );
@@ -127,12 +114,7 @@ export const SettingsPage: React.FC = () => {
         </div>
         <div className="highlights-mock-up">
           <div className="w-100">
-            <CalculationResultWidget
-              key={uid}
-              uid={uid}
-              noLinks
-              expanded={showcaseState}
-            />
+            <CalculationResultWidget key={uid} uid={uid} noLinks expanded={showcaseState} />
           </div>
           <div className="relative w-100">
             <CalculationResultWidgetExpander style={{ top: 0 }} />
@@ -160,8 +142,7 @@ export const SettingsPage: React.FC = () => {
             <div className="settings-page-header">
               <div className="settings-header">Settings</div>
               <p>
-                All settings are stored locally in your browser's{" "}
-                <b>local storage</b>.
+                All settings are stored locally in your browser's <b>local storage</b>.
               </p>
             </div>
             <div className="settings-page-body">

@@ -35,12 +35,9 @@ export const ExpandedRowBuilds: React.FC<ExpandedRowBuildsProps> = ({
   });
 
   const { calculationId, variant } = useParams();
-  const calculationIdFromUrl = calculationId
-    ? `${calculationId}${variant || ""}`
-    : "";
+  const calculationIdFromUrl = calculationId ? `${calculationId}${variant || ""}` : "";
 
-  const [selectedCalculationId, setSelectedCalculationId] =
-    useState<string>(calculationIdFromUrl);
+  const [selectedCalculationId, setSelectedCalculationId] = useState<string>(calculationIdFromUrl);
 
   const getArtifacts = async (abortController: AbortController) => {
     if (!row.md5) return;
@@ -71,9 +68,7 @@ export const ExpandedRowBuilds: React.FC<ExpandedRowBuildsProps> = ({
     if (data.error) setError(data.error);
   };
 
-  const getArtifactsAndCalculations = async (
-    abortControllers: AbortController[]
-  ) => {
+  const getArtifactsAndCalculations = async (abortControllers: AbortController[]) => {
     const tasks = [getCalculations, getArtifacts];
     const allPromises = tasks.map((task: any, i) => {
       return new Promise(async (resolve) => {
@@ -133,14 +128,8 @@ export const ExpandedRowBuilds: React.FC<ExpandedRowBuildsProps> = ({
       <div className="responsive-components">
         {selectedCalculationId && (
           <>
-            <DamageDistrubution
-              row={row}
-              selectedCalculationId={selectedCalculationId}
-            />
-            <SubstatPriorityTable
-              row={row}
-              selectedCalculationId={selectedCalculationId}
-            />
+            <DamageDistrubution row={row} selectedCalculationId={selectedCalculationId} />
+            <SubstatPriorityTable row={row} selectedCalculationId={selectedCalculationId} />
           </>
         )}
         <CalculationList
@@ -155,10 +144,7 @@ export const ExpandedRowBuilds: React.FC<ExpandedRowBuildsProps> = ({
   return (
     <div
       key={iterator}
-      className={cssJoin([
-        "flex expanded-row",
-        disableAnimations ? "disable-anim" : "",
-      ])}
+      className={cssJoin(["flex expanded-row", disableAnimations ? "disable-anim" : ""])}
     >
       {isFetching ? <Spinner /> : content}
     </div>

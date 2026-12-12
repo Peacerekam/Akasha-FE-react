@@ -89,20 +89,13 @@ type ChartLabelsTableProps = {
   chartNum: number;
 };
 
-export const ChartLabelsTable: React.FC<ChartLabelsTableProps> = ({
-  chart,
-  images,
-  chartNum,
-}) => {
+export const ChartLabelsTable: React.FC<ChartLabelsTableProps> = ({ chart, images, chartNum }) => {
   const [show, setShow] = useState(false);
 
   const labels = chart.data.labels;
   if (labels.length === 0) return null;
 
-  const iconClassNames = cssJoin([
-    "sort-direction-icon",
-    !show ? "rotate-180deg" : "",
-  ]);
+  const iconClassNames = cssJoin(["sort-direction-icon", !show ? "rotate-180deg" : ""]);
 
   const lastLabel = labels[labels.length - 1];
   const hasGroupedLabels = lastLabel?.includes(" - ");
@@ -117,11 +110,7 @@ export const ChartLabelsTable: React.FC<ChartLabelsTableProps> = ({
     <>
       <div className="clickable mt-10" onClick={() => setShow((prev) => !prev)}>
         {show ? "Hide" : "Show"} legend
-        <FontAwesomeIcon
-          className={iconClassNames}
-          icon={faChevronUp}
-          size="1x"
-        />
+        <FontAwesomeIcon className={iconClassNames} icon={faChevronUp} size="1x" />
       </div>
 
       {show && (
@@ -142,8 +131,7 @@ export const ChartLabelsTable: React.FC<ChartLabelsTableProps> = ({
             >
               <tbody>
                 {chartLabelsCombined.map((label: string, i: number) => {
-                  const isGrouped =
-                    hasGroupedLabels && i >= chart.data.labels.length - 1;
+                  const isGrouped = hasGroupedLabels && i >= chart.data.labels.length - 1;
 
                   const separator = " - ";
 
@@ -151,9 +139,7 @@ export const ChartLabelsTable: React.FC<ChartLabelsTableProps> = ({
                     ? label.split(separator)[0]
                     : chart.data.datasets[0].data[i];
 
-                  const chartLabel = isGrouped
-                    ? label.split(separator)[1]
-                    : label;
+                  const chartLabel = isGrouped ? label.split(separator)[1] : label;
 
                   const chartImgEl = images?.[chartNum]?.[i]?.src ? (
                     <AssetFallback
@@ -169,11 +155,7 @@ export const ChartLabelsTable: React.FC<ChartLabelsTableProps> = ({
                     ? label.split(" (")[0].split(separator)[1]
                     : label.split(" (")[0];
 
-                  const chartIcon = STAT_KEYS[iconName] ? (
-                    <StatIcon name={iconName} />
-                  ) : (
-                    chartImgEl
-                  );
+                  const chartIcon = STAT_KEYS[iconName] ? <StatIcon name={iconName} /> : chartImgEl;
 
                   return (
                     <tr
@@ -326,9 +308,7 @@ export const ProfileCharts: React.FC<{ debug?: boolean }> = ({ debug }) => {
       const groupedSum = groupedData.reduce((acc, val) => (acc += val), 0);
       const displayGrouped = groupedData.length > 0;
 
-      const finalData = displayGrouped
-        ? [...ungroupedData, groupedSum]
-        : ungroupedData;
+      const finalData = displayGrouped ? [...ungroupedData, groupedSum] : ungroupedData;
 
       if (displayGrouped) {
         const otherLabel = groupedData.map((x, i) => {
@@ -540,11 +520,7 @@ export const ProfileCharts: React.FC<{ debug?: boolean }> = ({ debug }) => {
                             plugins={plugins} // @TODO: this should be included only to relevant charts?
                           />
                         </div>
-                        <ChartLabelsTable
-                          chart={chart}
-                          images={images}
-                          chartNum={chartNum}
-                        />
+                        <ChartLabelsTable chart={chart} images={images} chartNum={chartNum} />
                       </div>
                     );
                   })}

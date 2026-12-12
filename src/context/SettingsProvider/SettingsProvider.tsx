@@ -1,8 +1,5 @@
 import React, { createContext, useCallback, useEffect, useState } from "react";
-import {
-  allRvFilters,
-  getDefaultRvFilters,
-} from "../../components/RollList/defaultFilters";
+import { allRvFilters, getDefaultRvFilters } from "../../components/RollList/defaultFilters";
 
 import { UseState } from "../../hooks/";
 import { fixCritValue } from "../../utils/substats";
@@ -49,8 +46,7 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [showcaseState, setShowcaseState] = useState<boolean>();
 
   // state outside of local-storage
-  const [customRvFilter, _setCustomRvFilter] =
-    useState<Record<string, string[]>>(allRvFilters);
+  const [customRvFilter, _setCustomRvFilter] = useState<Record<string, string[]>>(allRvFilters);
 
   const lsKey = "generalSettings";
 
@@ -58,12 +54,7 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
   useEffect(() => {
     const savedObj = JSON.parse(localStorage.getItem(lsKey) ?? "{}");
 
-    const setIfDifferent = (
-      setFunc: any,
-      key: string,
-      value: any,
-      defaultValue: any = false,
-    ) => {
+    const setIfDifferent = (setFunc: any, key: string, value: any, defaultValue: any = false) => {
       setFunc(savedObj[key] || value || defaultValue);
     };
 
@@ -98,15 +89,12 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
     localStorage.setItem(lsKey, JSON.stringify(newObj));
   }, [metric, topDecimals, showcaseState]);
 
-  const setCustomRvFilter = useCallback(
-    (characterName: string, filter: string[]) => {
-      _setCustomRvFilter((prev) => ({
-        ...prev,
-        [characterName]: filter,
-      }));
-    },
-    [],
-  );
+  const setCustomRvFilter = useCallback((characterName: string, filter: string[]) => {
+    _setCustomRvFilter((prev) => ({
+      ...prev,
+      [characterName]: filter,
+    }));
+  }, []);
 
   const getArtifactMetricValue = useCallback(
     (characterName: string, artifact: any, overrideMetric?: "CV" | "RV") => {
@@ -118,8 +106,7 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
       }
 
       const summedArtifactRolls = getSummedArtifactRolls(artifact);
-      const characterRvStats =
-        customRvFilter[characterName] || getDefaultRvFilters(characterName);
+      const characterRvStats = customRvFilter[characterName] || getDefaultRvFilters(characterName);
 
       const rollValue = characterRvStats.reduce((accumulator, key) => {
         const _rv = summedArtifactRolls[key]?.rv || 0;
@@ -156,11 +143,7 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
     getTopRanking,
   };
 
-  return (
-    <SettingsContext.Provider value={value}>
-      {children}
-    </SettingsContext.Provider>
-  );
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 };
 
 export { SettingsContext, SettingsContextProvider };

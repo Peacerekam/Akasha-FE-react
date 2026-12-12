@@ -19,10 +19,7 @@ import {
   normalizeText,
   timeAgo,
 } from "../../utils/helpers";
-import {
-  FETCH_ARTIFACT_FILTERS_URL,
-  getRainbowTextStyle,
-} from "../../utils/helpers";
+import { FETCH_ARTIFACT_FILTERS_URL, getRainbowTextStyle } from "../../utils/helpers";
 import React, { useContext, useMemo } from "react";
 
 import DomainBackground from "../../assets/images/Tenshukaku_Concept_Art.webp";
@@ -71,9 +68,7 @@ export const ArtifactsPage: React.FC = () => {
           const isEnkaProfile = isNaN(+row.uid);
           return (
             <a
-              className={`row-link-element ${
-                isEnkaProfile ? "enka-profile" : ""
-              }`}
+              className={`row-link-element ${isEnkaProfile ? "enka-profile" : ""}`}
               onClick={(event) => {
                 event.preventDefault();
                 navigate(`/profile/${row.uid}`);
@@ -132,10 +127,7 @@ export const ArtifactsPage: React.FC = () => {
                 <span style={{ top: -2, position: "relative", marginLeft: 5 }}>
                   <FontAwesomeIcon icon={faRotateRight} />
                   {row.rerollNum > 1 && (
-                    <span
-                      style={{ top: -1, position: "relative" }}
-                      className="reroll-text"
-                    >
+                    <span style={{ top: -1, position: "relative" }} className="reroll-text">
                       {" "}
                       ×{row.rerollNum}
                     </span>
@@ -147,12 +139,7 @@ export const ArtifactsPage: React.FC = () => {
 
           return (
             <div className="table-icon-text-pair">
-              <AssetFallback
-                alt=""
-                className="table-icon"
-                src={row.icon}
-                isArtifact
-              />{" "}
+              <AssetFallback alt="" className="table-icon" src={row.icon} isArtifact />{" "}
               {isNew ? (
                 <>
                   <span className="new-lb-badge" />
@@ -174,9 +161,7 @@ export const ArtifactsPage: React.FC = () => {
           const isPercenrage =
             row.mainStatKey.endsWith("%") ||
             row.mainStatKey?.endsWith("Bonus") ||
-            ["Energy Recharge", "Crit RATE", "Crit DMG"].includes(
-              row.mainStatKey,
-            );
+            ["Energy Recharge", "Crit RATE", "Crit DMG"].includes(row.mainStatKey);
 
           const mainStatValue = isPercenrage
             ? Math.round(row.mainStatValue * 10) / 10
@@ -214,9 +199,7 @@ export const ArtifactsPage: React.FC = () => {
           return (
             <div
               key={normalizeText(key)}
-              className={`substat flex nowrap ${normalizeText(key)} ${
-                isCV ? "critvalue" : ""
-              }`}
+              className={`substat flex nowrap ${normalizeText(key)} ${isCV ? "critvalue" : ""}`}
             >
               <span className="mr-3">
                 <StatIcon name={key} />

@@ -1,1 +1,1 @@
-export * from './SubstatPriorityTable'
+export * from "./SubstatPriorityTable";

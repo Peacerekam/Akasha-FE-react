@@ -40,13 +40,7 @@ import {
   timeAgo,
   uidsToQuery,
 } from "../../../utils/helpers";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import axios, { AxiosRequestConfig } from "axios";
 import {
   faEyeSlash,
@@ -88,9 +82,7 @@ type AkashaProfileProps = {
   setRelevantProfiles: React.Dispatch<React.SetStateAction<any[]>>;
   setIsFetchingProfiles: React.Dispatch<React.SetStateAction<boolean>>;
   setResponseData: React.Dispatch<React.SetStateAction<ResponseData>>;
-  setEnkaErrorMessage: React.Dispatch<
-    React.SetStateAction<JSX.Element | undefined>
-  >;
+  setEnkaErrorMessage: React.Dispatch<React.SetStateAction<JSX.Element | undefined>>;
 };
 
 export const AkashaProfile: React.FC<AkashaProfileProps> = ({
@@ -101,8 +93,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   setIsFetchingProfiles,
   setResponseData,
 }) => {
-  const [showArtifactSettingsModal, setShowArtifactSettingsModal] =
-    useState(false);
+  const [showArtifactSettingsModal, setShowArtifactSettingsModal] = useState(false);
   const [showBuildSettingsModal, setShowBuildSettingsModal] = useState(false);
   const [enableRefreshBtn, setEnableRefreshBtn] = useState(false);
   const [enableBindBtn, setEnableBindBtn] = useState(false);
@@ -114,9 +105,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   const [enkaError, setEnkaError] = useState<TitleAndDescription>();
   // null = not fetched yet: keeps the parent's list (and the selector) as is
   // when switching to this profile type from another one
-  const [_relevantProfiles, _setRelevantProfiles] = useState<any[] | null>(
-    null,
-  );
+  const [_relevantProfiles, _setRelevantProfiles] = useState<any[] | null>(null);
   const [_isFetchingProfiles, _setIsFetchingProfiles] = useState(false);
   const [responseData, _setResponseData] = useState<ResponseData>({
     account: null,
@@ -130,22 +119,14 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   const { addTab, removeTab, lastProfiles } = useContext(LastProfilesContext);
   const { setTitle } = useContext(TitleContext);
   const { translate } = useContext(TranslationContext);
-  const {
-    isAuthenticated,
-    isBound,
-    fetchSessionData,
-    boundAccounts,
-    profileObject,
-  } = useContext(SessionDataContext);
+  const { isAuthenticated, isBound, fetchSessionData, boundAccounts, profileObject } =
+    useContext(SessionDataContext);
 
   const DEBUG_MODE = location.search?.includes("debug");
 
   const isCombined = uid?.startsWith("@");
 
-  const isAccountOwner = useMemo(
-    () => isBound(uid),
-    [uid, isAuthenticated, boundAccounts],
-  );
+  const isAccountOwner = useMemo(() => isBound(uid), [uid, isAuthenticated, boundAccounts]);
 
   const abortControllers = useMemo(
     () => ({
@@ -179,10 +160,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
       _setResponseData(data.data);
       handleAddNewTab(data.data);
 
-      if (
-        !data?.data?.account?.playerInfo?.nickname &&
-        !data?.data?.account?.playerInfo?.level
-      ) {
+      if (!data?.data?.account?.playerInfo?.nickname && !data?.data?.account?.playerInfo?.level) {
         await handleRefreshData();
       }
 
@@ -226,9 +204,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
     const { data } = await axios.get(relevantProfilesURL, opts);
     _setRelevantProfiles(data.data || []);
 
-    const defaultUID = data?.data?.find(
-      (x: any) => x?.defaultProfile,
-    )?.defaultProfile;
+    const defaultUID = data?.data?.find((x: any) => x?.defaultProfile)?.defaultProfile;
 
     return defaultUID;
   };
@@ -332,9 +308,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
                     icon={faRotateRight}
                     style={{ position: "relative", marginLeft: 5 }}
                   />
-                  {row.rerollNum > 1 && (
-                    <span className="reroll-text"> ×{row.rerollNum}</span>
-                  )}
+                  {row.rerollNum > 1 && <span className="reroll-text"> ×{row.rerollNum}</span>}
                 </>
               )}
             </span>
@@ -342,12 +316,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
 
           return (
             <div className="table-icon-text-pair">
-              <AssetFallback
-                alt=""
-                className="table-icon"
-                src={row.icon}
-                isArtifact
-              />{" "}
+              <AssetFallback alt="" className="table-icon" src={row.icon} isArtifact />{" "}
               {isNew ? (
                 <>
                   <span className="new-lb-badge" />
@@ -369,9 +338,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
           const isPercenrage =
             row.mainStatKey.endsWith("%") ||
             row.mainStatKey?.endsWith("Bonus") ||
-            ["Energy Recharge", "Crit RATE", "Crit DMG"].includes(
-              row.mainStatKey,
-            );
+            ["Energy Recharge", "Crit RATE", "Crit DMG"].includes(row.mainStatKey);
 
           const mainStatValue = isPercenrage
             ? Math.round(row.mainStatValue * 10) / 10
@@ -410,9 +377,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
           return (
             <div
               key={normalizeText(key)}
-              className={`substat flex nowrap ${normalizeText(key)} ${
-                isCV ? "critvalue" : ""
-              }`}
+              className={`substat flex nowrap ${normalizeText(key)} ${isCV ? "critvalue" : ""}`}
             >
               <span className="mr-3">
                 <StatIcon name={key} />
@@ -482,22 +447,14 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
 
           const _content =
             row.type !== "current" ? (
-              <ReplaceRowDataOnHover
-                data={characterName}
-                onHoverData={row.type}
-              />
+              <ReplaceRowDataOnHover data={characterName} onHoverData={row.type} />
             ) : (
               characterName
             );
 
           return (
             <div className={"table-icon-text-pair"} title={updatedAtLabel}>
-              <AssetFallback
-                alt=""
-                title={updatedAtLabel}
-                className="table-icon"
-                src={row.icon}
-              />
+              <AssetFallback alt="" title={updatedAtLabel} className="table-icon" src={row.icon} />
               {isNew ? (
                 <>
                   <span className="new-lb-badge" />
@@ -522,9 +479,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
 
           return (
             <div className="table-icon-text-pair c-badge-wrapper">
-              <div className={`c-badge c-${constellation}-badge`}>
-                C{constellation}
-              </div>
+              <div className={`c-badge c-${constellation}-badge`}>C{constellation}</div>
             </div>
           );
         },
@@ -536,12 +491,9 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
         sortable: true,
         sortField: "weapon.name",
         cell: (row) => {
-          const refinement =
-            (row.weapon.weaponInfo?.refinementLevel?.value ?? 0) + 1;
+          const refinement = (row.weapon.weaponInfo?.refinementLevel?.value ?? 0) + 1;
 
-          return (
-            <WeaponMiniDisplay icon={row.weapon.icon} refinement={refinement} />
-          );
+          return <WeaponMiniDisplay icon={row.weapon.icon} refinement={refinement} />;
         },
       },
       {
@@ -558,11 +510,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
         // width: adProvider === "playwire" ? "150px" : "170px",
         width: "150px",
         sortable: true,
-        sortFields: [
-          "critValue",
-          "stats.critRate.value",
-          "stats.critDamage.value",
-        ],
+        sortFields: ["critValue", "stats.critRate.value", "stats.critDamage.value"],
         cell: (row) => {
           return <CritRatio row={row} overrideCV={row.critValue} />;
         },
@@ -601,8 +549,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
           const _stat = relevantStats?.[i];
           if (!_stat) return <></>;
 
-          const isPercent =
-            _stat.name.includes("Bonus") || _stat.name === "Energy Recharge";
+          const isPercent = _stat.name.includes("Bonus") || _stat.name === "Energy Recharge";
 
           let _value = _stat.value !== null ? +_stat.value : _stat.value;
 
@@ -619,9 +566,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
           return (
             <div
               key={normalizeText(_stat.name)}
-              className={`character-stat flex nowrap ${normalizeText(
-                _stat.name.replace("%", ""),
-              )}`}
+              className={`character-stat flex nowrap ${normalizeText(_stat.name.replace("%", ""))}`}
             >
               <span className="mr-3">
                 <StatIcon name={_stat.name.replace("%", "")} />
@@ -661,11 +606,9 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
       setTipMessage(
         <div className="bind-message-wrapper hidden-showcase">
           <div className="bind-message">
-            {data?.data?.showcaseTip?.text
-              ?.split("\n")
-              ?.map((x: string, i: number) => (
-                <div className={i === 0 ? "" : "less-important"}>{x}</div>
-              ))}
+            {data?.data?.showcaseTip?.text?.split("\n")?.map((x: string, i: number) => (
+              <div className={i === 0 ? "" : "less-important"}>{x}</div>
+            ))}
             <img
               alt="Showcase tip"
               style={{ width: "calc(100% - 40px)", marginTop: 10 }}
@@ -739,10 +682,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
 
       const defaultBtnClassName = DISABLE_FLOATING_BUTTONS ? "disable-btn" : "";
 
-      const settingsBtnClassName = cssJoin([
-        "floating-button",
-        defaultBtnClassName,
-      ]);
+      const settingsBtnClassName = cssJoin(["floating-button", defaultBtnClassName]);
 
       const refreshBtnClassName = cssJoin([
         "floating-button",
@@ -801,11 +741,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
         !isAccountLocked && isAccountLoaded && refresh ? (
           <>
             {refreshTime && getTimestamp() > 0 ? (
-              <Timer
-                until={refreshTime}
-                label={"refresh cooldown:"}
-                onFinish={handleTimerFinish}
-              />
+              <Timer until={refreshTime} label={"refresh cooldown:"} onFinish={handleTimerFinish} />
             ) : (
               <LastUpdated
                 label="last update"
@@ -828,16 +764,12 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
           <>
             {showBindAccBtn && (
               <>
-                {bindTime ? (
-                  <Timer until={bindTime} onFinish={handleBindTimerFinish} />
-                ) : null}
+                {bindTime ? <Timer until={bindTime} onFinish={handleBindTimerFinish} /> : null}
                 <ConfirmTooltip
                   text="Do you want to bind this profile?"
                   onConfirm={bindAccount}
                   className={
-                    !enableBindBtn || DISABLE_FLOATING_BUTTONS
-                      ? "pointer-events-none"
-                      : ""
+                    !enableBindBtn || DISABLE_FLOATING_BUTTONS ? "pointer-events-none" : ""
                   }
                 >
                   <div
@@ -859,14 +791,10 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
             {showLockAccBtn && (
               <>
                 <ConfirmTooltip
-                  text={`Do you want to ${
-                    isAccountLocked ? "unlock" : "lock"
-                  } this profile?`}
+                  text={`Do you want to ${isAccountLocked ? "unlock" : "lock"} this profile?`}
                   onConfirm={toggleLockAccount}
                   className={
-                    !enableBindBtn || DISABLE_FLOATING_BUTTONS
-                      ? "pointer-events-none"
-                      : ""
+                    !enableBindBtn || DISABLE_FLOATING_BUTTONS ? "pointer-events-none" : ""
                   }
                 >
                   <div
@@ -874,10 +802,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
                     className={bindBtnClassName}
                     key={`lock-${uid}-${defaultBtnClassName}`}
                   >
-                    <FontAwesomeIcon
-                      icon={isAccountLocked ? faLockOpen : faLock}
-                      size="1x"
-                    />
+                    <FontAwesomeIcon icon={isAccountLocked ? faLockOpen : faLock} size="1x" />
                   </div>
                 </ConfirmTooltip>
               </>
@@ -891,11 +816,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
           className="floating-button enka-button"
           key={`enka-link-${uid}`}
         >
-          <a
-            target="_blank"
-            rel="noreferrer"
-            href={`https://enka.network/u/${uid}`}
-          />
+          <a target="_blank" rel="noreferrer" href={`https://enka.network/u/${uid}`} />
         </div>
       ) : null;
 
@@ -958,9 +879,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   );
 
   const relevantProfilesQuery = useMemo(() => {
-    const _uids = (_relevantProfiles || [])
-      .map((x) => x.uid)
-      .filter((x) => !x.startsWith("@"));
+    const _uids = (_relevantProfiles || []).map((x) => x.uid).filter((x) => !x.startsWith("@"));
     return uidsToQuery(_uids);
   }, [JSON.stringify(_relevantProfiles)]);
 
@@ -980,27 +899,22 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
           <div>
             Time left to bind the account:{" "}
             <span className="important-text">
-              <Timer
-                removeStyling
-                until={bindTime}
-                onFinish={() => setBindSecret("")}
-              />
+              <Timer removeStyling until={bindTime} onFinish={() => setBindSecret("")} />
             </span>
           </div>
           <div>
-            Your binding code is:{" "}
-            <span className="important-text">{bindSecret}</span>
+            Your binding code is: <span className="important-text">{bindSecret}</span>
           </div>
           <div className="less-important">
             Add binding code to your in-game signature and press refresh button.
           </div>
           <div className="less-important">
-            If you get "contains illegal characters" message then you can bypass
-            it by separating the code with spaces (e.g. "123 45").
+            If you get "contains illegal characters" message then you can bypass it by separating
+            the code with spaces (e.g. "123 45").
           </div>
           <div className="less-important">
-            Be aware it might take around 5 minutes for in-game changes to be
-            reflected on the profile page.
+            Be aware it might take around 5 minutes for in-game changes to be reflected on the
+            profile page.
           </div>
         </div>
       </div>
@@ -1019,11 +933,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
           </div>
           <div className="less-important enka-status-link">
             Enka.network API status can be checked{" "}
-            <a
-              href={`http://status.enka.network/`}
-              rel="noreferrer"
-              target="_blank"
-            >
+            <a href={`http://status.enka.network/`} rel="noreferrer" target="_blank">
               here
             </a>
             .
@@ -1057,10 +967,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   const isZy0x = uid === "603089931";
   const zy0xVid = (
     <div className="zy0x-lol">
-      <video
-        src={`${axios.defaults.baseURL}/public/xiao_nudes_lmao.mp4`}
-        controls
-      />
+      <video src={`${axios.defaults.baseURL}/public/xiao_nudes_lmao.mp4`} controls />
       <div>{":-)"}</div>
     </div>
   );
@@ -1089,19 +996,11 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
       <div id="content-container">
         <div className="flex">
           <div className={contentBlockClassNames} key={fetchCount}>
-            <StylizedContentBlock
-              variant="gradient"
-              revealCondition={!!responseData.account}
-            />
+            <StylizedContentBlock variant="gradient" revealCondition={!!responseData.account} />
             <div className="flex profile-header-wrapper">
               <div className="flex gap-10 profile-header">
                 {displayGenshinCard}
-                <div
-                  className={cssJoin([
-                    "profile-highlights",
-                    showcaseState ? "w-100" : "",
-                  ])}
-                >
+                <div className={cssJoin(["profile-highlights", showcaseState ? "w-100" : ""])}>
                   {responseData.account && (
                     <CalculationResultWidget
                       uid={uid}
@@ -1122,9 +1021,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
               {responseData?.account && <BuildPreview />}
 
               {responseData?.account &&
-                (DEBUG_MODE ||
-                  (["701464050", "mimee", "@mimee"].includes(uid || "") &&
-                    false)) && ( // @TODO: false :)
+                (DEBUG_MODE || (["701464050", "mimee", "@mimee"].includes(uid || "") && false)) && ( // @TODO: false :)
                   <ProfileCharts debug={DEBUG_MODE} />
                 )}
             </div>

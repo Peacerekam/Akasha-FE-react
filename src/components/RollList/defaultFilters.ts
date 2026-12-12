@@ -52,8 +52,8 @@ const OVERRIDE_RV_LIST: OverrideRV = {
   "Furina Vape": {
     lbs: [
       // vape
-      1000008910, 1000008911, 1000008912, 1000008913, 1000008914, 1000008915,
-      1000008916, 1000008917, 1000008918, 1000008919,
+      1000008910, 1000008911, 1000008912, 1000008913, 1000008914, 1000008915, 1000008916,
+      1000008917, 1000008918, 1000008919,
     ],
     rv: [CRate, CDMG, HP_, EM, ER],
   },
@@ -89,20 +89,17 @@ const OVERRIDE_RV_LIST: OverrideRV = {
   },
 };
 
-const overrideRvFilter: OverrideRVs = Object.keys(OVERRIDE_RV_LIST).reduce(
-  (acc, val) => {
-    const lbs = OVERRIDE_RV_LIST[val].lbs;
-    const rv = OVERRIDE_RV_LIST[val].rv;
-    if (!lbs || !rv) return acc;
+const overrideRvFilter: OverrideRVs = Object.keys(OVERRIDE_RV_LIST).reduce((acc, val) => {
+  const lbs = OVERRIDE_RV_LIST[val].lbs;
+  const rv = OVERRIDE_RV_LIST[val].rv;
+  if (!lbs || !rv) return acc;
 
-    for (const calcId of lbs) {
-      acc[calcId] = rv;
-    }
+  for (const calcId of lbs) {
+    acc[calcId] = rv;
+  }
 
-    return acc;
-  },
-  {} as OverrideRVs,
-);
+  return acc;
+}, {} as OverrideRVs);
 
 const ANEMO_RV_LIST: CharacterRVs = {
   Sayu: [CRate, CDMG, EM, ER],

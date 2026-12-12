@@ -64,9 +64,7 @@ const TalentDisplay: React.FC<TalentProps> = ({
         ])}
       >
         {talent?.level}
-        {isCrowned && (
-          <img alt="crown" className="crown-of-insight" src={CrownOfInsight} />
-        )}
+        {isCrowned && <img alt="crown" className="crown-of-insight" src={CrownOfInsight} />}
       </div>
     </div>
   );

@@ -39,12 +39,7 @@ type CharacterChipProps = {
   onRemove: () => void;
 };
 
-const CharacterChip: React.FC<CharacterChipProps> = ({
-  character,
-  nameOf,
-  onChange,
-  onRemove,
-}) => {
+const CharacterChip: React.FC<CharacterChipProps> = ({ character, nameOf, onChange, onRemove }) => {
   const { key, min, max } = character;
 
   const setMin = (value: string) => {
@@ -128,12 +123,7 @@ const CharacterSearch: React.FC<CharacterSearchProps> = ({
     // matches the key or the translated name
     return characterKeys
       .filter((key) => !exclude.includes(key))
-      .filter(
-        (key) =>
-          !q ||
-          normalize(key).includes(q) ||
-          normalize(nameOf(key)).includes(q),
-      )
+      .filter((key) => !q || normalize(key).includes(q) || normalize(nameOf(key)).includes(q))
       .slice(0, MAX_SUGGESTIONS);
   }, [characterKeys, exclude, query, nameOf]);
 
@@ -148,9 +138,7 @@ const CharacterSearch: React.FC<CharacterSearchProps> = ({
         type="text"
         value={query}
         disabled={disabled}
-        placeholder={
-          disabled ? `Up to ${MAX_CHARACTERS} characters` : "Add character..."
-        }
+        placeholder={disabled ? `Up to ${MAX_CHARACTERS} characters` : "Add character..."}
         onChange={(event) => {
           setQuery(event.target.value);
           setIsOpen(true);
@@ -188,11 +176,7 @@ type CostInputProps = {
 
 // applied on Enter or blur, so "1." while typing "1.5" doesn't refetch;
 // values the backend can't take go back to the last valid one
-const CostInput: React.FC<CostInputProps> = ({
-  value,
-  placeholder,
-  onChange,
-}) => {
+const CostInput: React.FC<CostInputProps> = ({ value, placeholder, onChange }) => {
   const [text, setText] = useState(value === undefined ? "" : `${value}`);
   useEffect(() => setText(value === undefined ? "" : `${value}`), [value]);
 
@@ -228,14 +212,7 @@ type CostRangeProps = {
   onChange: (filters: Partial<ClearsFilters>) => void;
 };
 
-const CostRange: React.FC<CostRangeProps> = ({
-  label,
-  title,
-  min,
-  max,
-  filters,
-  onChange,
-}) => (
+const CostRange: React.FC<CostRangeProps> = ({ label, title, min, max, filters, onChange }) => (
   <label title={title}>
     <span>{label}</span>
     <CostInput
@@ -294,17 +271,14 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
           id,
           label: `${i + 1}. ${bosses.bosses?.[id || ""]?.name || id}`,
         }))
-        .filter(
-          (option): option is { id: string; label: string } => !!option.id,
-        );
+        .filter((option): option is { id: string; label: string } => !!option.id);
     }
     return Object.entries(bosses.bosses || {})
       .map(([id, boss]) => ({ id, label: boss.name }))
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [bosses, scheduleId, mode]);
 
-  const setCharacters = (next: CharacterFilter[]) =>
-    onChange({ characters: next });
+  const setCharacters = (next: CharacterFilter[]) => onChange({ characters: next });
 
   const isDefault =
     mode === "solo" &&
@@ -340,9 +314,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
             value={difficulty ?? ""}
             onChange={(event) =>
               onChange({
-                difficulty: event.target.value
-                  ? +event.target.value
-                  : undefined,
+                difficulty: event.target.value ? +event.target.value : undefined,
               })
             }
           >
@@ -384,9 +356,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
           <span>Boss</span>
           <select
             value={bossId ?? ""}
-            onChange={(event) =>
-              onChange({ bossId: event.target.value || undefined })
-            }
+            onChange={(event) => onChange({ bossId: event.target.value || undefined })}
           >
             <option value="">All bosses</option>
             {bossOptions.map(({ id, label }) => (
@@ -411,9 +381,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
             key={character.key}
             character={character}
             nameOf={nameOf}
-            onChange={(next) =>
-              setCharacters(characters.map((c, j) => (j === i ? next : c)))
-            }
+            onChange={(next) => setCharacters(characters.map((c, j) => (j === i ? next : c)))}
             onRemove={() => setCharacters(characters.filter((_, j) => j !== i))}
           />
         ))}

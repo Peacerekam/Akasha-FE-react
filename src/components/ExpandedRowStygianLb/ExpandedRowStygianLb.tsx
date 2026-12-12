@@ -113,7 +113,7 @@ export const ExpandedRowStygianLb: React.FC<ExpandedRowStygianLbProps> = ({ row 
             uid={row.uid}
             onClose={() => setOpenedCharacter(undefined)}
           />,
-          document.body
+          document.body,
         )}
     </div>
   );

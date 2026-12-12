@@ -37,16 +37,11 @@ export const FiltersContainer = ({
 }: FiltersContainerProps) => {
   const [initialLoad, setInitialLoad] = useState(true);
   const [optionGroups, setOptionGroups] = useState<OptionsResponse>([]);
-  const [filtersArray, setFiltersArray] = useState<FilterOption[]>([
-    { name: "", value: "" },
-  ]);
+  const [filtersArray, setFiltersArray] = useState<FilterOption[]>([{ name: "", value: "" }]);
 
   const location = useLocation();
 
-  const fetchFilters = async (
-    fetchURL: string,
-    abortController: AbortController
-  ) => {
+  const fetchFilters = async (fetchURL: string, abortController: AbortController) => {
     const lsKeyFilters = "table-filters";
     const filtersLS = JSON.parse(localStorage.getItem(lsKeyFilters) ?? "{}");
 
@@ -124,7 +119,7 @@ export const FiltersContainer = ({
 
   const pills = useMemo(
     () => filtersArray.filter((f) => f.value !== ""),
-    [JSON.stringify(filtersArray)]
+    [JSON.stringify(filtersArray)],
   );
 
   return (

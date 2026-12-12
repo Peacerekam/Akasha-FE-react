@@ -1,1 +1,1 @@
-export * from './TableHoverElement'
+export * from "./TableHoverElement";

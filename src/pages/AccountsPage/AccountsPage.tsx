@@ -13,10 +13,7 @@ import {
   StylizedContentBlock,
   TheaterRankText,
 } from "../../components";
-import {
-  FETCH_ACCOUNTS_FILTERS_URL,
-  FETCH_ACCOUNTS_URL,
-} from "../../utils/helpers";
+import { FETCH_ACCOUNTS_FILTERS_URL, FETCH_ACCOUNTS_URL } from "../../utils/helpers";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import React, { useContext, useMemo } from "react";
 
@@ -37,8 +34,8 @@ const STYGIAN_WARNING = (
       This table does <b>NOT</b> show leaderboards or rankings!
     </div>
     <div>
-      Stygian Onslaught rankings can be seen on the <b>leaderboard page</b>{" "}
-      found <Link to={"/leaderboards/stygian"}>here</Link>.
+      Stygian Onslaught rankings can be seen on the <b>leaderboard page</b> found{" "}
+      <Link to={"/leaderboards/stygian"}>here</Link>.
     </div>
     <div>Click anywhere around this message to uncover the profiles table.</div>
   </div>
@@ -71,9 +68,7 @@ export const AccountsPage: React.FC = () => {
 
           return (
             <a
-              className={`row-link-element ${
-                isEnkaProfile ? "enka-profile" : ""
-              }`}
+              className={`row-link-element ${isEnkaProfile ? "enka-profile" : ""}`}
               onClick={(event) => {
                 event.preventDefault();
                 navigate(`/profile/${row.uid}`);
@@ -93,11 +88,7 @@ export const AccountsPage: React.FC = () => {
                     title={row.playerInfo.nickname}
                   />
                 ) : (
-                  <FontAwesomeIcon
-                    className="default-pfp-icon"
-                    icon={faUser}
-                    size="1x"
-                  />
+                  <FontAwesomeIcon className="default-pfp-icon" icon={faUser} size="1x" />
                 )}
               </div>
 
@@ -147,19 +138,14 @@ export const AccountsPage: React.FC = () => {
         sortable: true,
         sortField: "playerInfo.finishAchievementNum",
         cell: (row) => {
-          const finishAchievementNum =
-            Math.round(row.playerInfo?.finishAchievementNum) || 0;
+          const finishAchievementNum = Math.round(row.playerInfo?.finishAchievementNum) || 0;
 
           return (
             // <div>
             //   <AchievementsBadge count={finishAchievementNum} />
             // </div>
             <div style={{ display: "flex", gap: 3 }}>
-              <img
-                style={{ width: 20 }}
-                alt=""
-                src={Achievevement}
-              />
+              <img style={{ width: 20 }} alt="" src={Achievevement} />
               {finishAchievementNum}
             </div>
           );
@@ -218,16 +204,9 @@ export const AccountsPage: React.FC = () => {
           return (
             <span
               className="abyss-cell"
-              title={
-                translate("Characters at maximum Friendship Level") +
-                ` - ${count}`
-              }
+              title={translate("Characters at maximum Friendship Level") + ` - ${count}`}
             >
-              {count ? (
-                <img alt="F." width={16} height={16} src={FriendshipIcon} />
-              ) : (
-                ""
-              )}
+              {count ? <img alt="F." width={16} height={16} src={FriendshipIcon} /> : ""}
               {count || <span style={{ color: "gray" }}>-</span>}
             </span>
           );
@@ -240,12 +219,7 @@ export const AccountsPage: React.FC = () => {
         cell: (row) => {
           if (!row?.lastProfileUpdate) return <></>;
 
-          return (
-            <LastUpdated
-              lastProfileUpdate={row.lastProfileUpdate}
-              format="rawText"
-            />
-          );
+          return <LastUpdated lastProfileUpdate={row.lastProfileUpdate} format="rawText" />;
         },
       },
       // {
@@ -273,7 +247,7 @@ export const AccountsPage: React.FC = () => {
       //   },
       // },
     ],
-    [language, translate]
+    [language, translate],
   );
 
   const stygianSort = location.search.includes("playerInfo.stygianScore");

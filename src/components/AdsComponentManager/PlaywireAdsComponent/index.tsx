@@ -1,1 +1,1 @@
-export * from "./PlaywireAdsComponent"
+export * from "./PlaywireAdsComponent";

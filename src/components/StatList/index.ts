@@ -1,1 +1,1 @@
-export * from './StatList'
+export * from "./StatList";

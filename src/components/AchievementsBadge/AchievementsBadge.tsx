@@ -8,9 +8,7 @@ type AchievementsBadgeProps = {
   count?: number;
 };
 
-export const AchievementsBadge: React.FC<AchievementsBadgeProps> = ({
-  count,
-}) => {
+export const AchievementsBadge: React.FC<AchievementsBadgeProps> = ({ count }) => {
   const { translate } = useContext(TranslationContext);
   const roundedCount = Math.round(count || 0);
 

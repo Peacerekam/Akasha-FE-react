@@ -1,1 +1,1 @@
-export * from './AbyssRankText'
+export * from "./AbyssRankText";

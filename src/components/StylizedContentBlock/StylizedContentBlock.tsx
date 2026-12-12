@@ -3,10 +3,7 @@ import "./style.scss";
 import { cssJoin } from "../../utils/helpers";
 import { useMemo } from "react";
 
-type StylizedBlockTypes =
-  | "gradient"
-  | "gradient-reverse"
-  | "gradient-low-height";
+type StylizedBlockTypes = "gradient" | "gradient-reverse" | "gradient-low-height";
 
 type StylizedContentBlockProps = {
   variant?: StylizedBlockTypes;
@@ -26,7 +23,7 @@ export const StylizedContentBlock: React.FC<StylizedContentBlockProps> = ({
         "stylized-content-block-wrapper",
         revealCondition ? "reveal-anim" : "",
       ]),
-    [variant, revealCondition]
+    [variant, revealCondition],
   );
 
   const style = overrideImage

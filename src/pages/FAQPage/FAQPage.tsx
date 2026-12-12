@@ -1,10 +1,6 @@
 import "./style.scss";
 
-import {
-  AdsComponentManager,
-  StatIcon,
-  StylizedContentBlock,
-} from "../../components";
+import { AdsComponentManager, StatIcon, StylizedContentBlock } from "../../components";
 import React, { useCallback, useMemo, useState } from "react";
 
 import DomainBackground from "../../assets/images/Concept_Art_Liyue_Harbor.webp";
@@ -182,12 +178,7 @@ export const FAQPage: React.FC = () => {
                 When on akasha profile page, press the following button in the top right corner:
                   `}
                   />
-                  <FontAwesomeIcon
-                    style={{ margin: "0 5px" }}
-                    icon={faRotateRight}
-                    size="1x"
-                  />
-                  .
+                  <FontAwesomeIcon style={{ margin: "0 5px" }} icon={faRotateRight} size="1x" />.
                 </p>
                 <p>
                   <FAQHighlighter
@@ -270,11 +261,7 @@ export const FAQPage: React.FC = () => {
                   (see: `}
                   />
                   <i>
-                    <Link
-                      to={`?${new URLSearchParams([
-                        ["q", "How do I bind my account?"],
-                      ])}`}
-                    >
+                    <Link to={`?${new URLSearchParams([["q", "How do I bind my account?"]])}`}>
                       {/* onClick={() => setSearchTest("How do I bind my account")} */}
                       <FAQHighlighter
                         id={4}
@@ -324,10 +311,7 @@ export const FAQPage: React.FC = () => {
                   <i>
                     <Link
                       to={`?${new URLSearchParams([
-                        [
-                          "q",
-                          "How do I save/add more characters to my profile?",
-                        ],
+                        ["q", "How do I save/add more characters to my profile?"],
                       ])}`}
                     >
                       <FAQHighlighter
@@ -379,8 +363,7 @@ export const FAQPage: React.FC = () => {
       },
       {
         id: 6,
-        question:
-          "I can't see my character's ranking | There is no chart on the character card",
+        question: "I can't see my character's ranking | There is no chart on the character card",
         answer: (searchText: string) => (
           <div className="faq-grid">
             <div className="faq-split">
@@ -425,7 +408,7 @@ export const FAQPage: React.FC = () => {
         ),
       },
     ],
-    []
+    [],
   );
 
   return (
@@ -439,10 +422,7 @@ export const FAQPage: React.FC = () => {
             <div className="faq-main-header">
               <h1 className="the-faq">FAQ</h1>
               <h1>Frequently Asked Questions</h1>
-              <p>
-                You use the text input below to look up questions related to
-                Akasha System.
-              </p>
+              <p>You use the text input below to look up questions related to Akasha System.</p>
             </div>
 
             <FAQBrowser

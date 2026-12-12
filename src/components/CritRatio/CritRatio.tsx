@@ -13,13 +13,9 @@ export const CritRatio: React.FC<CritRatioProps> = ({ row, overrideCV }) => {
   const stats = row.stats;
   const offset = 0.000001;
 
-  const cr = stats.critRate?.value
-    ? (offset + stats.critRate?.value) * 100
-    : stats.critRate;
+  const cr = stats.critRate?.value ? (offset + stats.critRate?.value) * 100 : stats.critRate;
 
-  const cd = stats.critDamage?.value
-    ? (offset + stats.critDamage?.value) * 100
-    : stats.critDMG;
+  const cd = stats.critDamage?.value ? (offset + stats.critDamage?.value) * 100 : stats.critDMG;
 
   // const cv = 2 * cr + cd;
   const cv = offset + (stats.critValue || overrideCV || 0);

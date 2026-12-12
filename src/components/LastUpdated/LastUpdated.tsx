@@ -37,10 +37,7 @@ export const LastUpdated: React.FC<LastUpdatedProps> = ({
     const rtf1 = new Intl.RelativeTimeFormat(language, { style: "long" });
 
     const getRtf = (num: number, type: Intl.RelativeTimeFormatUnit) => {
-      const str = rtf1
-        .format(-num, type)
-        .replace(num.toString(), "<NUMBER>")
-        .split(" ");
+      const str = rtf1.format(-num, type).replace(num.toString(), "<NUMBER>").split(" ");
       return [num, str];
     };
 
@@ -79,7 +76,7 @@ export const LastUpdated: React.FC<LastUpdatedProps> = ({
 
   const isRawText = format === "rawText";
   const isoDate = new Date(+(lastProfileUpdate || 0)).toISOString();
-  
+
   return (
     <span
       title={formatDate(isoDate)}

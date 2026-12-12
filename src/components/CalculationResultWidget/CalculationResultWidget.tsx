@@ -27,9 +27,7 @@ type CalculationResultWidgetProps = {
   // setIsShowcaseExpandable?: (isExpandable: boolean) => void;
 };
 
-export const CalculationResultWidget: React.FC<
-  CalculationResultWidgetProps
-> = ({
+export const CalculationResultWidget: React.FC<CalculationResultWidgetProps> = ({
   uid,
   uids,
   noLinks = false,
@@ -51,10 +49,7 @@ export const CalculationResultWidget: React.FC<
     return md5;
   }, [location.search]);
 
-  const fetchCalcData = async (
-    uid: string,
-    abortController?: AbortController,
-  ) => {
+  const fetchCalcData = async (uid: string, abortController?: AbortController) => {
     const _uid = uid?.startsWith("@") ? uid.slice(1) : uid;
     const fetchURL = `/api/getCalculationsForUser/${_uid}`;
     const opts: AxiosRequestConfig<any> = {
@@ -89,10 +84,7 @@ export const CalculationResultWidget: React.FC<
 
       // "does it have any valid rankings in it?"
       for (const build of data) {
-        if (
-          build.calculations?.fit?.ranking ||
-          build.calculations?.best?.ranking
-        ) {
+        if (build.calculations?.fit?.ranking || build.calculations?.best?.ranking) {
           return;
         }
       }
@@ -205,8 +197,7 @@ export const CalculationResultWidget: React.FC<
       resultsArray
         .filter((c) => !!c.outOf && !c.hidden)
         .map((calc: any, index: number) => {
-          const { name, ranking, outOf, weapon, short, id, variant, priority } =
-            calc;
+          const { name, ranking, outOf, weapon, short, id, variant, priority } = calc;
           const shortName = variant?.displayName || short || "---";
           const leaveOnlyNumbersRegex = /\D+/g;
           const _ranking = +(ranking + "")?.replace(leaveOnlyNumbersRegex, "");
@@ -227,21 +218,18 @@ export const CalculationResultWidget: React.FC<
               break;
             case 1:
               weaponMatchClass = "almost-matching-weapon";
-              weaponMatchString =
-                "Leaderboard weapon has the same substat as equipped weapon";
+              weaponMatchString = "Leaderboard weapon has the same substat as equipped weapon";
               break;
             case 0:
               weaponMatchClass = "mismatching-weapon";
-              weaponMatchString =
-                "Leaderboard weapon does not match equipped weapon";
+              weaponMatchString = "Leaderboard weapon does not match equipped weapon";
               break;
           }
 
           const _percentage = getTopRanking(_ranking, outOf);
           const _top = ranking ? `top ${_percentage || "?"}%` : "";
 
-          const displayRank =
-            ranking > 99_999 ? toShortThousands(ranking) : ranking;
+          const displayRank = ranking > 99_999 ? toShortThousands(ranking) : ranking;
 
           return (
             <div
@@ -267,19 +255,13 @@ export const CalculationResultWidget: React.FC<
               >
                 <>
                   {!isNiche && isNew && <span className="new-lb-badge" />}
-                  {isNiche && !isNew && (
-                    <span className="new-lb-badge is-niche" />
-                  )}
-                  {isNiche && isNew && (
-                    <span className="new-lb-badge is-niche" />
-                  )}
+                  {isNiche && !isNew && <span className="new-lb-badge is-niche" />}
+                  {isNiche && isNew && <span className="new-lb-badge is-niche" />}
                   <a
                     title={`${weaponMatchString}\n${calc.name} - ${
                       weapon.name
                     } R${weapon?.refinement || 1}`}
-                    className={`highlight-tile ${
-                      noLinks ? "pointer-events-none" : ""
-                    }`}
+                    className={`highlight-tile ${noLinks ? "pointer-events-none" : ""}`}
                     onClick={(event) => {
                       event.preventDefault();
                       const suffix = isNiche ? `&calcId=${id}` : "";
@@ -300,22 +282,15 @@ export const CalculationResultWidget: React.FC<
                           {variant?.displayName ? (
                             <div className="highlight-tile-pill stacked">
                               <div className="stacked-top">{short}</div>
-                              <div className="stacked-bottom">
-                                {variant?.displayName}
-                              </div>
+                              <div className="stacked-bottom">{variant?.displayName}</div>
                             </div>
                           ) : (
-                            <div className="highlight-tile-pill">
-                              {shortName}
-                            </div>
+                            <div className="highlight-tile-pill">{shortName}</div>
                           )}
                         </>
                       )}
                       <div className="flex">
-                        <AssetFallback
-                          className="table-icon"
-                          src={calc.characterIcon}
-                        />
+                        <AssetFallback className="table-icon" src={calc.characterIcon} />
                         <WeaponMiniDisplay
                           icon={weapon.icon}
                           refinement={weapon?.refinement || 1}
@@ -333,9 +308,7 @@ export const CalculationResultWidget: React.FC<
                           <div>{_top}</div>
                           <span>
                             {displayRank ?? "---"}
-                            <span className="opacity-5">
-                              /{toShortThousands(outOf) ?? "---"}
-                            </span>
+                            <span className="opacity-5">/{toShortThousands(outOf) ?? "---"}</span>
                           </span>
                         </>
                       )}
@@ -379,10 +352,7 @@ export const CalculationResultWidget: React.FC<
           <PerfectScrollbar>
             <div
               translate="no"
-              className={cssJoin([
-                "highlight-tile-container",
-                expanded ? "expanded-showcase" : "",
-              ])}
+              className={cssJoin(["highlight-tile-container", expanded ? "expanded-showcase" : ""])}
             >
               {tilesList}
             </div>

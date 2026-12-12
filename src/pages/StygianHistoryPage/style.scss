@@ -130,9 +130,9 @@ $sh-bright: #5f97a5;
       flex: 1;
       text-wrap: nowrap;
       min-width: 100px;
-      border-radius: 0px !important;  
+      border-radius: 0px !important;
       background: rgba(0, 0, 0, 0.3) !important;
-        font-weight: 600 !important;
+      font-weight: 600 !important;
 
       &:hover {
         background: rgba(0, 0, 0, 0.493) !important;
@@ -140,10 +140,14 @@ $sh-bright: #5f97a5;
 
       &.active {
         background: rgba(112, 129, 129, 0.55) !important;
-        box-shadow: rgba(255, 165, 0, 0.6) 0 0 0 1px, rgba(0, 0, 0, 0.24) 0px 3px 8px;
+        box-shadow:
+          rgba(255, 165, 0, 0.6) 0 0 0 1px,
+          rgba(0, 0, 0, 0.24) 0px 3px 8px;
 
         @at-root .patreon-profile .sh-tabs button.active {
-          box-shadow: rgba(0, 255, 255, 0.6) 0 0 0 1px, rgba(0, 0, 0, 0.24) 0px 3px 8px;
+          box-shadow:
+            rgba(0, 255, 255, 0.6) 0 0 0 1px,
+            rgba(0, 0, 0, 0.24) 0px 3px 8px;
         }
       }
     }
@@ -422,8 +426,8 @@ $sh-bright: #5f97a5;
     align-items: center;
     padding: 10px 18px;
     font-size: 18px;
-    font-weight: 600;  
-    
+    font-weight: 600;
+
     // background: linear-gradient(90deg, #426a7466, #395b6459);
     background: rgba(112, 129, 129, 0.35);
   }
@@ -649,10 +653,10 @@ $sh-bright: #5f97a5;
       font-size: 14px;
       border-radius: 3px;
       font-family: "GenshinFont";
-      
+
       height: 20px;
       width: 20px;
-      
+
       display: flex;
       justify-content: center;
       align-items: center;
@@ -1206,7 +1210,7 @@ $sh-bright: #5f97a5;
       &.dire {
         color: $sh-red;
       }
-      
+
       b {
         display: block;
         font-size: 18px;
@@ -1579,10 +1583,9 @@ $sh-bright: #5f97a5;
 
     @media (max-width: 1100px) {
       @media (orientation: portrait) {
-
-          width: 100dvw;
-          height: 100dvh;  
-          max-height: 100dvh !important;
+        width: 100dvw;
+        height: 100dvh;
+        max-height: 100dvh !important;
       }
     }
   }
@@ -1804,7 +1807,7 @@ $sh-bright: #5f97a5;
   .sh-gear-artifact {
     position: relative;
 
-    .compact-artifact  {
+    .compact-artifact {
       font-size: 16px;
     }
 

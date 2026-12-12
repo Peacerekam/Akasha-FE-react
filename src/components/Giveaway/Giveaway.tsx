@@ -47,16 +47,14 @@ export const Giveaway: React.FC<GiveawayProps> = ({ TEST_MODE = false }) => {
   const [winnersList, setWinnersList] = useState<Winner[]>([]);
   const [participated, setParticipated] = useState(false);
   const { isMobile } = useContext(AdProviderContext);
-  const { isAuthenticated, boundAccounts, sessionFetched } =
-    useContext(SessionDataContext);
+  const { isAuthenticated, boundAccounts, sessionFetched } = useContext(SessionDataContext);
 
   const location = useLocation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const isBound = boundAccounts.length > 0;
 
   const canParticipate =
-    TEST_MODE ||
-    (giveawayInfo?.participated ? false : isAuthenticated && isBound);
+    TEST_MODE || (giveawayInfo?.participated ? false : isAuthenticated && isBound);
 
   const getHeaders = (): AxiosRequestConfig<any> => {
     return {
@@ -66,9 +64,7 @@ export const Giveaway: React.FC<GiveawayProps> = ({ TEST_MODE = false }) => {
     };
   };
 
-  const relevantUID = boundAccounts.find(
-    (acc) => acc?.discord?.id || acc?.patreon?.id
-  )?.uid;
+  const relevantUID = boundAccounts.find((acc) => acc?.discord?.id || acc?.patreon?.id)?.uid;
 
   const handleParticipate = async () => {
     if (!canParticipate || participated) return;
@@ -158,30 +154,20 @@ export const Giveaway: React.FC<GiveawayProps> = ({ TEST_MODE = false }) => {
           <div className="giveaway-container show-winners">
             {/* <div className="block-highlight w-100 flex">  */}
 
-            <img
-              alt="Welkin Moon"
-              className="welkin-girl"
-              src={WelkinMoon}
-              width={150}
-            />
+            <img alt="Welkin Moon" className="welkin-girl" src={WelkinMoon} width={150} />
             <div className="show-winners-child">
               <h2>Welkin Moon giveaway is over</h2>
               <div>
-                Congratulations to the winners, you will be contacted soon
-                through <FontAwesomeIcon icon={faDiscord} size="1x" />
+                Congratulations to the winners, you will be contacted soon through{" "}
+                <FontAwesomeIcon icon={faDiscord} size="1x" />
                 Discord or <FontAwesomeIcon icon={faPatreon} size="1x" />
                 Patreon.
               </div>
-              <div>
-                If you didn't win, you can look forward to future giveaways!
-              </div>
+              <div>If you didn't win, you can look forward to future giveaways!</div>
               <div className="winners">
                 <span>Past {winnersList.length} winners: </span>
                 {winnersList.map((x, i) => (
-                  <span
-                    key={x.uid}
-                    className={x.isRequestedUID ? "highlight" : ""}
-                  >
+                  <span key={x.uid} className={x.isRequestedUID ? "highlight" : ""}>
                     {x.uid}
                     {i !== winnersList.length - 1 ? ", " : ""}
                   </span>
@@ -284,35 +270,21 @@ export const Giveaway: React.FC<GiveawayProps> = ({ TEST_MODE = false }) => {
             ) : (
               <div>
                 <ol>
-                  <li
-                    className={
-                      TEST_MODE || isAuthenticated ? "strike-through" : ""
-                    }
-                  >
+                  <li className={TEST_MODE || isAuthenticated ? "strike-through" : ""}>
                     <div>
-                      Authenticate with{" "}
-                      <FontAwesomeIcon icon={faDiscord} size="1x" /> Discord or{" "}
+                      Authenticate with <FontAwesomeIcon icon={faDiscord} size="1x" /> Discord or{" "}
                       <FontAwesomeIcon icon={faPatreon} size="1x" /> Patreon.
                     </div>
                   </li>
-                  <li
-                    className={
-                      TEST_MODE || isBound ? "strike-through clickable" : ""
-                    }
-                  >
+                  <li className={TEST_MODE || isBound ? "strike-through clickable" : ""}>
                     <div>
-                      Bind <FontAwesomeIcon icon={faKey} size="1x" /> your
-                      Akasha profile.
+                      Bind <FontAwesomeIcon icon={faKey} size="1x" /> your Akasha profile.
                     </div>
                   </li>
                   <li>
                     <div>
                       Confirm participation by{" "}
-                      <span
-                        className={
-                          canParticipate ? "enabled-btn" : "disabled-btn"
-                        }
-                      >
+                      <span className={canParticipate ? "enabled-btn" : "disabled-btn"}>
                         clicking here
                       </span>
                       .
@@ -324,17 +296,15 @@ export const Giveaway: React.FC<GiveawayProps> = ({ TEST_MODE = false }) => {
 
             <div className="disclaimers">
               <div>
-                Only one entry per profile. Current participants:{" "}
-                <b>{giveawayInfo.count}</b>.
+                Only one entry per profile. Current participants: <b>{giveawayInfo.count}</b>.
               </div>
               <div>
                 <b>
                   {wCount} winner{wCount === 1 ? "" : "s"}
                 </b>{" "}
-                will be selected randomly. If you're in Akasha Discord or
-                Patreon member you will be contacted shortly after the giveaway
-                ends, if contact cannot be established then Welkin Moon will be
-                given automatically through{" "}
+                will be selected randomly. If you're in Akasha Discord or Patreon member you will be
+                contacted shortly after the giveaway ends, if contact cannot be established then
+                Welkin Moon will be given automatically through{" "}
                 <a href={LOOTBAR_URL} target="_blank" rel="noreferrer">
                   Lootbar.gg
                 </a>

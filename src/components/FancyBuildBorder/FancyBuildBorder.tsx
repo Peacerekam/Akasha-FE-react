@@ -28,25 +28,18 @@ export const FancyBuildBorder: React.FC<FancyBuildBorderProps> = ({
 
   const cv = rowData?.critValue || 0;
 
-  const patreonHasCustomNamecard =
-    patreonObj?.active && rowData?.customNamecard;
+  const patreonHasCustomNamecard = patreonObj?.active && rowData?.customNamecard;
 
   const _customNamecard = encodeURIComponent(rowData?.customNamecard);
   const customNamecard = patreonHasCustomNamecard
     ? `${axios.defaults.baseURL}/public/namecards/${_customNamecard}`
     : null;
 
-  const namecardIcon = rowData?.nameCardLink
-    ?.split("/")
-    .slice(-1)[0]
-    .split(".")[0];
+  const namecardIcon = rowData?.nameCardLink?.split("/").slice(-1)[0].split(".")[0];
   const upscaledNamecardBg = `${axios.defaults.baseURL}/public/genshin_namecards/1280/${namecardIcon}.jpg`;
 
   const backgroundImage =
-    overwriteBackground ||
-    customNamecard ||
-    upscaledNamecardBg ||
-    rowData?.nameCardLink;
+    overwriteBackground || customNamecard || upscaledNamecardBg || rowData?.nameCardLink;
 
   const charCvColor = getCharacterCvColor(cv);
 

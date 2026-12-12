@@ -39,7 +39,7 @@ export const FAQBrowser: React.FC<FAQBrowserProps> = ({
       const newURL = text ? `?${new URLSearchParams([["q", text]])}` : "";
       navigate(newURL, { replace: true });
     }, 300),
-    []
+    [],
   );
 
   useEffect(() => {
@@ -50,9 +50,7 @@ export const FAQBrowser: React.FC<FAQBrowserProps> = ({
       clearWordHits();
       setSearchText(val);
 
-      document
-        .querySelector(".faq-browser")
-        ?.scrollIntoView({ behavior: "smooth" });
+      document.querySelector(".faq-browser")?.scrollIntoView({ behavior: "smooth" });
     });
   }, [location.search]);
 
@@ -72,10 +70,10 @@ export const FAQBrowser: React.FC<FAQBrowserProps> = ({
         return wordHits[a.id] > wordHits[b.id]
           ? -1
           : wordHits[a.id] === wordHits[b.id]
-          ? a.id > b.id
-            ? -1
-            : 1
-          : 1;
+            ? a.id > b.id
+              ? -1
+              : 1
+            : 1;
       })
       .map((entry) => {
         const _answer = entry.answer(searchText); // @TODO ?

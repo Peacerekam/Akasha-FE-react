@@ -17,9 +17,7 @@ type AdsComponentManagerProps = VenatusAdsComponentProps &
   GoogleAdsComponentProps &
   PlaywireAdsComponentProps;
 
-export const AdsComponentManager: React.FC<AdsComponentManagerProps> = (
-  props
-) => {
+export const AdsComponentManager: React.FC<AdsComponentManagerProps> = (props) => {
   const { profileObject } = useContext(SessionDataContext);
   const { adProvider, adsDisabled } = useContext(AdProviderContext);
 

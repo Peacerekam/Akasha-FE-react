@@ -9,14 +9,7 @@ import {
   setGradientFromImage,
   toTalentProps,
 } from "./cardHelpers";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { STAT_NAMES, fixCritValue, roundToFixed } from "../../utils/substats";
 import { TalentDisplay, travelerIds } from "./TalentDisplay";
 import {
@@ -96,9 +89,7 @@ type CharacterCardProps = {
   invalidateCache?: (md5?: string) => void;
 };
 
-type MouseOrTouchEvent =
-  | React.MouseEvent<HTMLDivElement>
-  | React.TouchEvent<HTMLDivElement>;
+type MouseOrTouchEvent = React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>;
 
 type OpenDownloadingFalse = "opening" | "downloading" | false;
 type VerticalOrHorizontal = "vertical" | "horizontal" | "";
@@ -138,8 +129,7 @@ const compressPNG = async (
       const imageHeight = img.height;
 
       const canvasScale =
-        Math.max(canvasWidth / imageWidth, canvasHeight / imageHeight) *
-        qualityFactor;
+        Math.max(canvasWidth / imageWidth, canvasHeight / imageHeight) * qualityFactor;
 
       // Finding the new width and height based on the scale factor
       const newWidth = imageWidth * canvasScale;
@@ -168,9 +158,7 @@ const compressPNG = async (
 
 const getCoordsFromEvent = (event: MouseOrTouchEvent) => {
   const isMouseEvent = "clientX" in event;
-  const coords = isMouseEvent
-    ? event
-    : event?.touches?.[0] || event?.changedTouches?.[0];
+  const coords = isMouseEvent ? event : event?.touches?.[0] || event?.changedTouches?.[0];
 
   const x = coords.clientX || 0;
   const y = coords.clientY || 0;
@@ -384,7 +372,7 @@ const GACHA_CHAR_OFFESET: GachaCharOffsets = {
   Valeriy: {
     x: 23,
     y: 0,
-  }
+  },
 };
 
 export const CharacterCard: React.FC<CharacterCardProps> = ({
@@ -433,14 +421,10 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   const { translate, language } = useContext(TranslationContext);
   const { contentWidth, isMobile } = useContext(AdProviderContext);
   const { metric, customRvFilter, getTopRanking } = useContext(SettingsContext);
-  const { profileObject, isAuthenticated, boundAccounts, isBound } =
-    useContext(SessionDataContext);
+  const { profileObject, isAuthenticated, boundAccounts, isBound } = useContext(SessionDataContext);
 
   const { uid } = useParams();
-  const isAccountOwner = useMemo(
-    () => isBound(uid),
-    [uid, isAuthenticated, boundAccounts],
-  );
+  const isAccountOwner = useMemo(() => isBound(uid), [uid, isAuthenticated, boundAccounts]);
 
   const {
     displayBuildName,
@@ -457,9 +441,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     setWeaponSkin,
   } = useCardSettings();
 
-  const [_adaptiveBgColor, _setAdaptiveBgColor] = useState(
-    !!row.adaptiveBg || !!adaptiveBgColor,
-  );
+  const [_adaptiveBgColor, _setAdaptiveBgColor] = useState(!!row.adaptiveBg || !!adaptiveBgColor);
 
   useEffect(() => {
     if (customCardPic || adaptiveBgColor === undefined) return;
@@ -478,8 +460,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   const buildId = `${row.md5}`;
   const calculations = _calculations.calculations;
   const chartsData = _calculations.chartsData;
-  const showPicSaveButton =
-    profileObject?.isEnkaPatreon || profileObject?.isPatreon;
+  const showPicSaveButton = profileObject?.isEnkaPatreon || profileObject?.isPatreon;
 
   const charImgUrl = toEnkaUrl(
     _calculations.chartsData?.assets?.gachaIcon,
@@ -540,9 +521,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     const output =
       textMap[_statName] ||
       (_statName.endsWith("DamageBonus")
-        ? `${_statName[0].toUpperCase()}${_statName
-            .slice(1, _statName.length)
-            .replace("DamageBonus", " DMG")}`
+        ? `${_statName[0].toUpperCase()}${_statName.slice(1, _statName.length).replace("DamageBonus", " DMG")}`
         : _statName);
 
     return translate(output);
@@ -617,11 +596,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   useEffect(() => {
     if (initialized) return;
 
-    if (
-      !backgroundPictureRef.current ||
-      !canvasRef.current ||
-      !canvasRef_2.current
-    ) {
+    if (!backgroundPictureRef.current || !canvasRef.current || !canvasRef_2.current) {
       return;
     }
 
@@ -642,9 +617,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
 
     const paintMode = pastedImage
       ? false
-      : !customCardPic &&
-        !uploadPictureInputRef?.current?.files?.[0] &&
-        "gacha";
+      : !customCardPic && !uploadPictureInputRef?.current?.files?.[0] && "gacha";
     const coldStart = true;
 
     const maybePaintImageToCanvas = async (i = 0) => {
@@ -665,9 +638,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         setCompressedImage(compressedImage || backgroundPictureRef.current.src);
 
         setPicLoaded(
-          !!uploadPictureInputRef?.current?.files?.[0] ||
-            !compressedImage ||
-            pastedImage,
+          !!uploadPictureInputRef?.current?.files?.[0] || !compressedImage || pastedImage,
         );
       } catch (err) {
         // second time's a charm
@@ -694,9 +665,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   ]);
 
   const calculationIds = useMemo(() => {
-    let preSort = Object.keys(calculations ?? []).filter(
-      (c: any) => !calculations[c].hidden,
-    );
+    let preSort = Object.keys(calculations ?? []).filter((c: any) => !calculations[c].hidden);
 
     const searchQuery = location.search;
     const query = new URLSearchParams(searchQuery);
@@ -715,13 +684,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       const _aRank = ("" + _a.ranking)?.replace("~", "");
       const _bRank = ("" + _b.ranking)?.replace("~", "");
 
-      const _aVal = _aRank.startsWith("(")
-        ? _aRank.slice(1, _aRank.length - 1)
-        : _aRank;
+      const _aVal = _aRank.startsWith("(") ? _aRank.slice(1, _aRank.length - 1) : _aRank;
 
-      const _bVal = _bRank.startsWith("(")
-        ? _bRank.slice(1, _bRank.length - 1)
-        : _bRank;
+      const _bVal = _bRank.startsWith("(") ? _bRank.slice(1, _bRank.length - 1) : _bRank;
 
       const topA_ = +_aVal / _a.outOf;
       const topB_ = +_bVal / _b.outOf;
@@ -820,8 +785,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         })
         .slice(0, 5);
 
-      const lowestDmg =
-        sorted.length > 1 ? +sorted[sorted.length - 1].value : 0;
+      const lowestDmg = sorted.length > 1 ? +sorted[sorted.length - 1].value : 0;
 
       const relevantDamageTypes = sorted.filter((a: any) => {
         const roundedA = +(a.value || 0).toFixed(2);
@@ -844,10 +808,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       const getMeaningfulValues = (x: any) => {
         // const isZero = 0 === x.calculatedVal && 0 === x.avg;
         const isNearZero =
-          x.avg >= 0 &&
-          x.avg <= 0.001 &&
-          x.calculatedVal >= 0 &&
-          x.calculatedVal <= 0.001;
+          x.avg >= 0 && x.avg <= 0.001 && x.calculatedVal >= 0 && x.calculatedVal <= 0.001;
         return !isNearZero;
       };
 
@@ -856,12 +817,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           const calcStat = calcStatVals(statName);
 
           const relevantCalc = calcOverride || calculations[calculationId];
-          const calculatedVal = calcStat.value(
-            relevantCalc?.stats?.[calcStat.key],
-          );
+          const calculatedVal = calcStat.value(relevantCalc?.stats?.[calcStat.key]);
 
-          const calcStatPercentage =
-            calculatedVal / chartData.avgStats[statName];
+          const calcStatPercentage = calculatedVal / chartData.avgStats[statName];
 
           const getExtragrated = (weight: number) => {
             const _a =
@@ -918,8 +876,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         .filter(getMeaningfulValues);
 
       const neutralWhiteColor = "rgba(255, 255, 255, 0.35)";
-      const elementColor =
-        ELEMENT_TO_COLOR[chartsData?.characterMetadata?.element];
+      const elementColor = ELEMENT_TO_COLOR[chartsData?.characterMetadata?.element];
 
       const data = {
         labels: percentagesArray.map((x) => x.statName),
@@ -1018,9 +975,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         const padNum = wordLen < 8 ? 9 - wordLen : 0;
         const padding = " ".repeat(padNum);
 
-        return index > arrLenBy2
-          ? `${padding}${translatedWord}`
-          : `${translatedWord}${padding}`;
+        return index > arrLenBy2 ? `${padding}${translatedWord}` : `${translatedWord}${padding}`;
       };
 
       scales.r.pointLabels.font.size = 9 * hardcodedScale;
@@ -1048,14 +1003,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         </div>
       );
     },
-    [
-      row,
-      calculations,
-      chartsData,
-      filteredLeaderboards,
-      generating,
-      translate,
-    ],
+    [row, calculations, chartsData, filteredLeaderboards, generating, translate],
   );
 
   const hasLeaderboardsColumn =
@@ -1145,8 +1093,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 height={30} // test
               />
               <span>
-                {short}{" "}
-                {variant?.displayName?.replace("C6", "").replace("C2", "")}
+                {short} {variant?.displayName?.replace("C6", "").replace("C2", "")}
               </span>
             </span>
           );
@@ -1173,10 +1120,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
             <div key={id}>
               <div>{displayCharts(thisChartData, id)}</div>
               <div className="under-chart">
-                <TeammatesCompact
-                  teammates={calc.teammates}
-                  scale={1.7 * hardcodedScale}
-                />
+                <TeammatesCompact teammates={calc.teammates} scale={1.7 * hardcodedScale} />
                 <span className="under-chart-badges">
                   <div className="mobile-fix w-100">
                     <div className="mobile-fix">
@@ -1193,15 +1137,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         })}
       </div>
     );
-  }, [
-    row,
-    privacyFlag,
-    chartsData,
-    filteredLeaderboards,
-    generating,
-    translate,
-    getTopRanking,
-  ]);
+  }, [row, privacyFlag, chartsData, filteredLeaderboards, generating, translate, getTopRanking]);
 
   const reorderedArtifacts = useMemo(
     () => getArtifactsInOrder(artifacts, true),
@@ -1314,21 +1250,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
             const namecardHeight = canvasPixelDensity * 572;
             const yOffset = -(namecardHeight - bgHeight);
 
-            backgroundCtx!.drawImage(
-              elementalOrNamecardBgImg,
-              0,
-              yOffset,
-              bgWidth,
-              namecardHeight,
-            );
+            backgroundCtx!.drawImage(elementalOrNamecardBgImg, 0, yOffset, bgWidth, namecardHeight);
           } else {
-            backgroundCtx!.drawImage(
-              elementalOrNamecardBgImg,
-              0,
-              0,
-              bgWidth,
-              bgHeight,
-            );
+            backgroundCtx!.drawImage(elementalOrNamecardBgImg, 0, 0, bgWidth, bgHeight);
           }
         } catch (err) {
           console.log(err);
@@ -1391,14 +1315,12 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       // height   1024
 
       const _canvasWidth = mode === "gacha" ? canvasWidth * 1.55 : canvasWidth;
-      const _canvasHeight =
-        mode === "gacha" ? canvasHeight * 1.55 : canvasHeight;
+      const _canvasHeight = mode === "gacha" ? canvasHeight * 1.55 : canvasHeight;
 
       // get the scale
       // it is the min of the 2 ratios
       const canvasScale =
-        Math.max(_canvasWidth / imageWidth, _canvasHeight / imageHeight) *
-        zoomLevel;
+        Math.max(_canvasWidth / imageWidth, _canvasHeight / imageHeight) * zoomLevel;
 
       // Finding the new width and height based on the scale factor
       const newWidth = imageWidth * canvasScale;
@@ -1540,9 +1462,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
 
       // Create gradient
       const gradientCoords = [0, 0, 0, bgHeight] as const;
-      const adaptiveGradient_1 = backgroundCtx!.createLinearGradient(
-        ...gradientCoords,
-      );
+      const adaptiveGradient_1 = backgroundCtx!.createLinearGradient(...gradientCoords);
 
       const gradientSteps = 2;
 
@@ -1561,19 +1481,14 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         );
       };
 
-      const solidGradientColors = setGradientFromImageDefault(
-        adaptiveGradient_1,
-        "ff",
-      );
+      const solidGradientColors = setGradientFromImageDefault(adaptiveGradient_1, "ff");
 
       backgroundCtx!.globalCompositeOperation = "color";
       backgroundCtx!.fillStyle = adaptiveGradient_1;
       backgroundCtx!.fillRect(0, 0, bgWidth, bgHeight);
 
       // Create gradient
-      const adaptiveGradient_2 = backgroundCtx!.createLinearGradient(
-        ...gradientCoords,
-      );
+      const adaptiveGradient_2 = backgroundCtx!.createLinearGradient(...gradientCoords);
 
       // "multiply"
       // "overlay"
@@ -1584,10 +1499,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       // "hue"
       // "color"
 
-      const nonSolidGradientColors = setGradientFromImageDefault(
-        adaptiveGradient_2,
-        "55",
-      );
+      const nonSolidGradientColors = setGradientFromImageDefault(adaptiveGradient_2, "55");
 
       setAdaptiveColors([solidGradientColors, nonSolidGradientColors]);
 
@@ -1643,12 +1555,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         reader.addEventListener(
           "load",
           async () => {
-            const dataURL = await compressPNG(
-              reader.result + "",
-              canvasWidth,
-              canvasHeight,
-              2,
-            );
+            const dataURL = await compressPNG(reader.result + "", canvasWidth, canvasHeight, 2);
 
             setDragOffset(null);
             setZoomLevel(1);
@@ -1684,9 +1591,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
 
     const paintMode = pastedImage
       ? false
-      : !customCardPic &&
-        !uploadPictureInputRef?.current?.files?.[0] &&
-        "gacha";
+      : !customCardPic && !uploadPictureInputRef?.current?.files?.[0] && "gacha";
 
     const onContainerMouseDown = (event: MouseOrTouchEvent) => {
       if (toggleConfigure !== "card") return;
@@ -1838,11 +1743,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
             onError={(err) => {
               if (!backgroundPictureRef?.current) return;
               if (backgroundPictureRef.current.src.includes("enka")) {
-                const fallbackURL = toEnkaUrl(
-                  chartsData?.assets?.gachaIcon,
-                  APRIL_FOOLS,
-                  true,
-                );
+                const fallbackURL = toEnkaUrl(chartsData?.assets?.gachaIcon, APRIL_FOOLS, true);
                 backgroundPictureRef.current.src = fallbackURL;
                 setCompressedImage(fallbackURL);
                 setUseFallback(true);
@@ -1890,8 +1791,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     const weaponMainstatIsPercentage = isPercent(weaponMainstatName);
 
     const weaponName = translate(row.weapon.name);
-    const refinementValue =
-      (row.weapon.weaponInfo?.refinementLevel?.value ?? 0) + 1;
+    const refinementValue = (row.weapon.weaponInfo?.refinementLevel?.value ?? 0) + 1;
 
     const statIconSize = 16;
 
@@ -1932,15 +1832,11 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
             <div className="weapon-name">{weaponName}</div>
             <div className="weapon-stats lighter-color">
               <div className="weapon-stat-with-icon">
-                <StatIcon sizeOverride={statIconSize} name="ATK" />{" "}
-                <span>{weaponBaseAttack}</span>
+                <StatIcon sizeOverride={statIconSize} name="ATK" /> <span>{weaponBaseAttack}</span>
               </div>
               {weaponMainstat?.value && (
                 <div className="weapon-stat-with-icon">
-                  <StatIcon
-                    sizeOverride={statIconSize}
-                    name={weaponMainstatName}
-                  />{" "}
+                  <StatIcon sizeOverride={statIconSize} name={weaponMainstatName} />{" "}
                   <span>
                     {weaponMainstat?.value}
                     {weaponMainstatIsPercentage ? "%" : ""}
@@ -1980,10 +1876,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       if (!c) {
         return {
           label: (
-            <span
-              style={{ marginLeft: 5 }}
-              className="react-select-custom-option"
-            >
+            <span style={{ marginLeft: 5 }} className="react-select-custom-option">
               Don't show any ranking
             </span>
           ),
@@ -1997,21 +1890,15 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       const leaveOnlyNumbersRegex = /\D+/g;
       const _ranking = +(c.ranking + "")?.replace(leaveOnlyNumbersRegex, "");
 
-      const _top = c.ranking
-        ? `${getTopRanking(_ranking, c.outOf) || "?"}%`
-        : "";
+      const _top = c.ranking ? `${getTopRanking(_ranking, c.outOf) || "?"}%` : "";
 
-      const shorterName =
-        c.name.length > 85 ? `${c.name.slice(0, 82)}...` : c.name;
+      const shorterName = c.name.length > 85 ? `${c.name.slice(0, 82)}...` : c.name;
 
       const label = (
         <>
           <span className="react-select-custom-option">
             <span className="for-dropdown">
-              <WeaponMiniDisplay
-                icon={c.weapon.icon}
-                refinement={c.weapon.refinement}
-              />
+              <WeaponMiniDisplay icon={c.weapon.icon} refinement={c.weapon.refinement} />
               <div
                 style={{
                   width: 150,
@@ -2023,10 +1910,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 {translate(c.weapon.name)}
               </div>
               <div style={{ width: 80 }}>top {_top}</div>
-              {c.variant?.displayName
-                ? `(${c.variant?.displayName}) `
-                : ""}{" "}
-              {shorterName}
+              {c.variant?.displayName ? `(${c.variant?.displayName}) ` : ""} {shorterName}
             </span>
             <span className="for-pills">
               <AssetFallback alt="" src={c.weapon.icon} />
@@ -2071,24 +1955,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   );
 
   const cardOverlay = useMemo(() => {
-    const talentNAProps = toTalentProps(
-      row,
-      ["normalAttacks", "normalAttack"],
-      chartsData,
-      0,
-    );
-    const talentSkillProps = toTalentProps(
-      row,
-      ["elementalSkill"],
-      chartsData,
-      1,
-    );
-    const talentBurstProps = toTalentProps(
-      row,
-      ["elementalBurst"],
-      chartsData,
-      2,
-    );
+    const talentNAProps = toTalentProps(row, ["normalAttacks", "normalAttack"], chartsData, 0);
+    const talentSkillProps = toTalentProps(row, ["elementalSkill"], chartsData, 1);
+    const talentBurstProps = toTalentProps(row, ["elementalBurst"], chartsData, 2);
 
     return (
       <>
@@ -2100,9 +1969,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 : translate(row.name, getGenderFromIcon(row.icon))
               : translate(row.name, getGenderFromIcon(row.icon))}
           </div>
-          {!privacyFlag && (
-            <div className="character-nickname">{row.owner.nickname}</div>
-          )}
+          {!privacyFlag && <div className="character-nickname">{row.owner.nickname}</div>}
         </div>
         {/* 
           <div className="character-title">{chartsData?.characterMetadata?.title}</div>
@@ -2112,11 +1979,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           {translate("Lv.")} {row.propMap.level.val}
           <span className="opacity-5">/</span>
           <span className="opacity-5">
-            {ascensionToLevel(
-              row.propMap.ascension.val,
-              "character",
-              row.propMap.level.val,
-            )}
+            {ascensionToLevel(row.propMap.ascension.val, "character", row.propMap.level.val)}
           </span>
         </div>
         <div className="character-friendship">
@@ -2159,11 +2022,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 >
                   {!isActivated && (
                     <span className="const-locked">
-                      <FontAwesomeIcon
-                        className="lock-icon"
-                        icon={faLock}
-                        size="1x"
-                      />
+                      <FontAwesomeIcon className="lock-icon" icon={faLock} size="1x" />
                     </span>
                   )}
                   {constImg ? (
@@ -2199,22 +2058,12 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         </div>
       </>
     );
-  }, [
-    row,
-    chartsData,
-    privacyFlag,
-    displayBuildName,
-    toggleConfigure,
-    translate,
-    elementKey,
-  ]);
+  }, [row, chartsData, privacyFlag, displayBuildName, toggleConfigure, translate, elementKey]);
 
   const cardOverlayWrapper = useMemo(() => {
     const paintMode = pastedImage
       ? false
-      : !customCardPic &&
-        !uploadPictureInputRef?.current?.files?.[0] &&
-        "gacha";
+      : !customCardPic && !uploadPictureInputRef?.current?.files?.[0] && "gacha";
     const zoomIncrement = 1.05;
     const arrowSize = 2;
 
@@ -2379,10 +2228,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     });
   }, [filteredLeaderboards, calcOptions]);
 
-  const handleGenerateAndDownload = async (
-    mode: "download" | "open",
-    event: any,
-  ) => {
+  const handleGenerateAndDownload = async (mode: "download" | "open", event: any) => {
     const cardNode = document.getElementById(buildId);
     if (!cardNode) return;
 
@@ -2400,9 +2246,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           // transform?: string
         ) => {
           element.querySelectorAll(selector).forEach((el: any) => {
-            el.style.transform = isNaN(+transform)
-              ? transform
-              : `translateY(${transform}px)`;
+            el.style.transform = isNaN(+transform) ? transform : `translateY(${transform}px)`;
           });
         };
 
@@ -2428,9 +2272,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
 
         elementsToOffset.forEach((x: any) => offsetElementBy(x[0], x[1]));
 
-        document
-          .querySelector(".weapon-skin-container")
-          ?.classList.add("no-anim");
+        document.querySelector(".weapon-skin-container")?.classList.add("no-anim");
 
         // old - unused
         // offsetElementBy(".compact-artifact-crit-value > span", -2);
@@ -2552,9 +2394,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           if (zoomLevel === 1 && compressedImage) {
             const paintMode = pastedImage
               ? false
-              : !customCardPic &&
-                !uploadPictureInputRef?.current?.files?.[0] &&
-                "gacha";
+              : !customCardPic && !uploadPictureInputRef?.current?.files?.[0] && "gacha";
 
             paintImageToCanvas(compressedImage, paintMode, false, null, true);
           }
@@ -2643,9 +2483,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   };
 
   const displayName =
-    row.type === "current"
-      ? translate(row.name, getGenderFromIcon(row.icon))
-      : row.type;
+    row.type === "current" ? translate(row.name, getGenderFromIcon(row.icon)) : row.type;
 
   const manageBuildDiv =
     toggleConfigure === "build" ? (
@@ -2665,10 +2503,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
             />
           </div>
           <div>
-            <label
-              className="card-select-label"
-              htmlFor={`${buildId}-visibility`}
-            >
+            <label className="card-select-label" htmlFor={`${buildId}-visibility`}>
               Build visibility
             </label>
 
@@ -2676,20 +2511,12 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
               id={`${buildId}-visibility`}
               title="Toggle build visibility"
               onClick={() => handleToggleBuildVisibility(row)}
-              className={cssJoin([
-                "regular-btn",
-                row.isHidden ? "opacity-5" : "",
-              ])}
+              className={cssJoin(["regular-btn", row.isHidden ? "opacity-5" : ""])}
             >
-              <FontAwesomeIcon
-                icon={row.isHidden ? faEyeSlash : faEye}
-                size="1x"
-              />
+              <FontAwesomeIcon icon={row.isHidden ? faEyeSlash : faEye} size="1x" />
             </button>
             <span className="manage-build-explain">
-              {row.isHidden
-                ? "This build is currently hidden"
-                : "This build is currently public"}
+              {row.isHidden ? "This build is currently hidden" : "This build is currently public"}
             </span>
           </div>
           <div>
@@ -2703,11 +2530,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
               text={`Delete "${displayName}"?`}
               onConfirm={() => handleDeleteBuild(row)}
             >
-              <button
-                id={`${buildId}-delete`}
-                className="remove-btn"
-                title="Delete build"
-              >
+              <button id={`${buildId}-delete`} className="remove-btn" title="Delete build">
                 <FontAwesomeIcon icon={faTrash} size="1x" />
               </button>
             </ConfirmTooltip>
@@ -2724,11 +2547,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   const configureImgDiv =
     toggleConfigure === "card" ? (
       <div className="expanded-row toggle-config">
-        <div
-          className={`card-select-wrapper ${
-            calcOptions.length === 0 ? "no-calcs" : ""
-          }`}
-        >
+        <div className={`card-select-wrapper ${calcOptions.length === 0 ? "no-calcs" : ""}`}>
           <label className="card-select-label">Highlighted ranking</label>
           <div className="card-select ">
             <div className="react-select-calcs-wrapper">
@@ -2742,9 +2561,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 menuPlacement="auto"
                 getOptionValue={(option: any) => option.rawLabel}
                 placeholder={
-                  calcOptions.length === 0
-                    ? "No leaderboards available"
-                    : "Choose leaderboards"
+                  calcOptions.length === 0 ? "No leaderboards available" : "Choose leaderboards"
                 }
                 value={selectedOptions?.[0]}
                 defaultValue={selectedOptions?.[0]}
@@ -2757,7 +2574,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           </div>
         </div>
         <div className="card-checkboxes">
-          <div  style={{ opacity: row?.weaponSkinId ? 1 : 0.3 }}>
+          <div style={{ opacity: row?.weaponSkinId ? 1 : 0.3 }}>
             <label htmlFor={`${buildId}-ws`}>Display weapon skin</label>
             <input
               id={`${buildId}-ws`}
@@ -2822,15 +2639,10 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     );
 
   const updatedAtLabel =
-    (row?.lastBuildUpdate || 0) < 1000
-      ? ""
-      : `${timeAgo(row?.lastBuildUpdate)}`;
+    (row?.lastBuildUpdate || 0) < 1000 ? "" : `${timeAgo(row?.lastBuildUpdate)}`;
 
   return (
-    <div
-      className="flex expanded-row relative mb-0 scale-factor-source"
-      style={wrapperStyle}
-    >
+    <div className="flex expanded-row relative mb-0 scale-factor-source" style={wrapperStyle}>
       <PreviewModal
         isOpen={showPreviewModal}
         toggleModal={handleToggleModal}
@@ -2839,13 +2651,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         // dataURL={imagePreviewBlob}
       />
       <div className="card-wrapper-height-fix">
-        <div
-          id={buildId}
-          className={cssJoin([
-            "card-wrapper relative",
-            DEBUG_MODE ? "debug" : "",
-          ])}
-        >
+        <div id={buildId} className={cssJoin(["card-wrapper relative", DEBUG_MODE ? "debug" : ""])}>
           <div className="html-to-image-target" translate="no">
             <div className={cardContainerClassNames} style={cardStyle}>
               {cardOverlayWrapper}
@@ -2893,14 +2699,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 </>
               ) : (
                 <button
-                  className={cssJoin([
-                    "dl-button",
-                    generating ? "opacity-5" : "",
-                  ])}
+                  className={cssJoin(["dl-button", generating ? "opacity-5" : ""])}
                   disabled={generating ? true : false}
-                  onClick={(event) =>
-                    handleGenerateAndDownload("download", event)
-                  }
+                  onClick={(event) => handleGenerateAndDownload("download", event)}
                 >
                   <FontAwesomeIcon
                     className="filter-icon hoverable-icon"
@@ -2917,10 +2718,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 </>
               ) : (
                 <button
-                  className={cssJoin([
-                    "dl-button",
-                    generating ? "opacity-5" : "",
-                  ])}
+                  className={cssJoin(["dl-button", generating ? "opacity-5" : ""])}
                   disabled={generating ? true : false}
                   onClick={(event) => handleGenerateAndDownload("open", event)}
                 >
@@ -2936,9 +2734,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
               <button
                 className={toggleConfigure === "card" ? "toggled-conf-btn" : ""}
                 onClick={() => {
-                  setToggleConfigure((prev) =>
-                    prev !== "card" ? "card" : null,
-                  );
+                  setToggleConfigure((prev) => (prev !== "card" ? "card" : null));
                 }}
               >
                 <FontAwesomeIcon
@@ -2953,13 +2749,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
               {isAccountOwner && (
                 <button
                   disabled={!!profileObject.disableDbUpdates}
-                  className={
-                    toggleConfigure === "build" ? "toggled-conf-btn" : ""
-                  }
+                  className={toggleConfigure === "build" ? "toggled-conf-btn" : ""}
                   onClick={() => {
-                    setToggleConfigure((prev) =>
-                      prev !== "build" ? "build" : null,
-                    );
+                    setToggleConfigure((prev) => (prev !== "build" ? "build" : null));
                   }}
                 >
                   <FontAwesomeIcon
@@ -2979,15 +2771,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                   <>
                     {picLoaded && (
                       <button
-                        disabled={
-                          !showPicSaveButton || !!profileObject.disableDbUpdates
-                        }
+                        disabled={!showPicSaveButton || !!profileObject.disableDbUpdates}
                         onClick={() => handleCardPicUpload(false)}
-                        title={
-                          showPicSaveButton
-                            ? "Images must be SFW"
-                            : "Patreon only feature"
-                        }
+                        title={showPicSaveButton ? "Images must be SFW" : "Patreon only feature"}
                       >
                         <FontAwesomeIcon
                           className="filter-icon hoverable-icon"
@@ -2997,10 +2783,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                         />
                         Upload image to Akasha
                         <span>
-                          Note:{" "}
-                          {showPicSaveButton
-                            ? "images must be SFW"
-                            : "Patreon only feature"}
+                          Note: {showPicSaveButton ? "images must be SFW" : "Patreon only feature"}
                         </span>
                       </button>
                     )}
@@ -3011,10 +2794,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                         onConfirm={() => handleCardPicUpload(true)}
                       >
                         <button
-                          disabled={
-                            !showPicSaveButton ||
-                            !!profileObject.disableDbUpdates
-                          }
+                          disabled={!showPicSaveButton || !!profileObject.disableDbUpdates}
                           className="remove-btn"
                         >
                           <FontAwesomeIcon

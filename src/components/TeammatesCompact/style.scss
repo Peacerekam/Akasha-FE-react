@@ -160,7 +160,7 @@
         height: calc(var(--teammate-scale) * 12px);
         background-size: 120%;
         object-fit: contain;
-        
+
         // filter: drop-shadow(0 0 2px black);
         // border-radius: 100%;
         // border-color: var(--teammate-rarity);
@@ -185,7 +185,8 @@
       display: flex;
       justify-content: center;
 
-      text-shadow: 0 0 calc(var(--teammate-scale) * 2px) black,
+      text-shadow:
+        0 0 calc(var(--teammate-scale) * 2px) black,
         0 0 calc(var(--teammate-scale) * 5px) black,
         0 0 calc(var(--teammate-scale) * 5px) black,
         0 0 calc(var(--teammate-scale) * 5px) black;

@@ -26,10 +26,7 @@ export const ArtifactSettingsModal: React.FC<ProfileSettingsModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<any>(<></>);
 
-  const fetchArtifactsData = async (
-    uid: string,
-    abortController?: AbortController
-  ) => {
+  const fetchArtifactsData = async (uid: string, abortController?: AbortController) => {
     const _uid = encodeURIComponent(uid);
     const fetchURL = `/api/artifactsByUid/${_uid}`;
     const opts: AxiosRequestConfig<any> = {
@@ -207,10 +204,7 @@ export const ArtifactSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                   text={`Delete all unequipped aritfacts?`}
                   onConfirm={() => handleDeleteAllArtifacts()}
                 >
-                  <button
-                    className="remove-btn"
-                    title="Delete all unequipped artifacts"
-                  >
+                  <button className="remove-btn" title="Delete all unequipped artifacts">
                     <FontAwesomeIcon icon={faTrash} size="1x" />
                   </button>
                 </ConfirmTooltip>
@@ -229,15 +223,12 @@ export const ArtifactSettingsModal: React.FC<ProfileSettingsModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleCloseModal = (
-    event: React.MouseEvent<HTMLElement>,
-    allowChildren = false
-  ) => {
+  const handleCloseModal = (event: React.MouseEvent<HTMLElement>, allowChildren = false) => {
     if (!allowChildren && event.target !== event.currentTarget) return;
     toggleModal(event);
     setSearchText("");
     revertModalBodyStyle();
-    
+
     if (isDirty) {
       parentRefetchData();
       setIsDirty(false);
@@ -247,10 +238,7 @@ export const ArtifactSettingsModal: React.FC<ProfileSettingsModalProps> = ({
   const modalHeader = (
     <div className="modal-header">
       <span className="modal-title">Artifact settings</span>
-      <button
-        className="close-btn"
-        onClick={(event) => handleCloseModal(event, true)}
-      >
+      <button className="close-btn" onClick={(event) => handleCloseModal(event, true)}>
         <FontAwesomeIcon className="filter-icon" icon={faX} size="1x" />
       </button>
     </div>

@@ -1,1 +1,1 @@
-export * from './NavbarTabs'
+export * from "./NavbarTabs";

@@ -9,15 +9,7 @@ import {
 
 import axios from "axios";
 
-export const DIFFICULTY_NAMES = [
-  "",
-  "Normal",
-  "Advancing",
-  "Hard",
-  "Menacing",
-  "Fearless",
-  "Dire",
-];
+export const DIFFICULTY_NAMES = ["", "Normal", "Advancing", "Hard", "Menacing", "Fearless", "Dire"];
 
 export const BATTLE_TIME_LIMIT = 120; // seconds
 
@@ -84,10 +76,7 @@ export const versionPillClass = (version?: string) => {
 };
 
 // "2026-09-22 10:00:00" -> "2026/9", falls back to the clear date
-export const getSeasonMonth = (
-  bosses: StygianBossesData | undefined,
-  run: Rotation
-) => {
+export const getSeasonMonth = (bosses: StygianBossesData | undefined, run: Rotation) => {
   const date = bosses?.stages?.[run.scheduleId]?.start || run.clearedAt || "";
   const match = date.match(/^(\d{4})-(\d{2})/);
   return match ? `${match[1]}/${+match[2]}` : "?";
@@ -108,10 +97,12 @@ const LUNARIS_LEYLINE = "https://api.lunaris.moe/data/assets/leyline/";
 const LEYLINE_PREFIX = "UI_Img_LeyLineChallenge_";
 const MONSTER_PREFIX = "UI_MonsterIcon_";
 
-export const getBossIconUrls = (boss?: {
-  icon?: string | null;
-  monsterIcon?: string | null;
-} | null) => {
+export const getBossIconUrls = (
+  boss?: {
+    icon?: string | null;
+    monsterIcon?: string | null;
+  } | null,
+) => {
   const urls: string[] = [];
   if (boss?.monsterIcon) urls.push(`${YATTA_MONSTER}${boss.monsterIcon}.png`);
 
@@ -197,10 +188,7 @@ export type CharacterUsage = {
 export const getCharacterUsage = (runs: StygianRun[], includeEminence = false) => {
   const usage: Record<string, CharacterUsage> = {};
 
-  const getSeason = (
-    character: CharacterUsage["character"],
-    run: StygianRun
-  ) => {
+  const getSeason = (character: CharacterUsage["character"], run: StygianRun) => {
     if (!usage[character.key]) {
       usage[character.key] = { character, seasons: new Map() };
     }
@@ -331,7 +319,7 @@ export const getBossClears = (runs: StygianRun[]): BossClears[] => {
       (a, b) =>
         b.run.difficulty - a.run.difficulty ||
         a.battle.battleTime - b.battle.battleTime ||
-        b.run.scheduleId - a.run.scheduleId
+        b.run.scheduleId - a.run.scheduleId,
     );
     return { ...group, fights, best: fights[0] };
   });

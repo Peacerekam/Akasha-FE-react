@@ -34,7 +34,7 @@ export const ConfirmInput: React.FC<ConfirmInputProps> = ({
       if (event.target === inputRef.current) return;
       setIsOpen(false);
     },
-    [inputRef]
+    [inputRef],
   );
 
   const handleConfirm = () => {
@@ -43,11 +43,9 @@ export const ConfirmInput: React.FC<ConfirmInputProps> = ({
     const isDmgOrHealingBonus = sort?.endsWith("Bonus.value");
     const isCritOrEr =
       sort &&
-      [
-        "stats.critRate.value",
-        "stats.critDamage.value",
-        "stats.energyRecharge.value",
-      ].includes(sort);
+      ["stats.critRate.value", "stats.critDamage.value", "stats.energyRecharge.value"].includes(
+        sort,
+      );
 
     const needsNormalizing = isCritOrEr || isDmgOrHealingBonus;
 
@@ -77,9 +75,7 @@ export const ConfirmInput: React.FC<ConfirmInputProps> = ({
   }, []);
 
   const handleSetValue = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = event.target.value
-      .replace(/[^0-9.]/g, "")
-      .replace(/(\..*)\./g, "$1");
+    const newValue = event.target.value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1");
 
     setValue(newValue);
   };
@@ -105,10 +101,7 @@ export const ConfirmInput: React.FC<ConfirmInputProps> = ({
                 }
               }}
             />
-            <div
-              className="flex confirm-buttons"
-              style={{ justifyContent: "space-between" }}
-            >
+            <div className="flex confirm-buttons" style={{ justifyContent: "space-between" }}>
               <div onClick={handleConfirm} title="Confirm">
                 <FontAwesomeIcon icon={faCheck} size="1x" />
               </div>

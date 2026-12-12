@@ -32,12 +32,7 @@ export const useCardSettings = (): CardSettings => {
   useEffect(() => {
     const savedObj = JSON.parse(localStorage.getItem(lsKey) ?? "{}");
 
-    const setIfDifferent = (
-      setFunc: any,
-      key: string,
-      value: any,
-      defaultValue: any = false,
-    ) => {
+    const setIfDifferent = (setFunc: any, key: string, value: any, defaultValue: any = false) => {
       if (savedObj[key] === false) {
         setFunc(false);
       } else {
@@ -45,12 +40,7 @@ export const useCardSettings = (): CardSettings => {
       }
     };
 
-    setIfDifferent(
-      setDisplayBuildName,
-      "displayBuildName",
-      displayBuildName,
-      true,
-    );
+    setIfDifferent(setDisplayBuildName, "displayBuildName", displayBuildName, true);
     setIfDifferent(setSimplifyColors, "simplifyColors", simplifyColors);
     setIfDifferent(setAdaptiveBgColor, "adaptiveBgColor", adaptiveBgColor);
     setIfDifferent(setNamecardBg, "namecardBg", namecardBg);
@@ -85,14 +75,7 @@ export const useCardSettings = (): CardSettings => {
 
     const newObj = { ...oldObj };
     localStorage.setItem(lsKey, JSON.stringify(newObj));
-  }, [
-    displayBuildName,
-    simplifyColors,
-    adaptiveBgColor,
-    namecardBg,
-    privacyFlag,
-    weaponSkin,
-  ]);
+  }, [displayBuildName, simplifyColors, adaptiveBgColor, namecardBg, privacyFlag, weaponSkin]);
 
   return {
     displayBuildName,

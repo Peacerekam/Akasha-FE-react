@@ -60,13 +60,10 @@ export const NUM_TO_ROMAN: any = {
   7: "VI",
 };
 
-export const STYGIAN_DIFF_TO_ICON = [1, 2, 3, 4, 5, 6, 7].reduce(
-  (acc, diff) => {
-    acc[diff] = toEnkaUrl(`UI_LeyLineChallenge_Medal_${diff}`);
-    return acc;
-  },
-  {} as any
-);
+export const STYGIAN_DIFF_TO_ICON = [1, 2, 3, 4, 5, 6, 7].reduce((acc, diff) => {
+  acc[diff] = toEnkaUrl(`UI_LeyLineChallenge_Medal_${diff}`);
+  return acc;
+}, {} as any);
 
 type StygianRankTextProps = {
   row?: any;
@@ -104,12 +101,13 @@ export const StygianRankText: React.FC<StygianRankTextProps> = ({
   const susLevel = row?.susLevel || 0;
   const isSuspicious = susLevel > 0;
 
-  const stygianTop = stygianRanking && stygianOutOf 
-    ? ` - top ${getTopRanking(stygianRanking, stygianOutOf)}% (${stygianRanking}/${stygianOutOf})` 
-    : ""
+  const stygianTop =
+    stygianRanking && stygianOutOf
+      ? ` - top ${getTopRanking(stygianRanking, stygianOutOf)}% (${stygianRanking}/${stygianOutOf})`
+      : "";
 
   const title = `${isSuspicious ? "SUSPICIOUS CLEAR - " : ""}${translate(
-    "Stygian Onslaught"
+    "Stygian Onslaught",
   )} ${diffRoman} - ${diffText}: ${seconds}s${
     useReplaceRowDataOnHover ? ` (${stygianScore?.toFixed(0)} score)` : ""
   }${stygianTop}`;
@@ -155,13 +153,7 @@ export const StygianRankText: React.FC<StygianRankTextProps> = ({
             />
           ) : (
             <>
-              <img
-                className="abyss-star"
-                width={16}
-                height={16}
-                alt={diffRoman}
-                src={icon}
-              />{" "}
+              <img className="abyss-star" width={16} height={16} alt={diffRoman} src={icon} />{" "}
               {seconds}s
             </>
           )}

@@ -3,13 +3,7 @@ import React, { createContext, useEffect, useMemo, useState } from "react";
 import Ramp from "../../components/AdsComponentManager/PlaywireAdsComponent/Ramp";
 import { useLocation } from "react-router-dom";
 
-type AdProviders =
-  | null
-  | "google"
-  | "venatus"
-  | "playwire"
-  | "snigel"
-  | "publift";
+type AdProviders = null | "google" | "venatus" | "playwire" | "snigel" | "publift";
 
 type AdProviderContextType = {
   adProvider: AdProviders;
@@ -40,16 +34,12 @@ const AdProviderContext = createContext(defaultValue);
 const PLAYWIRE_PUBLISHER_ID = "1025066";
 const PLAYWIRE_WEBSITE_ID = "74554";
 
-const AdProviderContextProvider: React.FC<{ children: any }> = ({
-  children,
-}) => {
+const AdProviderContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [adsDisabled, setAdsDisabled] = useState(false);
   const [adProvider, setAdProvider] = useState<AdProviders>(null);
   const [width, setWidth] = useState<number>(window.innerWidth);
   const [contentWidth, _setContentWidth] = useState<number>(1100);
-  const [_preventContentShrinking, _setPreventContentShrinking] = useState<
-    string[]
-  >([]);
+  const [_preventContentShrinking, _setPreventContentShrinking] = useState<string[]>([]);
 
   const location = useLocation();
 
@@ -107,8 +97,7 @@ const AdProviderContextProvider: React.FC<{ children: any }> = ({
 
     if (adProvider === "publift") {
       try {
-        const fusetag =
-          (window as any).fusetag || ((window as any).fusetag = { que: [] });
+        const fusetag = (window as any).fusetag || ((window as any).fusetag = { que: [] });
 
         fusetag.que.push(function () {
           fusetag.pageInit({
@@ -136,12 +125,10 @@ const AdProviderContextProvider: React.FC<{ children: any }> = ({
       if ((window as any)?.ramp) {
         const adUnits = (window as any)?.ramp?.getUnits?.();
         if (!adUnits || adUnits?.length === 0) return;
-        
+
         console.log(
-          `%c[navigation] window.ramp.destroyUnits(["${adUnits.join(
-            `", "`
-          )}"])`,
-          "color: red;"
+          `%c[navigation] window.ramp.destroyUnits(["${adUnits.join(`", "`)}"])`,
+          "color: red;",
         );
         (window as any)?.ramp?.destroyUnits?.(adUnits);
         (window as any)?.ramp?.destroyCornerAdVideo?.();
@@ -185,7 +172,7 @@ const AdProviderContextProvider: React.FC<{ children: any }> = ({
 
   const sidebarOffset = useMemo(
     () => (adProvider === "publift" ? width / 2 + contentWidth / 2 + 10 : 0),
-    [adProvider, width, contentWidth]
+    [adProvider, width, contentWidth],
   );
 
   return (
@@ -193,10 +180,7 @@ const AdProviderContextProvider: React.FC<{ children: any }> = ({
       {adProvider === "playwire" && (
         <>
           {/* Only load this component once, at the top most level of your app */}
-          <Ramp
-            PUB_ID={PLAYWIRE_PUBLISHER_ID}
-            WEBSITE_ID={PLAYWIRE_WEBSITE_ID}
-          />
+          <Ramp PUB_ID={PLAYWIRE_PUBLISHER_ID} WEBSITE_ID={PLAYWIRE_WEBSITE_ID} />
         </>
       )}
       {children}
@@ -211,16 +195,8 @@ const AdProviderContextProvider: React.FC<{ children: any }> = ({
         <>
           {/* <!-- GAM 71161633/AKSHA_akashacv/sidebar_lhs --> */}
           {/* <!-- GAM 71161633/AKSHA_akashacv/sidebar_rhs --> */}
-          <div
-            id="sidebar_lhs"
-            data-fuse="sidebar_lhs"
-            style={{ right: sidebarOffset }}
-          />
-          <div
-            id="sidebar_rhs"
-            data-fuse="sidebar_rhs"
-            style={{ left: sidebarOffset }}
-          />
+          <div id="sidebar_lhs" data-fuse="sidebar_lhs" style={{ right: sidebarOffset }} />
+          <div id="sidebar_rhs" data-fuse="sidebar_rhs" style={{ left: sidebarOffset }} />
         </>
       )}
     </AdProviderContext.Provider>

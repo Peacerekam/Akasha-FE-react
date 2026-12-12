@@ -15,13 +15,7 @@ import {
   revertModalBodyStyle,
 } from "../../utils/helpers";
 import axios, { AxiosRequestConfig } from "axios";
-import {
-  faEye,
-  faEyeSlash,
-  faTrash,
-  faUpload,
-  faX,
-} from "@fortawesome/free-solid-svg-icons";
+import { faEye, faEyeSlash, faTrash, faUpload, faX } from "@fortawesome/free-solid-svg-icons";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { BuildNameInput } from "./BuildNameInput";
@@ -68,10 +62,7 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
   const { uid: pageUID } = useParams();
   const isCombinedPage = pageUID?.startsWith("@");
 
-  const fetchBuildsData = async (
-    uid: string,
-    abortController?: AbortController
-  ) => {
+  const fetchBuildsData = async (uid: string, abortController?: AbortController) => {
     const _uid = encodeURIComponent(uid);
     // @TODO: remake this into proper table with pagination later
     // @TODO: remake this into proper table with pagination later
@@ -101,7 +92,7 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
 
   const selectedBuild = useMemo(
     () => builds?.find((b) => getBuildId(b) === selectedBuildId) || {},
-    [selectedBuildId, builds]
+    [selectedBuildId, builds],
   );
 
   useEffect(() => {
@@ -273,11 +264,7 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
       if (newBuildName === translate(selectedBuild.name)) {
         newBuildName = "current";
       }
-      if (
-        newBuildName === selectedBuild.type ||
-        !newBuildName ||
-        !selectedBuild?.md5
-      ) {
+      if (newBuildName === selectedBuild.type || !newBuildName || !selectedBuild?.md5) {
         return;
       }
 
@@ -310,9 +297,7 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
     const displayBuildSettingsRow = (char: any) => {
       const buildId = getBuildId(char);
       const displayName =
-        char.type === "current"
-          ? translate(char.name, getGenderFromIcon(char.icon))
-          : char.type;
+        char.type === "current" ? translate(char.name, getGenderFromIcon(char.icon)) : char.type;
 
       const isHidden = char.isHidden;
       const rowClassnames = cssJoin([
@@ -334,22 +319,12 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
               setSelectedBuildId(buildId);
             }}
           >
-            {isCombinedPage && (
-              <span
-                className={isEnka ? "enka-icon" : "enka-icon akasha-icon"}
-              />
-            )}
-            <AssetFallback
-              className="table-icon"
-              src={char.icon}
-            />
+            {isCombinedPage && <span className={isEnka ? "enka-icon" : "enka-icon akasha-icon"} />}
+            <AssetFallback className="table-icon" src={char.icon} />
             {isNew && <div className="new-lb-badge" />}
             <div className="compact-table-name">
               {selectedBuildId === buildId ? (
-                <BuildNameInput
-                  defaultValue={displayName}
-                  onBlur={handleChangeBuildName}
-                />
+                <BuildNameInput defaultValue={displayName} onBlur={handleChangeBuildName} />
               ) : (
                 <Highlighter
                   highlightClassName="text-highlight-class"
@@ -444,10 +419,7 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                       >
                         <FontAwesomeIcon icon={faUpload} size="1x" />
                       </button>
-                      <label
-                        htmlFor="namecard-upload"
-                        className="custom-file-upload"
-                      >
+                      <label htmlFor="namecard-upload" className="custom-file-upload">
                         <div>Choose background file</div>
                         <div>{fileData ? fileData.name : ""}</div>
                       </label>
@@ -470,11 +442,7 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                       <ConfirmTooltip
                         text="Delete background image?"
                         onConfirm={handleDeleteBackground}
-                        className={
-                          !selectedBuild?.customNamecard
-                            ? "pointer-events-none"
-                            : ""
-                        }
+                        className={!selectedBuild?.customNamecard ? "pointer-events-none" : ""}
                       >
                         <button
                           title="Delete background image"
@@ -543,10 +511,7 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleCloseModal = (
-    event: React.MouseEvent<HTMLElement>,
-    allowChildren = false
-  ) => {
+  const handleCloseModal = (event: React.MouseEvent<HTMLElement>, allowChildren = false) => {
     if (!allowChildren && event.target !== event.currentTarget) return;
     toggleModal(event);
     clearBgImage();
@@ -563,10 +528,7 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
   const modalHeader = (
     <div className="modal-header">
       <span className="modal-title">Builds settings</span>
-      <button
-        className="close-btn"
-        onClick={(event) => handleCloseModal(event, true)}
-      >
+      <button className="close-btn" onClick={(event) => handleCloseModal(event, true)}>
         <FontAwesomeIcon className="filter-icon" icon={faX} size="1x" />
       </button>
     </div>

@@ -1,8 +1,8 @@
 @use "sass:map";
 
 $substats:
-  "flathp", "hp_", "flatatk", "atk_", "flatdef", "def_", "critrate", "critdmg",
-  "critvalue", "elementalmastery", "energyrecharge";
+  "flathp", "hp_", "flatatk", "atk_", "flatdef", "def_", "critrate", "critdmg", "critvalue",
+  "elementalmastery", "energyrecharge";
 
 @each $substat in $substats {
   .highlight-#{$substat} {
@@ -19,9 +19,9 @@ $substats:
 }
 
 $characterStats:
-  "hp", "atk", "def", "hydrodmgbonus", "geodmgbonus", "pyrodmgbonus",
-  "cryodmgbonus", "electrodmgbonus", "anemodmgbonus", "dendrodmgbonus",
-  "physicaldmgbonus", "healingbonus", "elementalmastery", "energyrecharge";
+  "hp", "atk", "def", "hydrodmgbonus", "geodmgbonus", "pyrodmgbonus", "cryodmgbonus",
+  "electrodmgbonus", "anemodmgbonus", "dendrodmgbonus", "physicaldmgbonus", "healingbonus",
+  "elementalmastery", "energyrecharge";
 
 @each $stat in $characterStats {
   .highlight-#{$stat} {

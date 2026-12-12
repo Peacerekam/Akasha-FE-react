@@ -11,9 +11,7 @@ export type GoogleAdsComponentProps = {
 export const GoogleAdsComponent: React.FC<GoogleAdsComponentProps> = ({ dataAdSlot }) => {
   useEffect(() => {
     try {
-      ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push(
-        {}
-      );
+      ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
     } catch (e) {}
   }, []);
 
