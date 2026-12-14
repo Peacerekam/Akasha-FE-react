@@ -4,7 +4,7 @@ import React, { useContext } from "react";
 import { artifactIdFromIcon, shadeColor } from "../../utils/helpers";
 
 import AnemoBg from "../../assets/images/teammates/anemo-team-bg.png";
-import { AssetFallback } from "..";
+import { AssetFallback } from "../AssetFallback";
 import CryoBg from "../../assets/images/teammates/cryo-team-bg.png";
 import DendroBg from "../../assets/images/teammates/dendro-team-bg.png";
 import { ELEMENT_TO_COLOR } from "../CharacterCard/cardHelpers";

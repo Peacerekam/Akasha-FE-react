@@ -1,42 +1,13 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { AssetFallback } from "../../components";
+import { AssetFallback } from "../../components/AssetFallback";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from "@fortawesome/free-solid-svg-icons";
-import { getGenderFromIcon, revertModalBodyStyle } from "../../utils/helpers";
-import {
-  ATTRIBUTION_INFO,
-  DIFFICULTY_NAMES,
-  getBossIconUrls,
-  getBossName,
-} from "./stygianHistoryUtils";
-import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { revertModalBodyStyle } from "../../utils/helpers";
+import { ATTRIBUTION_INFO, DIFFICULTY_NAMES, getBossIconUrls } from "./stygianHistoryUtils";
 import { ModalHostContext } from "../../context/ModalHost/ModalHostContext";
-import { StygianBattle, StygianCharacter } from "./types";
-
-// enough of a character to show it; name is missing only when a damage
-// stat's character is not in the battle's teams
-export type CharacterLike = Pick<StygianCharacter, "key"> &
-  Partial<Pick<StygianCharacter, "name" | "icon">>;
-
-// The backend sends English names; this only passes them through translate().
-export const useStygianTranslate = () => {
-  const { translate, language } = useContext(TranslationContext);
-
-  return useMemo(() => {
-    const t = (text?: string | null, gender?: "M" | "F") => (text ? translate(text, gender) : "");
-
-    return {
-      language,
-      translate: t,
-      // the icon decides the Traveler's gender
-      characterName: (character: CharacterLike) =>
-        t(character.name || character.key, getGenderFromIcon(character.icon ?? undefined)),
-      bossName: (battle: StygianBattle) => t(getBossName(battle)) || null,
-    };
-  }, [translate, language]);
-};
+import { CharacterLike, useStygianTranslate } from "./useStygianTranslate";
 
 // difficulty 6 cleared in 180s or less gets its own medal
 const FAST_DIRE_TIME = 180;

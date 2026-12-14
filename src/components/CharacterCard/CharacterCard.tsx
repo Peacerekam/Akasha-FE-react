@@ -54,7 +54,7 @@ import { APRIL_FOOLS } from "../../utils/maybeEnv";
 import { AdProviderContext } from "../../context/AdProvider/AdProviderContext";
 import { AssetFallback } from "../AssetFallback";
 import { CompactArtifact } from "../ArtifactListCompact";
-import { ConfirmTooltip } from "..";
+import { ConfirmTooltip } from "../ConfirmTooltip";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FriendshipIcon from "../../assets/icons/Item_Companionship_EXP.png";
 import { PreviewModal } from "./PreviewModal";
@@ -372,6 +372,10 @@ const GACHA_CHAR_OFFESET: GachaCharOffsets = {
   Valeriy: {
     x: 23,
     y: 0,
+  },
+  Danica: {
+    x: -15,
+    y: 25,
   },
 };
 

@@ -175,6 +175,7 @@ const CRYO_RV_LIST: CharacterRVs = {
   Lohen: [CRate, CDMG, ATK_], // does he need ER%?
   Sandrone: [CRate, CDMG, ATK_, EM, ER],
   Odette: [CRate, CDMG, ATK_, EM],
+  Anastasya: [CRate, CDMG, ATK_, EM, ER],
 };
 
 const GEO_RV_LIST: CharacterRVs = {
@@ -212,6 +213,7 @@ const ELECTRO_RV_LIST: CharacterRVs = {
   Alyosha: [CRate, CDMG, ATK_, ER],
   Mitya: [CRate, CDMG, EM, ER],
   Valeriy: [CRate, CDMG, ATK_, ER],
+  Danica: [CRate, CDMG, ATK_, EM, ER],
 };
 
 const DENDRO_RV_LIST: CharacterRVs = {

@@ -17,13 +17,8 @@ import {
   naturalBreaks,
   pairKey,
 } from "./stygianHistoryUtils";
-import {
-  BossIcon,
-  DifficultyBadge,
-  MiniCharacter,
-  StygianModal,
-  useStygianTranslate,
-} from "./StygianHistoryParts";
+import { BossIcon, DifficultyBadge, MiniCharacter, StygianModal } from "./StygianHistoryParts";
+import { useStygianTranslate } from "./useStygianTranslate";
 import React, { useMemo, useState } from "react";
 import { StygianBattle, StygianBossesData, StygianRun } from "./types";
 import { applyModalBodyStyle, getRelativeCoords, splitStygianEnemyName } from "../../utils/helpers";

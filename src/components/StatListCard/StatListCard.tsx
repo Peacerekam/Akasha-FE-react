@@ -5,15 +5,11 @@ import { artifactIdFromIcon, getRelevantDmgBonuses } from "../../utils/helpers";
 import { AssetFallback } from "../AssetFallback";
 import { StatIcon } from "../StatIcon";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { getPercentageStat } from "../../utils/rowStats";
 import { useContext } from "react";
 
 type StatListProps = {
   row: any;
-};
-
-export const getPercentageStat = (stat: any, toFixed: number) => {
-  const result = Math.round((stat?.value || 0) * 1000) / 10;
-  return result.toFixed(toFixed);
 };
 
 const getStatsFromRow = (row: any) => {

@@ -10,7 +10,7 @@ import {
 import { AssetFallback } from "../AssetFallback";
 import { StatIcon } from "../StatIcon";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
-import { getPercentageStat } from "../StatListCard";
+import { getStatsFromRow } from "../../utils/rowStats";
 import { roundToFixed } from "../../utils/substats";
 import { useContext } from "react";
 
@@ -52,50 +52,6 @@ type StatListProps = {
 //     physicalDMG: stats.physicalDMG,
 //   };
 // };
-
-export const getStatsFromRow = (row: any) => {
-  const stats = row.stats;
-  if (!stats) return null;
-
-  const hp = roundToFixed(stats.maxHp.value, 0);
-  const atk = roundToFixed(stats.atk.value, 0);
-  const def = roundToFixed(stats.def.value, 0);
-
-  const cr = getPercentageStat(stats.critRate, 1);
-  const cd = getPercentageStat(stats.critDamage, 1);
-  const er = getPercentageStat(stats.energyRecharge, 1);
-  const em = roundToFixed(stats.elementalMastery?.value, 0);
-
-  const healBonus = getPercentageStat(stats.healingBonus, 1);
-
-  const pyroDMG = getPercentageStat(stats.pyroDamageBonus, 1);
-  const hydroDMG = getPercentageStat(stats.hydroDamageBonus, 1);
-  const cryoDMG = getPercentageStat(stats.cryoDamageBonus, 1);
-  const dendroDMG = getPercentageStat(stats.dendroDamageBonus, 1);
-  const electroDMG = getPercentageStat(stats.electroDamageBonus, 1);
-  const anemoDMG = getPercentageStat(stats.anemoDamageBonus, 1);
-  const geoDMG = getPercentageStat(stats.geoDamageBonus, 1);
-  const physicalDMG = getPercentageStat(stats.physicalDamageBonus, 1);
-
-  return {
-    hp,
-    atk,
-    def,
-    cr,
-    cd,
-    er,
-    em,
-    healBonus,
-    pyroDMG,
-    hydroDMG,
-    cryoDMG,
-    dendroDMG,
-    electroDMG,
-    anemoDMG,
-    geoDMG,
-    physicalDMG,
-  };
-};
 
 export const StatList: React.FC<StatListProps> = ({
   row,
