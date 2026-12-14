@@ -1,8 +1,19 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+// index.html marks the ad script with vite-ignore, because its src is a placeholder the backend fills in.
+// Vite drops that attribute but leaves the space before it; the backend needs the tag without it.
+const cleanAdScriptTag: Plugin = {
+  name: "clean-ad-script-tag",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler: (html) => html.replace(/(<script src="\$AD_SCRIPT")\s+>/, "$1>"),
+  },
+};
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), cleanAdScriptTag],
   server: {
     // backend CORS only allows localhost:3000, so fail instead of picking another port
     port: 3000,
