@@ -18,14 +18,12 @@ import {
 } from "../../utils/helpers";
 import { FETCH_ARTIFACTS_URL, FETCH_BUILDS_URL, FETCH_LEADERBOARDS_URL } from "../../utils/helpers";
 import { FilterOption, FiltersContainer } from "./Filters";
-import {
-  GenshinUserCard,
-  Pagination,
-  Spinner,
-  StatIcon,
-  TeammatesCompact,
-  WeaponMiniDisplay,
-} from "../../components";
+import { GenshinUserCard } from "../GenshinUserCard";
+import { Pagination } from "../Pagination";
+import { Spinner } from "../Spinner";
+import { StatIcon } from "../StatIcon";
+import { TeammatesCompact } from "../TeammatesCompact";
+import { WeaponMiniDisplay } from "../WeaponMiniDisplay";
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import axios, { AxiosRequestConfig } from "axios";
 import { useLocation, useNavigate } from "react-router-dom";

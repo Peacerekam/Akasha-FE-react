@@ -19,7 +19,7 @@ import { StygianBattle, StygianCharacter } from "./types";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
 import axios from "axios";
 import { cssJoin } from "../../utils/helpers";
-import { useStygianTranslate } from "./StygianHistoryParts";
+import { useStygianTranslate } from "./useStygianTranslate";
 
 export type RankMode = "hide" | "equipped" | "best";
 

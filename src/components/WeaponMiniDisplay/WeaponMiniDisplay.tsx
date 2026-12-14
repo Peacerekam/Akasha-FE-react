@@ -1,4 +1,4 @@
-import { AssetFallback } from "..";
+import { AssetFallback } from "../AssetFallback";
 
 type WeaponMiniDisplayProps = {
   icon: string;

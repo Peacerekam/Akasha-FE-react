@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useEffect, useState } from "react";
 
-import { TableHoverElement } from "../../components";
+import { TableHoverElement } from "../../components/TableHoverElement";
 import { useLocation } from "react-router-dom";
 
 type HoverElementContextType = {

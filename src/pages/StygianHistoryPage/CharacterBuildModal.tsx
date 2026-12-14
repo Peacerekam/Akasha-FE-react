@@ -1,9 +1,5 @@
-import {
-  AttributionTag,
-  MiniCharacter,
-  StygianModal,
-  useStygianTranslate,
-} from "./StygianHistoryParts";
+import { AttributionTag, MiniCharacter, StygianModal } from "./StygianHistoryParts";
+import { useStygianTranslate } from "./useStygianTranslate";
 import {
   FETCH_BUILDS_URL,
   applyModalBodyStyle,

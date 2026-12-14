@@ -271,9 +271,13 @@
     inset 0 250px 0 0 rgba(0, 0, 0, 0.3);
 }
 
+// both classes, so this beats the mobile .hover-element { display: none } in any import order
+.hover-element.account-hover-wrapper {
+  display: flex;
+}
+
 .account-hover-wrapper {
   $card-width: 530px;
-  display: flex;
   pointer-events: none;
 
   .genshin-user-card {

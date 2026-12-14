@@ -1,10 +1,5 @@
-import {
-  BossIcon,
-  CharacterIcon,
-  DifficultyBadge,
-  MiniCharacter,
-  useStygianTranslate,
-} from "./StygianHistoryParts";
+import { BossIcon, CharacterIcon, DifficultyBadge, MiniCharacter } from "./StygianHistoryParts";
+import { useStygianTranslate } from "./useStygianTranslate";
 import {
   ELEMENT_COLORS,
   findBattleCharacter,
@@ -33,7 +28,7 @@ import {
   toShortThousands,
 } from "../../utils/helpers";
 
-import { AssetFallback } from "../../components";
+import { AssetFallback } from "../../components/AssetFallback";
 import { STAT_KEYS } from "../../components/StatIcon";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
 

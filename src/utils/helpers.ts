@@ -2,7 +2,7 @@ import { REAL_SUBSTAT_VALUES, STAT_NAMES, getSubstatEfficiency, roundToFixed } f
 import { getDefaultRvFilters, getOverrideRvFilters } from "../components/RollList/defaultFilters";
 
 import { IHash } from "../types/IHash";
-import { getStatsFromRow } from "../components";
+import { getStatsFromRow } from "./rowStats";
 
 export const PATREON_URL = "https://www.patreon.com/mimee";
 // export const DISCORD_URL = "https://discord.gg/akasha";
