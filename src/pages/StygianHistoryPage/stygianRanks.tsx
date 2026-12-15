@@ -3,7 +3,8 @@
 //
 // One request per player (/api/getCalculationsForUser/:uid?characterIds=)
 // returns everything a tile can show, so switching modes needs no new request:
-// - builds: the rank of every build of these characters, by md5
+// - builds: the rank of every build of these characters, by md5 (hidden builds
+//   only for the logged in owner)
 // - data: the best rank per character, the same as the profile page shows
 
 import React, {
@@ -18,7 +19,7 @@ import { StygianBattle, StygianCharacter } from "./types";
 
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
 import axios from "axios";
-import { cssJoin } from "../../utils/helpers";
+import { cssJoin, optsHeadersSessionID } from "../../utils/helpers";
 import { useStygianTranslate } from "./useStygianTranslate";
 
 export type RankMode = "hide" | "equipped" | "best";
@@ -41,6 +42,7 @@ export type BuildRank = {
   outOf: number;
   characterId: number; // builds entries only
   buildWeaponKey: string; // builds entries only: GOOD key of the build's weapon
+  isHidden?: boolean; // builds entries only
 };
 
 type RanksData = {
@@ -97,15 +99,18 @@ const getCharacterRank = (character: StygianCharacter, mode: RankMode, data?: Ra
   return md5 ? (data.builds[md5] ?? null) : null;
 };
 
-// The saved build closest to a character that has none matched (no md5): the
-// best ranked one with the same weapon, else the best ranked one.
+// The public saved build closest to a character that has none matched (no md5):
+// the best ranked one with the same weapon, else the best ranked one.
 export const pickClosestBuild = (
   character: StygianCharacter,
   builds: Record<string, BuildRank>,
 ) => {
   const ranked = Object.values(builds).filter(
     (build) =>
-      build.characterId === character.avatarId && build.outOf && toRankNumber(build.ranking),
+      !build.isHidden &&
+      build.characterId === character.avatarId &&
+      build.outOf &&
+      toRankNumber(build.ranking),
   );
   const sameWeapon = ranked.filter((build) => build.buildWeaponKey === character.weapon?.key);
   const candidates = sameWeapon.length ? sameWeapon : ranked;
@@ -136,6 +141,7 @@ const fetchRanks = async (
   const response = await axios.get(`/api/getCalculationsForUser/${encodeURIComponent(`${uid}`)}`, {
     params: { characterIds },
     signal,
+    ...optsHeadersSessionID(),
   });
   const { data, builds } = response.data;
   return { builds: builds || {}, best: getBestRanks(data || []) };

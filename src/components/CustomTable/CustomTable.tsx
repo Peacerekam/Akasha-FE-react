@@ -55,6 +55,8 @@ type CustomTableProps = {
   alwaysShowIndexColumn?: boolean;
   growContentOnExpandedRow?: boolean;
   warningMessage?: any;
+  // shows the spinner without fetching until it turns false
+  deferFetch?: boolean;
 };
 
 export type FetchParams = {
@@ -148,6 +150,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
   alwaysShowIndexColumn = false,
   growContentOnExpandedRow = false,
   warningMessage,
+  deferFetch = false,
 }) => {
   const [isFetchingPagination, setIsFetchingPagination] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -330,6 +333,11 @@ export const CustomTable: React.FC<CustomTableProps> = ({
     }
 
     if (fetchURL) {
+      if (deferFetch) {
+        setIsLoading(true);
+        return;
+      }
+
       if (ignoreEmptyUidsArray && !fetchParams.uids && !fetchParams.uid) {
         setExpandedRows([]);
         setTotalRowsCount(0);
@@ -349,6 +357,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
     fetchURL,
     projectParamsToPath,
     ignoreEmptyUidsArray,
+    deferFetch,
   ]);
 
   const getSetTotalRows = async (totalRowsHash: string, abortController: AbortController) => {

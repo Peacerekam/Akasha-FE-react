@@ -18,6 +18,7 @@ import {
   Timer,
   WeaponMiniDisplay,
 } from "../../../components";
+import { BuildRank, BuildRanksContext } from "../BuildRanksContext";
 import {
   FETCH_ARTIFACTS_URL,
   FETCH_ARTIFACT_FILTERS_URL,
@@ -57,6 +58,7 @@ import { AdProviderContext } from "../../../context/AdProvider/AdProviderContext
 import { ArtifactColumns } from "../../ArtifactsPage";
 import { ArtifactSettingsModal } from "../ArtifactSettingsModal";
 import { BuildPreview } from "../BuildPreview";
+import { BuildRankCell } from "../BuildRankCell";
 import { BuildSettingsModal } from "../BuildSettingsModal";
 import { BuildsColumns } from "../../BuildsPage";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -107,6 +109,8 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   // when switching to this profile type from another one
   const [_relevantProfiles, _setRelevantProfiles] = useState<any[] | null>(null);
   const [_isFetchingProfiles, _setIsFetchingProfiles] = useState(false);
+  // null = getCalculationsForUser not done yet
+  const [buildRanks, setBuildRanks] = useState<Record<string, BuildRank> | null>(null);
   const [responseData, _setResponseData] = useState<ResponseData>({
     account: null,
   });
@@ -114,7 +118,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   const location = useLocation();
   const navigate = useNavigate();
   const { uid } = useParams();
-  const { showcaseState } = useContext(SettingsContext);
+  const { showcaseState, profileBuildsSort } = useContext(SettingsContext);
   const { disableAdsForThisPage, adProvider } = useContext(AdProviderContext);
   const { addTab, removeTab, lastProfiles } = useContext(LastProfilesContext);
   const { setTitle } = useContext(TitleContext);
@@ -127,6 +131,11 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   const isCombined = uid?.startsWith("@");
 
   const isAccountOwner = useMemo(() => isBound(uid), [uid, isAuthenticated, boundAccounts]);
+
+  const buildsDefaultSort = profileBuildsSort || "critValue";
+  const buildsSort = new URLSearchParams(location.search).get("sort") || buildsDefaultSort;
+  // getCalculationsForUser caches the ranking sort order: fetch builds after it
+  const deferBuildsFetch = buildsSort === "ranking" && !buildRanks;
 
   const abortControllers = useMemo(
     () => ({
@@ -250,6 +259,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
     fetchInOrder();
     _setIsFetchingProfiles(true);
     setInitialLoad(false);
+    setBuildRanks(null);
 
     if (!initialLoad) {
       navigate("", { replace: true, state: location.state }); // clear URL filters
@@ -503,6 +513,20 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
         // sortField: "artifactSetsFlat",
         cell: (row) => {
           return <DisplaySets artifactSets={row.artifactSets} />;
+        },
+      },
+      {
+        name: <span className="akasha-logo-prefix">Rank</span>,
+        width: "85px",
+        sortable: true,
+        sortField: "ranking",
+        cell: (row) => {
+          return (
+            <ReplaceRowDataOnHover
+              data={<BuildRankCell md5={row.md5} showTopPercent />}
+              onHoverData={<BuildRankCell md5={row.md5} />}
+            />
+          );
         },
       },
       {
@@ -883,7 +907,10 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
     return uidsToQuery(_uids);
   }, [JSON.stringify(_relevantProfiles)]);
 
-  const triggerRefetch = () => setFetchCount((prev) => prev + 1);
+  const triggerRefetch = () => {
+    setBuildRanks(null); // ranking sort waits for the fresh order from the widget
+    setFetchCount((prev) => prev + 1);
+  };
 
   const contentBlockClassNames = cssJoin([
     "content-block w-100",
@@ -1006,6 +1033,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
                       uid={uid}
                       uids={isCombined ? relevantProfilesQuery : undefined}
                       expanded={showcaseState}
+                      onLoaded={(ranks) => setBuildRanks(ranks || {})}
                     />
                   )}
                 </div>
@@ -1026,21 +1054,24 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
                 )}
             </div>
             {responseData.account && (
-              <CustomTable
-                projectParamsToPath
-                growContentOnExpandedRow
-                fetchURL={FETCH_BUILDS_URL}
-                columns={BUILDS_COLUMNS}
-                filtersURL={`${FETCH_CHARACTER_FILTERS_URL}?type=profile&uid=${
-                  isCombined ? uid?.slice(1) : uid
-                }`}
-                defaultSort="critValue"
-                expandableRows
-                fetchParams={{
-                  uid: isCombined ? uid?.slice(1) : uid,
-                  uids: isCombined ? relevantProfilesQuery : "",
-                }}
-              />
+              <BuildRanksContext.Provider value={buildRanks}>
+                <CustomTable
+                  projectParamsToPath
+                  growContentOnExpandedRow
+                  fetchURL={FETCH_BUILDS_URL}
+                  columns={BUILDS_COLUMNS}
+                  filtersURL={`${FETCH_CHARACTER_FILTERS_URL}?type=profile&uid=${
+                    isCombined ? uid?.slice(1) : uid
+                  }`}
+                  defaultSort={buildsDefaultSort}
+                  deferFetch={deferBuildsFetch}
+                  expandableRows
+                  fetchParams={{
+                    uid: isCombined ? uid?.slice(1) : uid,
+                    uids: isCombined ? relevantProfilesQuery : "",
+                  }}
+                />
+              </BuildRanksContext.Provider>
             )}
           </div>
         </div>

@@ -139,6 +139,28 @@
         left: 50%;
         transform: translateX(-50%);
       }
+
+      &.rank-or-cv {
+        div {
+          padding: 2px 10px 5px;
+          &:hover {
+            opacity: 1;
+          }
+        }
+        .default {
+          top: -10px;
+        }
+      }
+
+      .default:has(+ .selected-normal) {
+        top: -18px;
+      }
+
+      .selected-normal {
+        outline: 2px dashed orange;
+        border-radius: 15px;
+      }
+
       .selected-decimals {
         position: absolute;
 

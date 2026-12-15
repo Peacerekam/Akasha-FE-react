@@ -6,7 +6,11 @@ import {
   CompactArtifact,
   StylizedContentBlock,
 } from "../../components";
-import { Metric, SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
+import {
+  Metric,
+  ProfileBuildsSort,
+  SettingsContext,
+} from "../../context/SettingsProvider/SettingsProvider";
 import React, { useContext } from "react";
 import { dummyArtifactResponseData, dummyCharacterResponseData } from "./dummyData";
 
@@ -18,12 +22,23 @@ import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 
 export const SettingsPage: React.FC = () => {
   const { boundAccounts } = useContext(SessionDataContext);
-  const { metric, setMetric, topDecimals, setTopDecimals, showcaseState } =
-    useContext(SettingsContext);
+  const {
+    metric,
+    setMetric,
+    topDecimals,
+    setTopDecimals,
+    showcaseState,
+    profileBuildsSort,
+    setProfileBuildsSort,
+  } = useContext(SettingsContext);
 
   const uid = boundAccounts?.[0]?.uid || "701464050";
   const availableMetrics: Metric[] = ["RV", "CV"];
   const availableDecimals = [0, 1, 2, 3];
+  const availableBuildsSorts: { value: ProfileBuildsSort; label: string }[] = [
+    { value: "ranking", label: "Ranking" },
+    { value: "critValue", label: "Crit Value" },
+  ];
 
   const artifactRatingSetting = (
     <div className="settings-group">
@@ -131,6 +146,37 @@ export const SettingsPage: React.FC = () => {
     </div>
   );
 
+  const profileBuildsSortSetting = (
+    <div className="settings-group">
+      <div>
+        <div>
+          Profile builds default sort:{" "}
+          <span className="current-value">
+            {availableBuildsSorts.find((x) => x.value === profileBuildsSort)?.label}
+          </span>
+        </div>
+        <div className="opacity-5 smaller-font">
+          How the builds table on profile pages is sorted when you open it. Ranking puts the builds
+          with the best leaderboard rankings first.
+        </div>
+      </div>
+      <div>
+        <div className="pseudo-slider rank-or-cv">
+          {availableBuildsSorts.map(({ value, label }) => {
+            const isSelected = value === profileBuildsSort;
+            const isDefault = value === "ranking";
+            return (
+              <div key={value} onClick={() => setProfileBuildsSort(value)}>
+                {isDefault && <span className="default opacity-5">(default)</span>}
+                <div className={isSelected ? "selected-normal" : "pointer opacity-5"}>{label}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="flex">
       <div className="content-block w-100" id="content-container">
@@ -147,6 +193,7 @@ export const SettingsPage: React.FC = () => {
             </div>
             <div className="settings-page-body">
               {artifactRatingSetting}
+              {profileBuildsSortSetting}
               {rankingDecimalsSetting}
             </div>
           </div>
