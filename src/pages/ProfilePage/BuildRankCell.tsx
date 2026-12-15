@@ -51,7 +51,7 @@ export const BuildRankCell: React.FC<{ md5: string; showTopPercent?: boolean }> 
   // if (_cv >= 180) return "rgb(102, 163, 255)";
 
   let style = {
-    color: "white",
+    color: "gray",
   } as React.CSSProperties;
 
   if (_ranking === 1 && topPercentInteger === 1) {
