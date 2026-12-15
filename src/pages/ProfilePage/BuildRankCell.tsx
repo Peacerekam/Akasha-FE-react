@@ -3,6 +3,7 @@ import { getRainbowTextStyle, toShortThousands } from "../../utils/helpers";
 
 import { BuildRanksContext } from "./BuildRanksContext";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
+import { Spinner } from "../../components";
 
 // reads the ranks from context: CustomTable does not re-render cells when
 // only the columns change
@@ -14,10 +15,15 @@ export const BuildRankCell: React.FC<{ md5: string; showTopPercent?: boolean }> 
   const { getTopRanking } = useContext(SettingsContext);
 
   if (!buildRanks) {
-    return <div className="build-rank-cell build-rank-placeholder">···</div>;
+    return (
+      <div className="build-rank-cell build-rank-placeholder">
+        <Spinner />
+      </div>
+    );
   }
 
   const rank = buildRanks[md5];
+
   if (!rank)
     return (
       <div
@@ -31,7 +37,7 @@ export const BuildRankCell: React.FC<{ md5: string; showTopPercent?: boolean }> 
   const {
     ranking,
     outOf,
-    name,
+    // name,
     // short,
     // variant
   } = rank;
@@ -41,14 +47,6 @@ export const BuildRankCell: React.FC<{ md5: string; showTopPercent?: boolean }> 
   // const shortName = variant?.displayName ? `${short} ${variant.displayName}` : short;
 
   const topPercentInteger = Math.min(100, Math.ceil((_ranking / outOf) * 100));
-  let rankColor = "gray";
-
-  // if (_cv >= 300) return "rainbow";
-  // if (_cv >= 260) return "cyan";
-  // if (_cv >= 240) return "rgb(255, 217, 0)";
-  // if (_cv >= 220) return "orange";
-  // if (_cv >= 200) return "rgb(194, 102, 255)";
-  // if (_cv >= 180) return "rgb(102, 163, 255)";
 
   let style = {
     color: "gray",
@@ -69,7 +67,7 @@ export const BuildRankCell: React.FC<{ md5: string; showTopPercent?: boolean }> 
   }
 
   return (
-    <div className="build-rank-cell" title={name} style={style}>
+    <div className="build-rank-cell" style={style}>
       {/* <span className="build-rank-pill">{shortName}</span> */}
       {showTopPercent ? (
         <div style={{ display: "inline-block", minWidth: 55, textAlign: "center" }}>
