@@ -315,6 +315,8 @@ export const Pagination: React.FC<PaginationProps> = ({
     cost: "Cost",
     limitedCost: "Limited Cost",
     playerUids: "Player UID",
+    // profile builds: skips by top %, see skipBackText / skipNextText
+    ranking: "Top %",
     // crappy columns
     // "sortableType": "Build Name",
     // "name": "Character Name",
@@ -329,6 +331,27 @@ export const Pagination: React.FC<PaginationProps> = ({
     <span style={{ color: "orange", fontWeight: 600 }}>
       {sort && sortToText[sort] ? translate(sortToText[sort]) || "?" : "?"}
     </span>
+  );
+
+  // ranking sort: a lower top % is better, best first when order is -1
+  const isRankingSort = sort === "ranking";
+  const skipBackText = isRankingSort ? (
+    <>
+      Skip to builds {order === -1 ? "better" : "worse"} than {highlightedSort}:
+    </>
+  ) : (
+    <>
+      Skip to {highlightedSort} values {order === 1 ? "lower" : "greater"} than:
+    </>
+  );
+  const skipNextText = isRankingSort ? (
+    <>
+      Skip to builds of {highlightedSort} or {order === -1 ? "worse" : "better"}:
+    </>
+  ) : (
+    <>
+      Skip to {highlightedSort} values {order === -1 ? "lower" : "greater"} than:
+    </>
   );
 
   return (
@@ -356,11 +379,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             <ConfirmInput
               sort={sort}
               defaultValue=""
-              text={
-                <>
-                  Skip to {highlightedSort} values {order === 1 ? "lower" : "greater"} than:
-                </>
-              } // if on leaderboards page then shortcut values from context
+              text={skipBackText} // if on leaderboards page then shortcut values from context
               onConfirm={(value: number) => handleSkipToValue(value, ">")}
               className={`relative button-wrapper ${
                 disablePrevious || disableSkip ? "pointer-events-none" : ""
@@ -402,11 +421,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             <ConfirmInput
               sort={sort}
               defaultValue=""
-              text={
-                <>
-                  Skip to {highlightedSort} values {order === -1 ? "lower" : "greater"} than:
-                </>
-              } // if on leaderboards page then shortcut values from context
+              text={skipNextText} // if on leaderboards page then shortcut values from context
               onConfirm={(value: number) => handleSkipToValue(value, "<")}
               className={`relative button-wrapper ${
                 disableNext || disableSkip ? "pointer-events-none" : ""
