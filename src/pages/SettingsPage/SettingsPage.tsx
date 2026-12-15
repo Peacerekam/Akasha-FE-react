@@ -32,7 +32,7 @@ export const SettingsPage: React.FC = () => {
     setProfileBuildsSort,
   } = useContext(SettingsContext);
 
-  const uid = boundAccounts?.[0]?.uid || "701464050";
+  const uid = boundAccounts?.[0]?.uid || "720186291";
   const availableMetrics: Metric[] = ["RV", "CV"];
   const availableDecimals = [0, 1, 2, 3];
   const availableBuildsSorts: { value: ProfileBuildsSort; label: string }[] = [
