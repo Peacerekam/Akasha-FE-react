@@ -61,7 +61,7 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
     const savedObj = JSON.parse(localStorage.getItem(lsKey) ?? "{}");
 
     const setIfDifferent = (setFunc: any, key: string, value: any, defaultValue: any = false) => {
-      setFunc(savedObj[key] || value || defaultValue);
+      setFunc(savedObj[key] ?? value ?? defaultValue);
     };
 
     setIfDifferent(setMetric, "metric", metric, "RV");
