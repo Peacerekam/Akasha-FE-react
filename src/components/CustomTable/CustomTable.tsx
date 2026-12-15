@@ -902,7 +902,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
   const fillerRow = useMemo(() => {
     if (totalRowsCount < params.size) return null;
     const realRowsCount = rows.filter((r) => !r.isExpandRow).length;
-    const numOfFillerRows = params.size - realRowsCount;
+    const numOfFillerRows = Math.max(0, params.size - realRowsCount); // more rows than size: no filler
     const arr = Array(numOfFillerRows).fill(0);
     return arr.map((_, i) => (
       <tr key={i} style={{ pointerEvents: "none" }}>
