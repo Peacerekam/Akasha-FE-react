@@ -63,7 +63,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profileType }) => {
       return _count > 0;
     });
 
-    return profilesWithCounts.length < 2;
+    const sameBuildCounts =
+      profilesWithCounts[0]?.buildsCount === profilesWithCounts[1]?.buildsCount;
+
+    return sameBuildCounts || profilesWithCounts.length < 2;
   }, [uid, relevantProfiles]);
 
   useEffect(() => {

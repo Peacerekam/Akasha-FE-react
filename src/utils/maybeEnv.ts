@@ -5,5 +5,5 @@ export const SHOW_ADS = true;
 export const APRIL_FOOLS = false;
 
 // probably change
-export const IS_PRODUCTION = false; // set false to use localhost endpoints
+export const IS_PRODUCTION = true; // set false to use localhost endpoints
 export const TRANSLATION_VERSION = 0.319; // increment this when translation keys are outdated

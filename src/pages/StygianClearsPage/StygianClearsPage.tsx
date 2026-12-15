@@ -174,7 +174,7 @@ const CostCell: React.FC<{ row: ClearRow }> = ({ row }) => {
       <span className="sc-cost-limited">
         {alwaysShowLimitedCost || cost !== limitedCost ? (
           <>
-            {"| "}
+            {"• "}  
             {limitedCost ?? "-"}
             {incompleteMark}
           </>
@@ -251,7 +251,7 @@ const getColumns = (
     ),
   },
   {
-    name: "Cost | Limited",
+    name: "Cost • Limited",
     sortable: true,
     sortFields: ["cost", "limitedCost"],
     cell: (row) => <CostCell row={row} />,

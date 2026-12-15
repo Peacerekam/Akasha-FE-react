@@ -24,6 +24,9 @@ type CalculationResultWidgetProps = {
   uids?: string;
   noLinks?: boolean;
   expanded?: boolean;
+  // called once the rankings request is done with its per-build `ranks`
+  // (undefined when it fails)
+  onLoaded?: (ranks?: Record<string, any>) => void;
   // setIsShowcaseExpandable?: (isExpandable: boolean) => void;
 };
 
@@ -32,6 +35,7 @@ export const CalculationResultWidget: React.FC<CalculationResultWidgetProps> = (
   uids,
   noLinks = false,
   expanded,
+  onLoaded,
   // setIsShowcaseExpandable
 }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -69,12 +73,15 @@ export const CalculationResultWidget: React.FC<CalculationResultWidgetProps> = (
       opts.params.md5 = selectedBuildId;
     }
 
+    let ranks: Record<string, any> | undefined;
+
     const getSetData = async () => {
       if (location.state?.reload !== true) {
         setIsLoading(true);
       }
       const response = await axios.get(fetchURL, opts);
       const { data } = response.data;
+      ranks = response.data.ranks;
       setData(data);
       if (location.state?.reload !== true) {
         setIsLoading(false);
@@ -90,7 +97,9 @@ export const CalculationResultWidget: React.FC<CalculationResultWidgetProps> = (
       }
     };
 
+    // never resolves when aborted
     await abortSignalCatcher(getSetData);
+    onLoaded?.(ranks);
   };
 
   useEffect(() => {

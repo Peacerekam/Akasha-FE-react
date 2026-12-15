@@ -6,15 +6,18 @@ import { fixCritValue } from "../../utils/substats";
 import { getSummedArtifactRolls } from "../../utils/helpers";
 
 export type Metric = "RV" | "CV";
+export type ProfileBuildsSort = "critValue" | "ranking";
 
 type SettingsProviderContextType = {
   metric?: Metric;
   topDecimals?: number;
   showcaseState?: boolean;
+  profileBuildsSort?: ProfileBuildsSort;
   customRvFilter: Record<string, string[]>;
   setMetric: UseState<Metric>;
   setTopDecimals: UseState<number>;
   setShowcaseState: UseState<boolean>;
+  setProfileBuildsSort: UseState<ProfileBuildsSort>;
   setCustomRvFilter: (characterName: string, filter: string[]) => void;
   getArtifactMetricValue: (
     characterName: string,
@@ -28,10 +31,12 @@ const defaultValue = {
   metric: "RV",
   topDecimals: 0,
   showcaseState: true,
+  profileBuildsSort: "ranking",
   customRvFilter: {},
   setMetric: () => {},
   setTopDecimals: () => {},
   setShowcaseState: () => {},
+  setProfileBuildsSort: () => {},
   setCustomRvFilter: () => {},
   getArtifactMetricValue: () => 0,
   getTopRanking: () => 1,
@@ -44,6 +49,7 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [metric, setMetric] = useState<Metric>();
   const [topDecimals, setTopDecimals] = useState<number>();
   const [showcaseState, setShowcaseState] = useState<boolean>();
+  const [profileBuildsSort, setProfileBuildsSort] = useState<ProfileBuildsSort>();
 
   // state outside of local-storage
   const [customRvFilter, _setCustomRvFilter] = useState<Record<string, string[]>>(allRvFilters);
@@ -61,6 +67,7 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
     setIfDifferent(setMetric, "metric", metric, "RV");
     setIfDifferent(setTopDecimals, "topDecimals", topDecimals, 0);
     setIfDifferent(setShowcaseState, "showcaseState", showcaseState, true);
+    setIfDifferent(setProfileBuildsSort, "profileBuildsSort", profileBuildsSort, "ranking");
 
     console.log("\nGeneral settings from Local Storage:");
     console.table(savedObj);
@@ -82,12 +89,13 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
     assignIfDiffAndNotUndefined("metric", metric);
     assignIfDiffAndNotUndefined("topDecimals", topDecimals);
     assignIfDiffAndNotUndefined("showcaseState", showcaseState);
+    assignIfDiffAndNotUndefined("profileBuildsSort", profileBuildsSort);
 
     if (!dirty) return;
 
     const newObj = { ...oldObj };
     localStorage.setItem(lsKey, JSON.stringify(newObj));
-  }, [metric, topDecimals, showcaseState]);
+  }, [metric, topDecimals, showcaseState, profileBuildsSort]);
 
   const setCustomRvFilter = useCallback((characterName: string, filter: string[]) => {
     _setCustomRvFilter((prev) => ({
@@ -134,10 +142,12 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
     metric,
     topDecimals,
     showcaseState,
+    profileBuildsSort,
     customRvFilter,
     setMetric,
     setTopDecimals,
     setShowcaseState,
+    setProfileBuildsSort,
     setCustomRvFilter,
     getArtifactMetricValue,
     getTopRanking,

@@ -285,8 +285,9 @@ type UnmatchedCharacterProps = {
   uid?: string | number;
 };
 
-// A character without a matched saved build (no md5): its gear from the
-// battle, then the closest saved build of the player (useClosestBuild).
+// A character without a saved build to show (no md5, or the matched build is
+// hidden or deleted): its gear from the battle, then the closest saved build of
+// the player (useClosestBuild).
 const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, battleId, uid }) => {
   const { translate } = useStygianTranslate();
   const gear = useStygianGear(battleId, character.avatarId);
@@ -354,7 +355,9 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
     if (closest === undefined || (closest && closestBuild === undefined)) return <Spinner />;
     if (!closest || !closestBuild) {
       return (
-        <p className="sh-muted">No ranked builds of this character are saved on the profile.</p>
+        <p className="sh-muted">
+          No public ranked builds of this character are saved on the profile.
+        </p>
       );
     }
     const weaponName = character.weapon ? translate(character.weapon.name) : "";
@@ -376,6 +379,12 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
     <>
       <section className="sh-build">
         <h3 className="sh-modal-section-title">Build used in the fight</h3>
+        {character.md5 && uid && (
+          <div className="sh-build-note">
+            This clear was matched to a build saved on the profile, but that build is hidden or no
+            longer available.
+          </div>
+        )}
         {!isExact && (
           <div className="sh-build-note">
             This is not guaranteed to be the exact build used in the clear. Gear marked{" "}
