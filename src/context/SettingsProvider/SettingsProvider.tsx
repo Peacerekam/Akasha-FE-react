@@ -6,7 +6,7 @@ import { fixCritValue } from "../../utils/substats";
 import { getSummedArtifactRolls } from "../../utils/helpers";
 
 export type Metric = "RV" | "CV";
-export type ProfileBuildsSort = "critValue" | "ranking";
+export type ProfileBuildsSort = "critValue" | "ranking" | "lastBuildUpdate";
 
 type SettingsProviderContextType = {
   metric?: Metric;

@@ -38,6 +38,7 @@ export const SettingsPage: React.FC = () => {
   const availableBuildsSorts: { value: ProfileBuildsSort; label: string }[] = [
     { value: "ranking", label: "Ranking" },
     { value: "critValue", label: "Crit Value" },
+    { value: "lastBuildUpdate", label: "Last Build Update" },
   ];
 
   const artifactRatingSetting = (
