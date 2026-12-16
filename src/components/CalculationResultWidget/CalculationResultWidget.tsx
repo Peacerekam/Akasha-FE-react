@@ -273,7 +273,9 @@ export const CalculationResultWidget: React.FC<CalculationResultWidgetProps> = (
                     className={`highlight-tile ${noLinks ? "pointer-events-none" : ""}`}
                     onClick={(event) => {
                       event.preventDefault();
-                      const suffix = isNiche ? `&calcId=${id}` : "";
+                      // const suffix = isNiche ? `&calcId=${id}` : "";
+                      // const suffix = `&calcId=${id}`
+                      const suffix = ``;
                       navigate(`?build=${calc.md5}${suffix}`);
                       // navigate(`/leaderboards/${id}/${variant?.name || ""}`);
                     }}

@@ -669,7 +669,16 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   ]);
 
   const calculationIds = useMemo(() => {
-    let preSort = Object.keys(calculations ?? []).filter((c: any) => !calculations[c].hidden);
+    let preSort = Object.keys(calculations ?? []).filter((c: any) => {
+      const c_obj = calculations[c];
+
+      if (c_obj.label === "niche") {
+        // i changed my mind, just display the niche ranks on the cards by default...
+        c_obj.priority += 100;
+      }
+
+      return !calculations[c].hidden;
+    });
 
     const searchQuery = location.search;
     const query = new URLSearchParams(searchQuery);
