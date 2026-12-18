@@ -70,6 +70,7 @@ import { StatListCard } from "../StatListCard";
 import { TeammatesCompact } from "../TeammatesCompact";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import { WeaponMiniDisplay } from "../WeaponMiniDisplay";
+import { inlineStylesheetsIntoClone } from "../../utils/inlineStylesheets";
 import { reactSelectCustomFilterTheme } from "../../utils/reactSelectCustomFilterTheme";
 import throttle from "lodash/throttle";
 import { useCardSettings } from "../../hooks/";
@@ -2252,7 +2253,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       backgroundColor: null, // transparent
       allowTaint: true,
       useCORS: true,
-      onclone: (document, element) => {
+      onclone: async (document, element) => {
+        await inlineStylesheetsIntoClone(document);
+
         const offsetElementBy = (
           selector: string,
           transform: number | string,
