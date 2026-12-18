@@ -46,9 +46,9 @@ export const CustomQueryBuilder = ({
               const isStatIcon = isIcon(iconName);
               const prefix =
                 {
-                  "artifactSets.$1": "1p ",
-                  "artifactSets.$2": "2p ",
-                  "artifactSets.$4": "4p ",
+                  "artifactSets_1": "1p ",
+                  "artifactSets_2": "2p ",
+                  "artifactSets_4": "4p ",
                 }[o.fieldKey] ?? "";
 
               const gender = getGenderFromIcon(opt.icon);
