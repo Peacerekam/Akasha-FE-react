@@ -7,8 +7,8 @@ import { useContext } from "react";
 type TalentProps = {
   talent: {
     boosted: boolean;
-    level: number;
-    rawLevel: number;
+    level?: number; // missing when not known
+    rawLevel?: number;
     icon?: string;
     id?: string;
     index?: number;
@@ -17,6 +17,9 @@ type TalentProps = {
   characterId?: string;
   element?: string;
 };
+
+// shown in the tooltip of talents with an unknown level
+const DEFAULT_TOOLTIP_LEVEL = 10;
 
 export const travelerIds = ["10000007", "10000005"];
 
@@ -34,14 +37,14 @@ export const TalentDisplay: React.FC<TalentProps> = ({ talent, characterId, elem
 
   const charId = `${characterId}${suffix}`;
 
-  const talentTooltip = talent?.level
+  const talentTooltip = talent
     ? {
         "data-gi-type": "talent",
         "data-gi-id": charId,
-        "data-gi-level": talent?.level,
-        "data-gi-index": talent?.index,
+        "data-gi-level": talent.level || DEFAULT_TOOLTIP_LEVEL,
+        "data-gi-index": talent.index,
         "data-gi-lang": language,
-        "data-gi-args": talent?.showEnhanced ? "enhanced" : "",
+        "data-gi-args": talent.showEnhanced ? "enhanced" : "",
       }
     : {};
 

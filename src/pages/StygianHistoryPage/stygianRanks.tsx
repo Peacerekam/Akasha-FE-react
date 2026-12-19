@@ -1,11 +1,14 @@
-// Top % ranks of the saved builds of Stygian battle characters: the badges of
-// the character tiles, and the closest saved build the character modal shows.
+// Top % ranks of the builds of Stygian battle characters: the badges of the
+// character tiles, and the closest saved build the character modal shows.
 //
-// One request per player (/api/getCalculationsForUser/:uid?characterIds=)
-// returns everything a tile can show, so switching modes needs no new request:
+// Saved builds: one request per player (/api/getCalculationsForUser/:uid?characterIds=)
+// for both modes, so switching between them does not request it again:
 // - builds: the rank of every build of these characters, by md5 (hidden builds
 //   only for the logged in owner)
 // - data: the best rank per character, the same as the profile page shows
+//
+// Gear from the battles: /api/stygianHistory/ranks/:uid, the rank it would get
+// ("equipped" mode only)
 
 import React, {
   createContext,
@@ -45,6 +48,9 @@ export type BuildRank = {
   isHidden?: boolean; // builds entries only
 };
 
+// by "battleId|avatarId", only complete builds not matched to a hidden one
+type BattleRanks = Record<string, Omit<BuildRank, "md5">>;
+
 type RanksData = {
   builds: Record<string, BuildRank>; // by md5
   best: Record<number, BuildRank>; // by characterId (= avatarId)
@@ -83,20 +89,23 @@ export const useRankMode = () => useSyncExternalStore(subscribe, () => currentMo
 // Which rank a tile shows
 // ------------------------------------------------------------------
 
-// The build whose rank "equipped" shows. Only characters matched to a saved
-// build (md5) have one for now; a closest build can be returned here later.
-const getEquippedBuildMd5 = (character: StygianCharacter): string | undefined => character.md5;
-
 const toRankNumber = (ranking: number | string) => +`${ranking}`.replace(/\D+/g, "");
 
 const getTop = (rank: BuildRank) => toRankNumber(rank.ranking) / rank.outOf;
 
-const getCharacterRank = (character: StygianCharacter, mode: RankMode, data?: RanksData) => {
-  if (!data || mode === "hide") return null;
-  if (mode === "best") return data.best[character.avatarId] ?? null;
+// "equipped" is the gear the character had in the battle, or else the saved build
+// it was matched to (md5)
+const getCharacterRank = (
+  character: StygianCharacter,
+  battleId: string | undefined,
+  { mode, data, battleRanks }: RanksContextValue,
+) => {
+  if (mode === "hide") return null;
+  if (mode === "best") return data?.best[character.avatarId] ?? null;
 
-  const md5 = getEquippedBuildMd5(character);
-  return md5 ? (data.builds[md5] ?? null) : null;
+  const battleRank = battleRanks?.[`${battleId}|${character.avatarId}`];
+  const savedRank = character.md5 ? data?.builds[character.md5] : undefined;
+  return battleRank ?? savedRank ?? null;
 };
 
 // The public saved build closest to a character that has none matched (no md5):
@@ -147,6 +156,16 @@ const fetchRanks = async (
   return { builds: builds || {}, best: getBestRanks(data || []) };
 };
 
+const fetchBattleRanks = async (
+  uid: string | number,
+  signal: AbortSignal,
+): Promise<BattleRanks> => {
+  const response = await axios.get(`/api/stygianHistory/ranks/${encodeURIComponent(`${uid}`)}`, {
+    signal,
+  });
+  return response.data.data || {};
+};
+
 // closest saved build of one character (pickClosestBuild):
 // undefined = loading, null = none
 export const useClosestBuild = (character: StygianCharacter, uid?: string | number) => {
@@ -174,7 +193,7 @@ export const useClosestBuild = (character: StygianCharacter, uid?: string | numb
 // Provider: fetches the ranks of one player's characters in these battles
 // ------------------------------------------------------------------
 
-type RanksContextValue = { mode: RankMode; data?: RanksData };
+type RanksContextValue = { mode: RankMode; data?: RanksData; battleRanks?: BattleRanks };
 
 const StygianRanksContext = createContext<RanksContextValue | null>(null);
 
@@ -192,6 +211,7 @@ export const StygianRanksProvider: React.FC<StygianRanksProviderProps> = ({
 }) => {
   const mode = useRankMode();
   const [result, setResult] = useState<{ key: string; data: RanksData }>();
+  const [battleResult, setBattleResult] = useState<{ uid: string | number; ranks: BattleRanks }>();
 
   const characterIds = useMemo(() => {
     const ids = new Set<number>();
@@ -218,9 +238,26 @@ export const StygianRanksProvider: React.FC<StygianRanksProviderProps> = ({
     return () => controller.abort();
   }, [isEnabled, hasResult, requestKey, uid, characterIds]);
 
+  const needsBattleRanks = isEnabled && mode === "equipped";
+  const hasBattleRanks = battleResult?.uid === uid;
+
+  useEffect(() => {
+    if (!needsBattleRanks || hasBattleRanks) return;
+
+    const controller = new AbortController();
+    fetchBattleRanks(uid!, controller.signal)
+      .then((ranks) => setBattleResult({ uid: uid!, ranks }))
+      .catch(() => {}); // only saved builds have badges then
+    return () => controller.abort();
+  }, [needsBattleRanks, hasBattleRanks, uid]);
+
   const value = useMemo(
-    () => ({ mode, data: hasResult ? result?.data : undefined }),
-    [mode, hasResult, result],
+    () => ({
+      mode,
+      data: hasResult ? result?.data : undefined,
+      battleRanks: hasBattleRanks ? battleResult?.ranks : undefined,
+    }),
+    [mode, hasResult, result, hasBattleRanks, battleResult],
   );
 
   return <StygianRanksContext.Provider value={value}>{children}</StygianRanksContext.Provider>;
@@ -231,11 +268,14 @@ export const StygianRanksProvider: React.FC<StygianRanksProviderProps> = ({
 // ------------------------------------------------------------------
 
 // Badge in the corner of a character tile; nothing outside a StygianRanksProvider
-export const RankBadge: React.FC<{ character: StygianCharacter }> = ({ character }) => {
+export const RankBadge: React.FC<{ character: StygianCharacter; battleId?: string }> = ({
+  character,
+  battleId,
+}) => {
   const context = useContext(StygianRanksContext);
   const { getTopRanking } = useContext(SettingsContext);
 
-  const rank = context ? getCharacterRank(character, context.mode, context.data) : null;
+  const rank = context ? getCharacterRank(character, battleId, context) : null;
   const ranking = rank ? toRankNumber(rank.ranking) : 0;
   if (!rank || !ranking || !rank.outOf) return null;
 

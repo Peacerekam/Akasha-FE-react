@@ -12,10 +12,10 @@ import {
   getSessionIdFromCookie,
   isPercent,
 } from "../../utils/helpers";
-import React, { useContext, useEffect, useState } from "react";
-import { StygianCharacter, StygianGear, StygianGearWeapon } from "./types";
+import React, { useCallback, useEffect, useState } from "react";
+import { CardFrame, UsedBuildCard } from "./UsedBuildCard";
+import { StygianCard, StygianCharacter, StygianGear, StygianGearWeapon } from "./types";
 
-import { AdProviderContext } from "../../context/AdProvider/AdProviderContext";
 import { AssetFallback } from "../../components/AssetFallback";
 import { CompactArtifact } from "../../components/ArtifactListCompact";
 import { ExpandedRowBuilds } from "../../components/ExpandedRowBuilds";
@@ -67,48 +67,47 @@ const useSavedBuild = (uid?: string | number, md5?: string) => {
   return result?.key === key ? result.build : undefined;
 };
 
-// The character's gear from the battle, converted by the backend to the build
-// pages' format: undefined = loading, null = not available
-const useStygianGear = (battleId: string | undefined, avatarId: number) => {
+// Data of one character of a battle, computed by the backend from its gear:
+// undefined = loading, null = not available (or no battleId)
+// - gear: the gear in the build pages' format
+// - card: what the character card shows besides it, only for complete artifacts
+const useBattleCharacter = <T,>(
+  type: "gear" | "card",
+  battleId: string | undefined,
+  avatarId: number,
+): T | null | undefined => {
   const key = `${battleId}|${avatarId}`;
-  const [result, setResult] = useState<{ key: string; gear: StygianGear | null }>();
+  const [result, setResult] = useState<{ key: string; data: T | null }>();
 
   useEffect(() => {
     if (!battleId) return;
 
     const controller = new AbortController();
     axios
-      .get(`/api/stygianHistory/gear/${encodeURIComponent(battleId)}/${avatarId}`, {
+      .get(`/api/stygianHistory/${type}/${encodeURIComponent(battleId)}/${avatarId}`, {
         signal: controller.signal,
       })
-      .then((response) => setResult({ key, gear: response.data?.data ?? null }))
+      .then((response) => setResult({ key, data: response.data?.data ?? null }))
       .catch(() => {
-        if (!controller.signal.aborted) setResult({ key, gear: null });
+        if (!controller.signal.aborted) setResult({ key, data: null });
       });
     return () => controller.abort();
-  }, [battleId, avatarId, key]);
+  }, [type, battleId, avatarId, key]);
 
   if (!battleId) return null;
-  return result?.key === key ? result.gear : undefined;
+  return result?.key === key ? result.data : undefined;
 };
 
 // a saved build as the profile page's character card
-const SavedBuildCard: React.FC<{ build: any }> = ({ build }) => {
-  const adProvider = useContext(AdProviderContext);
-  return (
-    <div className="sh-saved-build build-preview custom-table-wrapper">
-      {/* the card sizes its canvas drawing (e.g. the artifacts' namecard
-          backgrounds) off contentWidth: the profile widens it to 1280
-          while a build is open, at the default 1100 the backgrounds don't
-          cover the artifact boxes and their black bg shows through */}
-      <AdProviderContext.Provider value={{ ...adProvider, contentWidth: 1280 }}>
-        <div className="custom-table">
-          <ExpandedRowBuilds row={build} isProfile={true} />
-        </div>
-      </AdProviderContext.Provider>
-    </div>
-  );
-};
+const SavedBuildCard: React.FC<{ build: any }> = ({ build }) => (
+  <CardFrame>
+    <ExpandedRowBuilds row={build} isProfile={true} />
+  </CardFrame>
+);
+
+// where an artifact came from, nothing for the ones worn in the battle for sure
+const renderArtifactTag = (artifact: any) =>
+  artifact.attribution !== "snapshot" && <AttributionTag attribution={artifact.attribution} />;
 
 const SLOT_NAMES: Record<string, string> = {
   EQUIP_BRACER: "Flower",
@@ -290,7 +289,13 @@ type UnmatchedCharacterProps = {
 // the player (useClosestBuild).
 const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, battleId, uid }) => {
   const { translate } = useStygianTranslate();
-  const gear = useStygianGear(battleId, character.avatarId);
+  const gear = useBattleCharacter<StygianGear>("gear", battleId, character.avatarId);
+  const hasAllArtifacts = new Set(character.artifacts?.map((a) => a.slotKey)).size === 5;
+  const card = useBattleCharacter<StygianCard>(
+    "card",
+    hasAllArtifacts ? battleId : undefined,
+    character.avatarId,
+  );
   const closest = useClosestBuild(character, uid);
   const closestBuild = useSavedBuild(uid, closest?.build.md5);
   const [candidatesSlot, setCandidatesSlot] = useState<CandidatesSlot | null>(null);
@@ -304,12 +309,58 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
     gearAttributions.every((a) => a === "snapshot") &&
     (character.artifacts || []).length >= 5;
 
+  const weaponAttribution = character.weapon?.attribution;
+  const weaponCandidatesCount = gear?.unassignedGear?.weapons.length || 0;
+  const renderWeaponTag = useCallback(() => {
+    if (weaponCandidatesCount > 0) {
+      return (
+        <CandidatesButton
+          count={weaponCandidatesCount}
+          onClick={() => setCandidatesSlot({ kind: "weapon" })}
+        />
+      );
+    }
+    return weaponAttribution !== "snapshot" && <AttributionTag attribution={weaponAttribution} />;
+  }, [weaponAttribution, weaponCandidatesCount]);
+
   const renderGear = () => {
-    if (gear === undefined) return <Spinner />;
+    if (gear === undefined || card === undefined) return <Spinner />;
     if (!gear) return <p className="sh-muted">Could not load the gear.</p>;
     const ordered = getArtifactsInOrder(gear.artifacts, true);
     const weaponCandidates = gear.unassignedGear?.weapons || [];
     const artifactCandidates = gear.unassignedGear?.artifacts || [];
+    const candidatesModal = candidatesSlot && (
+      <CandidatesModal
+        slot={candidatesSlot}
+        gear={gear}
+        characterName={character.name}
+        onClose={() => setCandidatesSlot(null)}
+      />
+    );
+
+    if (card && battleId) {
+      return (
+        <>
+          {card.isWeaponUnknown && (
+            <div className="sh-build-note">
+              The weapon could not be matched, so the card shows a level 1 Dull Blade instead. This
+              only affects the stats, the rankings do not depend on the equipped weapon.
+            </div>
+          )}
+          <UsedBuildCard
+            character={character}
+            gear={gear}
+            card={card}
+            battleId={battleId}
+            uid={uid}
+            renderWeaponTag={renderWeaponTag}
+            renderArtifactTag={renderArtifactTag}
+          />
+          {candidatesModal}
+        </>
+      );
+    }
+
     return (
       <>
         <div className="sh-weapon-artifacts-wrapper">
@@ -339,14 +390,7 @@ const UnmatchedCharacter: React.FC<UnmatchedCharacterProps> = ({ character, batt
           )}
         </div>
         <RollList artifacts={ordered} character={character.name} />
-        {candidatesSlot && (
-          <CandidatesModal
-            slot={candidatesSlot}
-            gear={gear}
-            characterName={character.name}
-            onClose={() => setCandidatesSlot(null)}
-          />
-        )}
+        {candidatesModal}
       </>
     );
   };
@@ -439,13 +483,14 @@ export const CharacterBuildModal: React.FC<CharacterBuildModalProps> = ({
     </span>
   );
 
-  // with a uid there is a saved build card to show (matched or closest); the
-  // gear alone still needs more than the default width for 5 artifacts
+  // with a uid there is a saved build card to show (matched or closest), with a
+  // battleId the card of the gear; the gear alone still needs more than the
+  // default width for 5 artifacts
   return (
     <StygianModal
       title={title}
       onClose={onClose}
-      className={uid ? "sh-modal-card" : "sh-modal-wide"}
+      className={uid || battleId ? "sh-modal-card" : "sh-modal-wide"}
     >
       {savedBuild === undefined ? (
         <Spinner />

@@ -558,18 +558,22 @@ $sh-bright: #5f97a5;
 
   .sh-teams {
     display: flex;
-    gap: 18px;
+    gap: 28px;
     flex-wrap: nowrap;
     justify-content: center;
   }
 
   .sh-team {
-    display: flex;
+    display: grid;
+    // fixed columns, so that the name above the tiles doesn't widen the team
+    // and the tiles never wrap; --team-size is set by BattleSection
+    grid-template-columns: repeat(var(--team-size, 4), 96px);
+    // if a long name wraps, keep the tiles of all teams lined up
+    align-content: end;
     gap: 10px;
-    flex-wrap: wrap;
 
     .sh-team-who {
-      width: 100%;
+      grid-column: 1 / -1;
       font-size: 12px;
       color: $sh-dim;
     }
@@ -831,59 +835,60 @@ $sh-bright: #5f97a5;
 
   // ---------------- narrow run layout ----------------
 
-  // Phones and tablets, or wherever the run has less room than on a desktop
-  // screen (.sh-run-detail's container, so the desktop layout, and the share
-  // image laid out like it, stay as they are): the boss and the damage stats
-  // side by side, the team(s) below them at the full width, one row each
-  $narrow-run: 840px;
+  // Wherever the run has less room than on a desktop screen (.sh-run-detail's
+  // container, so the desktop layout, and the share image laid out like it,
+  // stay as they are). The teams always share one row.
+  // - up to $tight-run: still all in one line, the tiles shrink to fit
+  // - up to $narrow-run: the boss and the damage stats side by side, the teams
+  //   below them at the full width
+  $tight-run: 840px;
+  $narrow-run: 720px;
 
-  // the desktop tile is 96px wide; in the narrow layout the tiles shrink to
+  // the expanded table rows show the same battlefields outside .sh-run-detail
+  &.expanded-row {
+    container: sh-run-detail / inline-size;
+  }
+
+  // the desktop tile is 96px wide; in the narrow layouts the tiles shrink to
   // fit four in a row, and everything in them with them
   @function tile($px) {
     @return calc(#{$px} * 100cqw / 96);
   }
 
-  @container sh-run-detail (max-width: #{$narrow-run}) {
+  @container sh-run-detail (max-width: #{$tight-run}) {
     .sh-battle-row {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-areas:
-        "boss stats"
-        "teams teams";
-      align-items: center;
-      gap: 18px 16px;
-      padding: 14px 10px;
+      padding: 14px 12px;
     }
 
     .sh-boss {
-      grid-area: boss;
-      // room for the rings (6px) and the level pill under it
-      margin: 6px 4px 10px 6px;
+      margin: 0 16px 0 6px;
     }
 
     .sh-damage-stats {
-      grid-area: stats;
-      margin-left: 0;
-      max-width: none;
+      flex: 0 0 230px;
+      margin-left: 16px;
     }
 
     .sh-teams {
-      grid-area: teams;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 14px;
+      --tile-gap: 8px;
+      flex: 1 1 0;
+      min-width: 0;
+      gap: 16px;
     }
 
     .sh-team {
-      display: grid;
-      // --team-size is set by BattleSection
-      grid-template-columns: repeat(var(--team-size, 4), minmax(0, 96px));
-      justify-content: center;
-      gap: 8px;
+      // the gaps as the basis and the rest shared per character, so that the
+      // tiles are equally wide whatever the size of their team
+      --team-gaps: calc((var(--team-size, 4) - 1) * var(--tile-gap));
+      flex: var(--team-size, 4) 1 var(--team-gaps);
+      min-width: 0;
+      max-width: calc(var(--team-size, 4) * 96px + var(--team-gaps));
+      grid-template-columns: repeat(var(--team-size, 4), minmax(0, 1fr));
+      gap: var(--tile-gap);
 
       .sh-team-who {
-        grid-column: 1 / -1;
-        width: auto;
+        min-width: 0;
+        overflow-wrap: anywhere;
       }
     }
 
@@ -934,17 +939,56 @@ $sh-bright: #5f97a5;
     }
   }
 
-  // just above $narrow-run the row is tight: the damage stats give way (their
-  // labels wrap) instead of the solo team, whose four tiles would otherwise
-  // wrap to a second line. Co-op's two teams don't fit in one row anyway.
-  @container sh-run-detail (min-width: #{$narrow-run + 1}) {
-    .sh-battlefield.solo {
-      .sh-teams {
-        flex-shrink: 0;
+  // smaller damage stats next to the tiles, so that the labels fit in two lines
+  @container sh-run-detail (min-width: #{$narrow-run + 1}) and (max-width: #{$tight-run}) {
+    .sh-damage-stats > div {
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      gap: 8px;
+
+      b,
+      i {
+        font-size: 13px;
       }
-      .sh-damage-stats {
-        min-width: 0;
-      }
+    }
+  }
+
+  @container sh-run-detail (max-width: #{$narrow-run}) {
+    .sh-battle-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        "boss stats"
+        "teams teams";
+      gap: 18px 16px;
+      padding: 14px 10px;
+    }
+
+    .sh-boss {
+      grid-area: boss;
+      // room for the rings (6px) and the level pill under it
+      margin: 6px 4px 10px 6px;
+    }
+
+    .sh-damage-stats {
+      grid-area: stats;
+      margin-left: 0;
+      max-width: none;
+    }
+
+    .sh-teams {
+      grid-area: teams;
+      gap: 28px;
+    }
+  }
+
+  // just above $tight-run there is little room to spare: the damage stats give way (their
+  // labels wrap) instead of the teams, whose tiles have a fixed width
+  @container sh-run-detail (min-width: #{$tight-run + 1}) {
+    .sh-teams {
+      flex-shrink: 0;
+    }
+    .sh-damage-stats {
+      min-width: 0;
     }
   }
 
@@ -976,8 +1020,9 @@ $sh-bright: #5f97a5;
       padding: 12px 6px;
     }
 
-    .sh-team {
-      gap: 6px;
+    .sh-teams {
+      --tile-gap: 6px;
+      gap: 12px;
     }
 
     .sh-damage-stats > div {
@@ -1578,7 +1623,7 @@ $sh-bright: #5f97a5;
   &.sh-modal-card {
     width: min(1320px, 96vw);
     button:not(.toggled-conf-btn):hover {
-      background-color: transparent !important;
+      background-color: transparent;
     }
 
     @media (max-width: 1100px) {
