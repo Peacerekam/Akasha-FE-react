@@ -1270,6 +1270,11 @@ $hardcoded-scale: 1;
         white-space: nowrap;
       }
     }
+    .character-weapon .card-gear-tag {
+      top: -14px * $hardcoded-scale;
+      right: auto;
+      left: 0;
+    }
     .character-weapon {
       margin-left: 20px * $hardcoded-scale;
       font-family: "GenshinFont";
@@ -1440,6 +1445,21 @@ $hardcoded-scale: 1;
     width: 100%;
     bottom: 0;
     z-index: 3;
+  }
+  .card-gear-tag {
+    position: absolute;
+    top: -10px * $hardcoded-scale;
+    right: 4px * $hardcoded-scale;
+    z-index: 4;
+    pointer-events: auto;
+    white-space: nowrap;
+
+    button {
+      background: black !important;
+      &:hover {
+        background-color: black !important;
+      }
+    }
   }
   .character-artifacts {
     position: absolute;

@@ -39,6 +39,7 @@ type DamageData = {
 type DamageDistrubutionProps = {
   row: any;
   selectedCalculationId?: string;
+  dataURL?: string; // for builds that are not saved in the database
 };
 
 const isReaction = (str: string) => {
@@ -93,6 +94,7 @@ const infusedSuffix = "-Infused";
 export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
   row,
   selectedCalculationId,
+  dataURL,
 }) => {
   const [calculationId, setCalculationId] = useState<string>(selectedCalculationId || "");
   const [allDamageData, setAllDamageData] = useState<DamageData[]>();
@@ -135,7 +137,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
     const _uid = encodeURIComponent(row.uid);
     const _md5 = encodeURIComponent(row.md5);
     const dmgDistributionURL = `/api/damageDistribution/${variantlessId}/${_uid}/${_md5}`;
-    const { data } = await axios.get(dmgDistributionURL);
+    const { data } = await axios.get(dataURL || dmgDistributionURL);
 
     setAllDamageData(data.data);
 

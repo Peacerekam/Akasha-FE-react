@@ -44,11 +44,13 @@ type SubstatPriority = {
 type SubstatPriorityTableProps = {
   row: any;
   selectedCalculationId?: string;
+  dataURL?: string; // for builds that are not saved in the database
 };
 
 export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
   row,
   selectedCalculationId,
+  dataURL,
 }) => {
   const [calculationId, setCalculationId] = useState<string>(selectedCalculationId || "");
   const [priorityData, setPriorityData] = useState<SubstatPriority[]>([]);
@@ -63,7 +65,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
     const _uid = encodeURIComponent(row.uid);
     const _md5 = encodeURIComponent(row.md5);
     const calcDetailsURL = `/api/substatPriority/${_uid}/${_md5}`;
-    const { data } = await axios.get(calcDetailsURL);
+    const { data } = await axios.get(dataURL || calcDetailsURL);
     setPriorityData(data.data);
 
     // @TODO: in the future make it fetch only the data for currently selected calculationId

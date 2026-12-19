@@ -102,11 +102,12 @@ const ArtifactSetBadges: React.FC<{ character: StygianCharacter }> = ({ characte
 
 type CharacterTileProps = {
   character: StygianCharacter;
+  battleId?: string; // solo only
   mode: StygianMode;
   onOpen: (character: StygianCharacter) => void;
 };
 
-const CharacterTile: React.FC<CharacterTileProps> = ({ character, mode, onOpen }) => {
+const CharacterTile: React.FC<CharacterTileProps> = ({ character, battleId, mode, onOpen }) => {
   const isSolo = mode === "solo";
   const { translate, characterName } = useStygianTranslate();
   const name = characterName(character);
@@ -137,7 +138,7 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, mode, onOpen }
           {character.constellation}
         </span>
       )}
-      {isSolo && <RankBadge character={character} />}
+      {isSolo && <RankBadge character={character} battleId={battleId} />}
       {isSolo && <ArtifactSetBadges character={character} />}
       {isSolo && !isComplete && (
         <span
@@ -272,6 +273,7 @@ export const BattleSection: React.FC<{
                 <CharacterTile
                   key={character.key}
                   character={character}
+                  battleId={battle._id}
                   mode={battle.mode}
                   onOpen={(c) => onOpenCharacter({ character: c, battleId: battle._id })}
                 />

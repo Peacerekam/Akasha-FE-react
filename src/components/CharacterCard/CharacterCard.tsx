@@ -86,8 +86,13 @@ type CharacterCardProps = {
   _calculations: any;
   selectedCalculationId?: string;
   setSelectedCalculationId?: any;
-  errorCallback?: () => {};
+  errorCallback?: () => void;
   invalidateCache?: (md5?: string) => void;
+  // false = the build is not in the database, so nothing about it can be managed or uploaded
+  isSavedBuild?: boolean;
+  // drawn over the weapon and each artifact, left out of the downloaded image
+  renderWeaponTag?: () => React.ReactNode;
+  renderArtifactTag?: (artifact: any) => React.ReactNode;
 };
 
 type MouseOrTouchEvent = React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>;
@@ -388,6 +393,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   setSelectedCalculationId,
   errorCallback,
   invalidateCache,
+  isSavedBuild = true,
+  renderWeaponTag,
+  renderArtifactTag,
 }) => {
   // states
   const [width, setWidth] = useState<number>(window.innerWidth);
@@ -430,6 +438,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
 
   const { uid } = useParams();
   const isAccountOwner = useMemo(() => isBound(uid), [uid, isAuthenticated, boundAccounts]);
+  const canManageBuild = isAccountOwner && isSavedBuild;
 
   const {
     displayBuildName,
@@ -683,7 +692,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
 
     const searchQuery = location.search;
     const query = new URLSearchParams(searchQuery);
-    const calcId = !row?.isExpandRow && query.get("calcId");
+    const calcId = !row?.isExpandRow && isSavedBuild && query.get("calcId");
 
     if (calcId) {
       preSort = preSort.filter((x) => x.startsWith(calcId));
@@ -1174,7 +1183,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       <div className="mobile-fix w-100">
         <div className="mobile-fix">
           {reorderedArtifacts.map((artifact: any, offsetIndex: number) => {
-            return (
+            const compactArtifact = (
               <CompactArtifact
                 key={artifact._id}
                 artifact={artifact}
@@ -1188,6 +1197,16 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                   offsetIndex,
                 }}
               />
+            );
+            if (!renderArtifactTag) return compactArtifact;
+
+            return (
+              <div key={artifact._id} className="relative">
+                {compactArtifact}
+                <div className="card-gear-tag" data-html2canvas-ignore>
+                  {renderArtifactTag(artifact)}
+                </div>
+              </div>
             );
           })}
         </div>
@@ -1206,6 +1225,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     reorderedArtifacts,
     adaptiveColors, // make sure it changes colors
     useFallback,
+    renderArtifactTag,
     // isDragging
   ]);
 
@@ -1877,12 +1897,17 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
               </div>
             </div>
           </div>
+          {renderWeaponTag && (
+            <div className="card-gear-tag" data-html2canvas-ignore>
+              {renderWeaponTag()}
+            </div>
+          )}
         </div>
         {characterStats}
         {/* <div className="card-leaderboards relative">{leaderboardHighlighs}</div> */}
       </div>
     );
-  }, [row, weaponSkin, chartsData, translate]);
+  }, [row, weaponSkin, chartsData, translate, renderWeaponTag]);
 
   const renderOptions = useCallback(
     (calcId: any) => {
@@ -1996,9 +2021,11 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
             {ascensionToLevel(row.propMap.ascension.val, "character", row.propMap.level.val)}
           </span>
         </div>
-        <div className="character-friendship">
-          <img alt="" src={FriendshipIcon} /> {row.fetterInfo.expLevel}
-        </div>
+        {row.fetterInfo && (
+          <div className="character-friendship">
+            <img alt="" src={FriendshipIcon} /> {row.fetterInfo.expLevel}
+          </div>
+        )}
         <div className="character-cv">{fixCritValue(row)} cv</div>
         {!privacyFlag && (
           <div key="character-uid" className="character-uid">
@@ -2762,7 +2789,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 Configure Image
               </button>
 
-              {isAccountOwner && (
+              {canManageBuild && (
                 <button
                   disabled={!!profileObject.disableDbUpdates}
                   className={toggleConfigure === "build" ? "toggled-conf-btn" : ""}
@@ -2780,7 +2807,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 </button>
               )}
 
-              {isAccountOwner &&
+              {canManageBuild &&
                 (uploading ? (
                   <Spinner />
                 ) : (

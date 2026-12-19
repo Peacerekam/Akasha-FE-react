@@ -165,6 +165,21 @@ export type StygianGearWeapon = {
   attribution?: GearAttribution;
 };
 
+// Response of /api/stygianHistory/card/:battleId/:avatarId: what the character card shows
+// besides the artifacts, computed for a build that is not saved in the database
+export type StygianCard = {
+  nickname: string | null;
+  version: string | null; // of the battle's Stygian Onslaught, "7.0"
+  ascension: number;
+  stats: Record<string, { value: number }>;
+  // no levels when they are not known
+  talentsLevelMap: Record<string, { level?: number; rawLevel?: number; boosted: boolean }>;
+  weapon: StygianGearWeapon; // a level 1 Dull Blade when isWeaponUnknown
+  isWeaponUnknown: boolean;
+  calculations: any; // these two as in /api/leaderboards/:uid/:md5
+  chartsData: any;
+};
+
 export type StygianGear = {
   weapon: StygianGearWeapon | null;
   artifacts: any[];
