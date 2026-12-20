@@ -12,6 +12,7 @@ import { WeaponMiniDisplay } from "../WeaponMiniDisplay";
 import axios from "axios";
 import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 import { reactSelectCustomFilterTheme } from "../../utils/reactSelectCustomFilterTheme";
+import { reactSelectRawLabelFilter } from "../../utils/reactSelectRawLabelFilter";
 import { roundToFixed } from "../../utils/substats";
 
 type Additional = {
@@ -505,6 +506,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
                 maxMenuHeight={450}
                 menuPlacement="auto"
                 getOptionValue={(option: any) => option.rawLabel}
+                filterOption={reactSelectRawLabelFilter}
                 placeholder={
                   calcOptions.length === 0 ? "No leaderboards available" : "Choose leaderboards"
                 }

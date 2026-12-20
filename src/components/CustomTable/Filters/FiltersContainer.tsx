@@ -15,6 +15,7 @@ type FiltersContainerProps = {
   onFiltersChange: (filters: FilterOption[]) => void;
   fetchURL: string;
   projectParamsToPath?: boolean;
+  onDemand?: boolean;
 };
 
 export type FilterOption = {
@@ -34,10 +35,13 @@ export const FiltersContainer = ({
   onFiltersChange,
   fetchURL,
   projectParamsToPath,
+  onDemand = false,
 }: FiltersContainerProps) => {
   const [initialLoad, setInitialLoad] = useState(true);
   const [optionGroups, setOptionGroups] = useState<OptionsResponse>([]);
   const [filtersArray, setFiltersArray] = useState<FilterOption[]>([{ name: "", value: "" }]);
+  const [wasMenuOpened, setWasMenuOpened] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const location = useLocation();
 
@@ -45,7 +49,7 @@ export const FiltersContainer = ({
     const lsKeyFilters = "table-filters";
     const filtersLS = JSON.parse(localStorage.getItem(lsKeyFilters) ?? "{}");
 
-    if (filtersLS[fetchURL]) {
+    if (!onDemand && filtersLS[fetchURL]) {
       setOptionGroups(filtersLS[fetchURL]);
       return;
     }
@@ -60,12 +64,15 @@ export const FiltersContainer = ({
     const getSetData = async () => {
       const { data } = await axios.get(fetchURL, opts);
       setOptionGroups(data.data);
+      setIsLoading(false);
 
+      if (onDemand) return;
       filtersLS[fetchURL] = data.data;
       localStorage.setItem(lsKeyFilters, JSON.stringify(filtersLS));
     };
 
-    await abortSignalCatcher(getSetData);
+    setIsLoading(onDemand);
+    await abortSignalCatcher(getSetData, () => setIsLoading(false));
   };
 
   const fillPillsFromURL = () => {
@@ -98,14 +105,24 @@ export const FiltersContainer = ({
     setInitialLoad(false);
   }, [projectParamsToPath]);
 
+  const pills = useMemo(
+    () => filtersArray.filter((f) => f.value !== ""),
+    [JSON.stringify(filtersArray)],
+  );
+
+  // pills (filters from the URL) need the options to be displayed
+  const shouldFetch = !onDemand || wasMenuOpened || pills.length > 0;
+
   useEffect(() => {
+    if (!shouldFetch) return;
+
     const abortController = new AbortController();
     if (fetchURL) fetchFilters(fetchURL, abortController);
 
     return () => {
       abortController.abort();
     };
-  }, [fetchURL]);
+  }, [fetchURL, shouldFetch]);
 
   useEffect(() => {
     if (!initialLoad) {
@@ -117,11 +134,6 @@ export const FiltersContainer = ({
     setFiltersArray(filters);
   };
 
-  const pills = useMemo(
-    () => filtersArray.filter((f) => f.value !== ""),
-    [JSON.stringify(filtersArray)],
-  );
-
   return (
     <>
       <div className="filters-container">
@@ -130,6 +142,8 @@ export const FiltersContainer = ({
             optionGroups={optionGroups}
             handleReplaceFilter={handleReplaceFilter}
             pills={pills}
+            isLoading={isLoading}
+            onMenuOpen={() => setWasMenuOpened(true)}
           />
         </div>
       </div>

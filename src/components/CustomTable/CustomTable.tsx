@@ -43,6 +43,9 @@ import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 type CustomTableProps = {
   columns: any[];
   filtersURL?: string;
+  // for options that differ per profile: fetched when the dropdown is first opened,
+  // and not kept in localStorage
+  filtersOnDemand?: boolean;
   fetchURL?: string;
   fetchParams?: any;
   defaultSort?: string;
@@ -140,6 +143,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
   fetchParams = {},
   columns = [],
   filtersURL,
+  filtersOnDemand = false,
   defaultSort = null,
   // calculationColumn = "",
   strikethrough = false,
@@ -960,6 +964,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
       {filtersURL && (
         <FiltersContainer
           fetchURL={filtersURL}
+          onDemand={filtersOnDemand}
           onFiltersChange={handleChangeFilters}
           projectParamsToPath={projectParamsToPath}
         />

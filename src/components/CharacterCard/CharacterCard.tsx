@@ -72,6 +72,7 @@ import { TranslationContext } from "../../context/TranslationProvider/Translatio
 import { WeaponMiniDisplay } from "../WeaponMiniDisplay";
 import { inlineStylesheetsIntoClone } from "../../utils/inlineStylesheets";
 import { reactSelectCustomFilterTheme } from "../../utils/reactSelectCustomFilterTheme";
+import { reactSelectRawLabelFilter } from "../../utils/reactSelectRawLabelFilter";
 import throttle from "lodash/throttle";
 import { useCardSettings } from "../../hooks/";
 
@@ -2603,6 +2604,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 maxMenuHeight={450}
                 menuPlacement="auto"
                 getOptionValue={(option: any) => option.rawLabel}
+                filterOption={reactSelectRawLabelFilter}
                 placeholder={
                   calcOptions.length === 0 ? "No leaderboards available" : "Choose leaderboards"
                 }
