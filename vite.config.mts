@@ -12,8 +12,20 @@ const cleanAdScriptTag: Plugin = {
   },
 };
 
+// The backend serves the built page from _index.html, so the build writes it under that name.
+const renameIndexHtml: Plugin = {
+  name: "rename-index-html",
+  apply: "build",
+  enforce: "post",
+  generateBundle(_options, bundle) {
+    const html = bundle["index.html"];
+    if (!html) this.error("index.html is missing from the bundle");
+    html.fileName = "_index.html";
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), cleanAdScriptTag],
+  plugins: [react(), cleanAdScriptTag, renameIndexHtml],
   server: {
     // backend CORS only allows localhost:3000, so fail instead of picking another port
     port: 3000,
