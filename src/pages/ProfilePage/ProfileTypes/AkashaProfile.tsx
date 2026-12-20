@@ -41,7 +41,15 @@ import {
   timeAgo,
   uidsToQuery,
 } from "../../../utils/helpers";
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  Suspense,
+  lazy,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import axios, { AxiosRequestConfig } from "axios";
 import {
   faEyeSlash,
@@ -63,7 +71,6 @@ import { BuildSettingsModal } from "../BuildSettingsModal";
 import { BuildsColumns } from "../../BuildsPage";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LastProfilesContext } from "../../../context/LastProfiles/LastProfilesContext";
-import { ProfileCharts } from "../ProfileCharts";
 import { ResponseData } from "../ProfilePage";
 import { SessionDataContext } from "../../../context/SessionData/SessionDataContext";
 import { SettingsContext } from "../../../context/SettingsProvider/SettingsProvider";
@@ -72,6 +79,10 @@ import { TitleContext } from "../../../context/TitleProvider/TitleProviderContex
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import { fixCritValue } from "../../../utils/substats";
 import { getSessionIdFromCookie } from "../../../utils/helpers";
+
+const ProfileCharts = lazy(async () => ({
+  default: (await import("../ProfileCharts")).ProfileCharts,
+}));
 
 export type TitleAndDescription = {
   title: string;
@@ -1056,7 +1067,9 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
 
               {responseData?.account &&
                 (DEBUG_MODE || (["701464050", "mimee", "@mimee"].includes(uid || "") && false)) && ( // @TODO: false :)
-                  <ProfileCharts debug={DEBUG_MODE} />
+                  <Suspense fallback={null}>
+                    <ProfileCharts debug={DEBUG_MODE} />
+                  </Suspense>
                 )}
             </div>
             {responseData.account && (

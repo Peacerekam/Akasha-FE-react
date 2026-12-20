@@ -47,7 +47,6 @@ import {
   faUpload,
   faX,
 } from "@fortawesome/free-solid-svg-icons";
-import html2canvas, { Options } from "html2canvas";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { APRIL_FOOLS } from "../../utils/maybeEnv";
@@ -57,6 +56,7 @@ import { CompactArtifact } from "../ArtifactListCompact";
 import { ConfirmTooltip } from "../ConfirmTooltip";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FriendshipIcon from "../../assets/icons/Item_Companionship_EXP.png";
+import type { Options } from "html2canvas";
 import { PreviewModal } from "./PreviewModal";
 import { Radar } from "react-chartjs-2";
 import RarityStar from "../../assets/images/star.png";
@@ -2330,12 +2330,17 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
 
     const genDelay = 100; // 100ms
 
+    const renderCard = async () => {
+      await delay(genDelay);
+      const { default: html2canvas } = await import("html2canvas");
+      return html2canvas(cardNode, _opts);
+    };
+
     try {
       if (mode === "download") {
         setGenerating("downloading");
 
-        await delay(genDelay);
-        const canvas = await html2canvas(cardNode, _opts);
+        const canvas = await renderCard();
         const dataUrl = canvas.toDataURL("image/png", 1.0);
 
         if (!dataUrl) return;
@@ -2349,8 +2354,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       if (mode === "open") {
         setGenerating("opening");
 
-        await delay(genDelay);
-        const canvas = await html2canvas(cardNode, _opts);
+        const canvas = await renderCard();
 
         canvas.toBlob((blob) => {
           if (!blob) return;

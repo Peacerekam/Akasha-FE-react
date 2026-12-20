@@ -13,6 +13,13 @@ body {
   height: 100%;
 }
 
+// keeps the footer off the screen while a page is being downloaded
+.page-loading {
+  min-height: 100vh;
+  padding-top: 50px;
+  text-align: center;
+}
+
 body {
   background-color: darken(#2c3333, 5);
   color: #e7f6f2;

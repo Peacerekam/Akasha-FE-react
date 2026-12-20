@@ -2,6 +2,10 @@
   "name": "akasha-system",
   "version": "1.2.0",
   "private": true,
+  "sideEffects": [
+    "**/*.scss",
+    "./src/index.tsx"
+  ],
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.2.0",
     "@fortawesome/free-brands-svg-icons": "^6.2.0",

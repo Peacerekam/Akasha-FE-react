@@ -1,4 +1,5 @@
 import { AssetFallback, STAT_KEYS, StatIcon, statIconImgElement } from "../../components";
+import { Chart as ChartJS, registerables } from "chart.js";
 import { useEffect, useMemo, useState } from "react";
 
 import { Doughnut } from "react-chartjs-2";
@@ -9,6 +10,8 @@ import axios from "axios";
 import { cssJoin } from "../../utils/helpers";
 import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 import { useParams } from "react-router-dom";
+
+ChartJS.register(...registerables);
 
 const defaultDataset = {
   label: "Test dataset",
