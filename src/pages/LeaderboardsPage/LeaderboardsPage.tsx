@@ -977,7 +977,7 @@ export const LeaderboardsPage: React.FC = () => {
                 key={`ct-lb-${rerender}`}
                 fetchURL={FETCH_LEADERBOARDS_URL}
                 fetchParams={{ variant, calculationId: currentCategory }}
-                filtersURL={`${FETCH_CHARACTER_FILTERS_URL}?type=leaderboards`}
+                filtersURL={`${FETCH_CHARACTER_FILTERS_URL}?type=leaderboards&characterId=${characterId}`}
                 columns={LEADERBOARDS_COLUMNS}
                 defaultSort={calculationSortKey}
                 // calculationColumn={currentCategory}

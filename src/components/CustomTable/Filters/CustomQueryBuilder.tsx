@@ -8,11 +8,15 @@ import Highlighter from "react-highlight-words";
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import { getGenderFromIcon } from "../../../utils/helpers";
 import { reactSelectCustomFilterTheme } from "../../../utils/reactSelectCustomFilterTheme";
+import { reactSelectRawLabelFilter } from "../../../utils/reactSelectRawLabelFilter";
+import { sortOptionGroupsBySearch } from "../../../utils/searchRank";
 
 type CustomQueryBuilderProps = {
   optionGroups: OptionsResponse;
   handleReplaceFilter: (filters: FilterOption[]) => void;
   pills: FilterOption[];
+  isLoading?: boolean;
+  onMenuOpen?: () => void;
 };
 
 export type CustomOptionGroup = {
@@ -25,10 +29,18 @@ export type CustomOptionGroup = {
   }[];
 };
 
+const setPrefixes: { [fieldKey: string]: string } = {
+  artifactSets_1: "1p ",
+  artifactSets_2: "2p ",
+  artifactSets_4: "4p ",
+};
+
 export const CustomQueryBuilder = ({
   optionGroups,
   handleReplaceFilter,
   pills,
+  isLoading,
+  onMenuOpen,
 }: CustomQueryBuilderProps) => {
   const [textInput, setTextInput] = useState("");
   const { translate } = useContext(TranslationContext);
@@ -44,12 +56,7 @@ export const CustomQueryBuilder = ({
               const iconName = opt.name?.split(" - ")[0];
 
               const isStatIcon = isIcon(iconName);
-              const prefix =
-                {
-                  "artifactSets_1": "1p ",
-                  "artifactSets_2": "2p ",
-                  "artifactSets_4": "4p ",
-                }[o.fieldKey] ?? "";
+              const prefix = setPrefixes[o.fieldKey] ?? "";
 
               const gender = getGenderFromIcon(opt.icon);
               const translatedName = opt.name
@@ -104,6 +111,11 @@ export const CustomQueryBuilder = ({
     [optionGroups, textInput, translate],
   );
 
+  const sortedOptions = useMemo(
+    () => sortOptionGroupsBySearch(fieldKeyOptions, textInput),
+    [fieldKeyOptions, textInput],
+  );
+
   const selectedOptions = useMemo(() => {
     const allOpts = fieldKeyOptions.reduce((acc: any, val) => {
       const arr = acc.concat(val.options);
@@ -116,7 +128,16 @@ export const CustomQueryBuilder = ({
         const compB = opt.fieldKey === pill.name;
         return compA && compB;
       });
-      return option;
+      if (option || allOpts.length === 0 || typeof pill.value !== "string") return option;
+
+      // not an option on this profile, but the filter is active so it has to stay visible
+      const rawLabel = `${setPrefixes[pill.name] ?? ""}${translate(pill.value)}`;
+      return {
+        label: <span className="react-select-custom-option">{rawLabel}</span>,
+        rawLabel,
+        value: pill.value,
+        fieldKey: pill.name,
+      };
     });
   }, [JSON.stringify(pills), fieldKeyOptions]);
 
@@ -132,12 +153,15 @@ export const CustomQueryBuilder = ({
     <div className="custom-query-builder-wrapper">
       <ReactSelect
         isMulti
-        options={fieldKeyOptions}
+        options={sortedOptions}
         menuPortalTarget={document.body}
         styles={reactSelectCustomFilterTheme}
         maxMenuHeight={450}
         getOptionValue={(option: any) => option.rawLabel}
+        filterOption={reactSelectRawLabelFilter}
         placeholder="no filters"
+        isLoading={isLoading}
+        onMenuOpen={onMenuOpen}
         value={selectedOptions}
         defaultValue={selectedOptions}
         onInputChange={(value) => setTextInput(value)}

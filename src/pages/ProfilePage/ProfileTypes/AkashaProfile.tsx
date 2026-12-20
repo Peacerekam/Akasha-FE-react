@@ -907,6 +907,12 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
     return uidsToQuery(_uids);
   }, [JSON.stringify(_relevantProfiles)]);
 
+  const profileFiltersQuery = new URLSearchParams({
+    type: "profile",
+    uid: (isCombined ? uid?.slice(1) : uid) ?? "",
+    ...(isCombined ? { uids: relevantProfilesQuery } : {}),
+  }).toString();
+
   const triggerRefetch = () => {
     setBuildRanks(null); // ranking sort waits for the fresh order from the widget
     setFetchCount((prev) => prev + 1);
@@ -1060,9 +1066,8 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
                   growContentOnExpandedRow
                   fetchURL={FETCH_BUILDS_URL}
                   columns={BUILDS_COLUMNS}
-                  filtersURL={`${FETCH_CHARACTER_FILTERS_URL}?type=profile&uid=${
-                    isCombined ? uid?.slice(1) : uid
-                  }`}
+                  filtersURL={`${FETCH_CHARACTER_FILTERS_URL}?${profileFiltersQuery}`}
+                  filtersOnDemand
                   defaultSort={buildsDefaultSort}
                   deferFetch={deferBuildsFetch}
                   expandableRows
@@ -1105,7 +1110,8 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
               <CustomTable
                 fetchURL={FETCH_ARTIFACTS_URL}
                 columns={ARTIFACT_COLUMNS}
-                filtersURL={`${FETCH_ARTIFACT_FILTERS_URL}?type=profile`}
+                filtersURL={`${FETCH_ARTIFACT_FILTERS_URL}?${profileFiltersQuery}`}
+                filtersOnDemand
                 defaultSort="critValue"
                 fetchParams={{
                   uid: isCombined ? uid?.slice(1) : uid,
