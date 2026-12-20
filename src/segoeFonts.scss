@@ -1,0 +1,138 @@
+// Segoe UI for devices that don't have it installed (phones, Macs, Linux).
+// Every weight is split by script, so the browser only downloads the parts a page uses.
+// Together the parts cover every character of the original .ttf files.
+$subsets: (
+  "latin": (
+    U+0-FF,
+    U+131,
+    U+152-153,
+    U+2BB-2BC,
+    U+2C6,
+    U+2DA,
+    U+2DC,
+    U+2000-206F,
+    U+20AC,
+    U+2122,
+    U+2190-2193,
+    U+2212,
+    U+2215,
+    U+FEFF,
+    U+FFFD,
+  ),
+  "vietnamese": (
+    U+102-103,
+    U+110-111,
+    U+128-129,
+    U+168-169,
+    U+1A0-1A1,
+    U+1AF-1B0,
+    U+300-301,
+    U+303,
+    U+309,
+    U+323,
+    U+1EA0-1EF9,
+    U+20AB,
+  ),
+  "latin-ext": (
+    U+100-101,
+    U+104-10F,
+    U+112-127,
+    U+12A-130,
+    U+132-151,
+    U+154-167,
+    U+16A-17F,
+    U+218-21B,
+  ),
+  "cyrillic": (
+    U+400-52F,
+    U+1C80-1C8F,
+    U+2DE0-2DFF,
+    U+A640-A69F,
+  ),
+  "greek": (
+    U+370-3FF,
+    U+1F00-1FFF,
+  ),
+  "symbols": (
+    U+2070-20A9,
+    U+20AA,
+    U+20AD-20CF,
+    U+2100-2121,
+    U+2123-218F,
+    U+2194-2211,
+    U+2213-2214,
+    U+2216-2BFF,
+  ),
+  "other": (
+    U+180-19F,
+    U+1A2-1AE,
+    U+1B1-217,
+    U+21C-2BA,
+    U+2BD-2C5,
+    U+2C7-2D9,
+    U+2DB,
+    U+2DD-2FF,
+    U+302,
+    U+304-308,
+    U+30A-322,
+    U+324-36F,
+    U+531-6FF,
+    U+750-77F,
+    U+7C0-7C9,
+    U+8A0-8FF,
+    U+966-96F,
+    U+9E6-9F3,
+    U+A66-A6F,
+    U+AE6-AF1,
+    U+B66-B6F,
+    U+BE6-BF9,
+    U+C66-C6F,
+    U+CE6-CEF,
+    U+D66-D6F,
+    U+E3F,
+    U+E50-E59,
+    U+ED0-ED9,
+    U+F20-F29,
+    U+1040-1049,
+    U+10A0-10FF,
+    U+17DB-1819,
+    U+19D0-19DA,
+    U+1C90-1CBF,
+    U+1D00-1DCA,
+    U+1DFE-1E9F,
+    U+1EFA-1EFF,
+    U+20E3-20F0,
+    U+2C60-2C7F,
+    U+2D00-2D2D,
+    U+2E17-2E3B,
+    U+A4D0-A4FF,
+    U+A620-A629,
+    U+A700-A7FF,
+    U+AB30-AB6B,
+    U+FB00-FBFF,
+    U+FC5E-FC63,
+    U+FCF2-FCF4,
+    U+FD3C-FD3F,
+    U+FDF2-FE23,
+    U+FE58-FEFC,
+    U+FFFC,
+  ),
+);
+
+@mixin segoe-ui($file, $local-name, $weight) {
+  @each $subset, $range in $subsets {
+    @font-face {
+      font-family: SegoeUI;
+      src:
+        local($local-name),
+        url("./assets/fonts/segoe/#{$file}-#{$subset}.woff2") format("woff2");
+      font-weight: $weight;
+      unicode-range: $range;
+    }
+  }
+}
+
+@include segoe-ui("segoeui", "Segoe UI", 400);
+@include segoe-ui("seguisb", "Segoe UI Semibold", 600);
+@include segoe-ui("segoeuib", "Segoe UI Bold", 700);
+@include segoe-ui("seguibl", "Segoe UI Black", 800);

@@ -1,3 +1,4 @@
+import "./segoeFonts.scss";
 import "./index.scss";
 import "./patreon.scss";
 import "react-perfect-scrollbar/dist/css/styles.css";
