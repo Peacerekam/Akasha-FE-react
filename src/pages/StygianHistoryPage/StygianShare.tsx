@@ -2,7 +2,7 @@ import "./share.scss";
 
 import { ARBadge, ImageShareActions, RegionBadge } from "../../components";
 import React, { useEffect, useMemo } from "react";
-import html2canvas, { Options } from "html2canvas";
+import type { Options } from "html2canvas";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { StygianModal } from "./StygianHistoryParts";
@@ -442,6 +442,8 @@ export const renderStygianShareImage = async (
   const namecardLoading = namecardURL
     ? loadImage(getShareNamecardURL(namecardURL)).catch(() => null)
     : Promise.resolve(null);
+
+  const { default: html2canvas } = await import("html2canvas");
 
   // pseudo-element styles are read from the live page (see share.scss)
   node.classList.add("sh-share-rendering");

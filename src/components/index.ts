@@ -24,6 +24,7 @@ export * from "./GenshinUserCard";
 export * from "./RollList";
 export * from "./HelpBox";
 export * from "./PageMessage";
+export * from "./PageErrorBoundary";
 export * from "./ARBadge";
 export * from "./RowIndex";
 export * from "./RegionBadge";

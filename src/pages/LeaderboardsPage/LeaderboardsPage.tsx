@@ -13,7 +13,6 @@ import {
   TeammatesCompact,
   WeaponMiniDisplay,
 } from "../../components";
-import { Chart as ChartJS, registerables } from "chart.js";
 import {
   FETCH_CATEGORIES_URL_V2,
   FETCH_CHARACTER_FILTERS_URL,
@@ -27,7 +26,16 @@ import {
   timeAgo,
   uidsToQuery,
 } from "../../utils/helpers";
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  Suspense,
+  lazy,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import axios, { AxiosRequestConfig } from "axios";
 import { faChevronDown, faChevronLeft } from "@fortawesome/free-solid-svg-icons";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -37,13 +45,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { HoverElementContext } from "../../context/HoverElement/HoverElementContext";
 import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
-import { Line } from "react-chartjs-2";
 import { TableColumn } from "../../types/TableColumn";
 import { TitleContext } from "../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import debounce from "lodash/debounce";
 
-ChartJS.register(...registerables);
+const LeaderboardChart = lazy(async () => ({
+  default: (await import("./LeaderboardChart")).LeaderboardChart,
+}));
 
 type CategoryWeaponInfo = {
   calculationId: string;
@@ -699,13 +708,15 @@ export const LeaderboardsPage: React.FC = () => {
 
     return (
       <div className="lb-chart-wrapper">
-        <Line
-          data={{
-            labels: formattedData.map((_, i) => i + 1),
-            datasets,
-          }}
-          options={options}
-        />
+        <Suspense fallback={null}>
+          <LeaderboardChart
+            data={{
+              labels: formattedData.map((_, i) => i + 1),
+              datasets,
+            }}
+            options={options}
+          />
+        </Suspense>
       </div>
     );
   }, [chartData]);

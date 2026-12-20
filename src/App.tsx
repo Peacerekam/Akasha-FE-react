@@ -1,41 +1,64 @@
 import {
-  AccountsPage,
-  ArtifactsPage,
-  BuildsPage,
-  CategorySelectionPage,
-  DashboardPage,
-  FAQPage,
-  LeaderboardsPage,
-  ProfilePage,
-  StygianClearsPage,
-  StygianLbPage,
-} from "./pages";
-import {
   AdsComponentManager,
   ContentWrapper,
   Footer,
   Giveaway,
   Navbar,
   NavbarTabs,
+  PageErrorBoundary,
   PageMessage,
+  Spinner,
 } from "./components";
+// Pages use each other's styles (e.g. .block-highlight), so all of them are loaded up front,
+// in this order, even though the pages themselves are lazy.
+import "./pages/AccountsPage/style.scss";
+import "./pages/ProfilePage/style.scss";
+import "./pages/StygianHistoryPage/share.scss";
+import "./pages/LeaderboardsPage/style.scss";
+import "./pages/StygianLbPage/style.scss";
+import "./pages/StygianClearsPage/style.scss";
+import "./pages/FAQPage/style.scss";
+import "./pages/DashboardPage/style.scss";
+import "./pages/PrivacyPolicy/style.scss";
+import "./pages/SettingsPage/style.scss";
+
 import { BASENAME, IS_PRODUCTION, MAINTENANCE_MODE } from "./utils/maybeEnv";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import React, { useEffect } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { clearFiltersFromLS, domainRedirect } from "./utils/helpers";
 
 import { AdProviderContextProvider } from "./context/AdProvider/AdProviderContext";
 import { HoverElementContextProvider } from "./context/HoverElement/HoverElementContext";
 import { LastProfilesContextProvider } from "./context/LastProfiles/LastProfilesContext";
-import { PrivacyPolicyPage } from "./pages/PrivacyPolicy";
 import { SessionDataContextProvider } from "./context/SessionData/SessionDataContext";
 import { SettingsContextProvider } from "./context/SettingsProvider/SettingsProvider";
-import { SettingsPage } from "./pages/SettingsPage";
 import { TitleContextProvider } from "./context/TitleProvider/TitleProviderContext";
 import { TranslationContextProvider } from "./context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
 
 // import { QueryClient, QueryClientProvider } from "react-query";
+
+// every page is downloaded when it is first opened
+const lazyPage = <Name extends string>(
+  load: () => Promise<Record<Name, React.ComponentType<any>>>,
+  name: Name,
+) => lazy(async () => ({ default: (await load())[name] }));
+
+const ArtifactsPage = lazyPage(() => import("./pages/ArtifactsPage"), "ArtifactsPage");
+const BuildsPage = lazyPage(() => import("./pages/BuildsPage"), "BuildsPage");
+const AccountsPage = lazyPage(() => import("./pages/AccountsPage"), "AccountsPage");
+const ProfilePage = lazyPage(() => import("./pages/ProfilePage"), "ProfilePage");
+const LeaderboardsPage = lazyPage(() => import("./pages/LeaderboardsPage"), "LeaderboardsPage");
+const StygianLbPage = lazyPage(() => import("./pages/StygianLbPage"), "StygianLbPage");
+const StygianClearsPage = lazyPage(() => import("./pages/StygianClearsPage"), "StygianClearsPage");
+const CategorySelectionPage = lazyPage(
+  () => import("./pages/CategorySelectionPage"),
+  "CategorySelectionPage",
+);
+const FAQPage = lazyPage(() => import("./pages/FAQPage"), "FAQPage");
+const DashboardPage = lazyPage(() => import("./pages/DashboardPage"), "DashboardPage");
+const PrivacyPolicyPage = lazyPage(() => import("./pages/PrivacyPolicy"), "PrivacyPolicyPage");
+const SettingsPage = lazyPage(() => import("./pages/SettingsPage"), "SettingsPage");
 
 const getApiBaseURL = () => {
   const hostname = IS_PRODUCTION ? window.location.hostname : "development";
@@ -101,7 +124,7 @@ axios.interceptors.response.use(
 
 const appRoutes: {
   path: string;
-  Element: React.FC<any>;
+  Element: React.ComponentType<any>;
   props?: any;
 }[] = [
   { path: "/", Element: DashboardPage },
@@ -195,15 +218,29 @@ const App = () => {
                     <HoverElementContextProvider>
                       <Giveaway />
 
-                      <Routes>
-                        {appRoutes.map((route) => {
-                          const { Element, path } = route;
+                      <PageErrorBoundary>
+                        <Suspense
+                          fallback={
+                            <div className="page-loading">
+                              <Spinner />
+                            </div>
+                          }
+                        >
+                          <Routes>
+                            {appRoutes.map((route) => {
+                              const { Element, path } = route;
 
-                          return (
-                            <Route key={path} path={path} element={<Element {...route?.props} />} />
-                          );
-                        })}
-                      </Routes>
+                              return (
+                                <Route
+                                  key={path}
+                                  path={path}
+                                  element={<Element {...route?.props} />}
+                                />
+                              );
+                            })}
+                          </Routes>
+                        </Suspense>
+                      </PageErrorBoundary>
                     </HoverElementContextProvider>
                   </SettingsContextProvider>
 

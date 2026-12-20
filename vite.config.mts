@@ -35,5 +35,13 @@ export default defineConfig({
   build: {
     outDir: "build",
     assetsDir: "static",
+    // Styles share global class names across pages, so they stay in one stylesheet. Grouping them
+    // in one chunk keeps them in import order; otherwise it depends on how the code is split.
+    cssCodeSplit: false,
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => (/\.s?css$/.test(id) ? "style" : undefined),
+      },
+    },
   },
 });

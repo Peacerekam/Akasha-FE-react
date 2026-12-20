@@ -1,12 +1,16 @@
-import React, { useContext, useMemo, useState } from "react";
+import React, { Suspense, lazy, useContext, useMemo, useState } from "react";
 import { StygianCard, StygianCharacter, StygianGear } from "./types";
 
 import { AdProviderContext } from "../../context/AdProvider/AdProviderContext";
 import { CalculationList } from "../../components/CalculationList";
-import { CharacterCard } from "../../components/CharacterCard";
 import { DamageDistrubution } from "../../components/DamageDistrubution";
+import { Spinner } from "../../components/Spinner";
 import { SubstatPriorityTable } from "../../components/SubstatPriorityTable";
 import { useStygianTranslate } from "./useStygianTranslate";
+
+const CharacterCard = lazy(async () => ({
+  default: (await import("../../components/CharacterCard")).CharacterCard,
+}));
 
 export const CardFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const adProvider = useContext(AdProviderContext);
@@ -112,39 +116,41 @@ export const UsedBuildCard: React.FC<UsedBuildCardProps> = ({
   return (
     <CardFrame>
       <div className="flex expanded-row">
-        <CharacterCard
-          key={iterator}
-          row={row}
-          artifacts={gear.artifacts}
-          _calculations={calculations}
-          selectedCalculationId={calculationId}
-          setSelectedCalculationId={setCalculationId}
-          errorCallback={() => setIterator((prev) => prev + 1)}
-          isSavedBuild={false}
-          renderWeaponTag={renderWeaponTag}
-          renderArtifactTag={renderArtifactTag}
-        />
-        <div className="responsive-components">
-          {calculationId && (
-            <>
-              <DamageDistrubution
-                row={row}
-                selectedCalculationId={calculationId}
-                dataURL={getDataURL("damageDistribution")}
-              />
-              <SubstatPriorityTable
-                row={row}
-                selectedCalculationId={calculationId}
-                dataURL={getDataURL("substatPriority")}
-              />
-            </>
-          )}
-          <CalculationList
+        <Suspense fallback={<Spinner />}>
+          <CharacterCard
+            key={iterator}
             row={row}
-            calculations={card.calculations}
+            artifacts={gear.artifacts}
+            _calculations={calculations}
             selectedCalculationId={calculationId}
+            setSelectedCalculationId={setCalculationId}
+            errorCallback={() => setIterator((prev) => prev + 1)}
+            isSavedBuild={false}
+            renderWeaponTag={renderWeaponTag}
+            renderArtifactTag={renderArtifactTag}
           />
-        </div>
+          <div className="responsive-components">
+            {calculationId && (
+              <>
+                <DamageDistrubution
+                  row={row}
+                  selectedCalculationId={calculationId}
+                  dataURL={getDataURL("damageDistribution")}
+                />
+                <SubstatPriorityTable
+                  row={row}
+                  selectedCalculationId={calculationId}
+                  dataURL={getDataURL("substatPriority")}
+                />
+              </>
+            )}
+            <CalculationList
+              row={row}
+              calculations={card.calculations}
+              selectedCalculationId={calculationId}
+            />
+          </div>
+        </Suspense>
       </div>
     </CardFrame>
   );

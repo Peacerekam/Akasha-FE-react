@@ -1,14 +1,18 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import axios, { AxiosRequestConfig } from "axios";
 
 import { ArtifactListCompact } from "../ArtifactListCompact";
 import { CalculationList } from "../CalculationList";
-import { CharacterCard } from "../CharacterCard";
+// the card itself is loaded lazily; this keeps its styles where they were in the stylesheet
+import "../CharacterCard/style.scss";
 import { DamageDistrubution } from "../DamageDistrubution";
 import { Spinner } from "../Spinner";
 import { SubstatPriorityTable } from "../SubstatPriorityTable";
 import { cssJoin } from "../../utils/helpers";
 import { useParams } from "react-router-dom";
+
+const loadCharacterCard = () => import("../CharacterCard");
+const CharacterCard = lazy(async () => ({ default: (await loadCharacterCard()).CharacterCard }));
 
 type ExpandedRowBuildsProps = {
   row: any;
@@ -91,6 +95,9 @@ export const ExpandedRowBuilds: React.FC<ExpandedRowBuildsProps> = ({
     const abortController_2 = new AbortController();
     getArtifactsAndCalculations([abortController_1, abortController_2]);
 
+    // download the card alongside its data; a failure is handled when the card renders
+    if (isProfile) loadCharacterCard().catch(() => {});
+
     return () => {
       abortController_1.abort();
       abortController_2.abort();
@@ -146,7 +153,7 @@ export const ExpandedRowBuilds: React.FC<ExpandedRowBuildsProps> = ({
       key={iterator}
       className={cssJoin(["flex expanded-row", disableAnimations ? "disable-anim" : ""])}
     >
-      {isFetching ? <Spinner /> : content}
+      {isFetching ? <Spinner /> : <Suspense fallback={<Spinner />}>{content}</Suspense>}
     </div>
   );
 };
