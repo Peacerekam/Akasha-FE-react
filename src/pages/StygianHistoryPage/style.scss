@@ -32,6 +32,29 @@ $sh-bright: #5f97a5;
   }
 }
 
+// constellation badge over a portrait (ConstellationBadge)
+%sh-const {
+  position: absolute;
+  background: #222222c5;
+  color: #fff;
+  font-size: 14px;
+  border-radius: 3px;
+  font-family: "GenshinFont";
+
+  height: 20px;
+  width: 20px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  &.is-c6 {
+    background-color: #f2cf4e;
+    color: #8d5326;
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.5);
+  }
+}
+
 %sh-tag {
   display: inline-block;
   font-size: 11px;
@@ -648,28 +671,10 @@ $sh-bright: #5f97a5;
       font-family: "GenshinFont";
     }
 
-    .sh-card-const {
-      position: absolute;
+    .sh-const {
+      @extend %sh-const;
       left: 2px;
       bottom: 25px;
-      background: #222222c5;
-      color: #fff;
-      font-size: 14px;
-      border-radius: 3px;
-      font-family: "GenshinFont";
-
-      height: 20px;
-      width: 20px;
-
-      display: flex;
-      justify-content: center;
-      align-items: center;
-
-      &.is-c6 {
-        background-color: #f2cf4e;
-        color: #8d5326;
-        box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.5);
-      }
     }
 
     .sh-card-element {
@@ -907,7 +912,7 @@ $sh-bright: #5f97a5;
         padding: tile(3) 0;
         font-size: tile(14);
       }
-      .sh-card-const {
+      .sh-const {
         left: tile(2);
         bottom: tile(25);
         width: tile(20);
@@ -1099,6 +1104,10 @@ $sh-bright: #5f97a5;
       cursor: pointer;
       position: relative;
 
+      .sh-const:not(.is-c6) {
+        box-shadow: inset 0 0 0 1px rgba(white, 0.5);
+      }
+
       .sh-mini {
         width: 100%;
         height: 100%;
@@ -1109,6 +1118,13 @@ $sh-bright: #5f97a5;
         outline: 2px solid orange;
         outline-offset: -2px;
       }
+    }
+
+    .sh-const {
+      @extend %sh-const;
+      left: 2px;
+      bottom: 2px;
+      pointer-events: none;
     }
 
     // "% since release": cycles used / cycles since release
@@ -1181,7 +1197,7 @@ $sh-bright: #5f97a5;
     }
   }
 
-  // Eminence on/off switch next to the tier list modes
+  // on/off switches (Eminence, constellations) next to the tier list modes
   .sh-tier-options .sh-toggle {
     display: inline-flex;
     align-items: center;

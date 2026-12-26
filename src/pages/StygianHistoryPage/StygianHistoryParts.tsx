@@ -88,6 +88,12 @@ export const MiniCharacter: React.FC<
   </span>
 );
 
+// shown over a portrait, placed by the parent's styles; nothing at C0
+export const ConstellationBadge: React.FC<{ constellation?: number }> = ({ constellation }) =>
+  constellation ? (
+    <span className={constellation === 6 ? "sh-const is-c6" : "sh-const"}>{constellation}</span>
+  ) : null;
+
 export const AttributionTag: React.FC<{ attribution?: string }> = ({ attribution }) => {
   if (!attribution) return null;
   return (

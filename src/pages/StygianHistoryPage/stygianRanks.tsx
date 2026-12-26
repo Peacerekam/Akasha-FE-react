@@ -48,7 +48,7 @@ export type BuildRank = {
   isHidden?: boolean; // builds entries only
 };
 
-// by "battleId|avatarId", only complete builds not matched to a hidden one
+// by "battleId|avatarId", only builds with all 5 artifacts
 type BattleRanks = Record<string, Omit<BuildRank, "md5">>;
 
 type RanksData = {
