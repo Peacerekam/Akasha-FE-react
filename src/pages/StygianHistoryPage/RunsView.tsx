@@ -1,4 +1,10 @@
-import { BossIcon, CharacterIcon, DifficultyBadge, MiniCharacter } from "./StygianHistoryParts";
+import {
+  BossIcon,
+  CharacterIcon,
+  ConstellationBadge,
+  DifficultyBadge,
+  MiniCharacter,
+} from "./StygianHistoryParts";
 import { useStygianTranslate } from "./useStygianTranslate";
 import {
   ELEMENT_COLORS,
@@ -133,11 +139,7 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, battleId, mode
           title={character.element}
         />
       )}
-      {character.constellation > 0 && (
-        <span className={cssJoin(["sh-card-const", character.constellation === 6 ? "is-c6" : ""])}>
-          {character.constellation}
-        </span>
-      )}
+      <ConstellationBadge constellation={character.constellation} />
       {isSolo && <RankBadge character={character} battleId={battleId} />}
       {isSolo && <ArtifactSetBadges character={character} />}
       {isSolo && !isComplete && (

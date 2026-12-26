@@ -9,6 +9,7 @@ import {
   compareVersions,
   getBossClears,
   getCharacterUsage,
+  getLatestConstellations,
   getPairs,
   getPlayerCharacters,
   getRematches,
@@ -17,8 +18,15 @@ import {
   naturalBreaks,
   pairKey,
 } from "./stygianHistoryUtils";
-import { BossIcon, DifficultyBadge, MiniCharacter, StygianModal } from "./StygianHistoryParts";
+import {
+  BossIcon,
+  ConstellationBadge,
+  DifficultyBadge,
+  MiniCharacter,
+  StygianModal,
+} from "./StygianHistoryParts";
 import { useStygianTranslate } from "./useStygianTranslate";
+import { useTierSettings } from "./useTierSettings";
 import React, { useMemo, useState } from "react";
 import { StygianBattle, StygianBossesData, StygianRun } from "./types";
 import { applyModalBodyStyle, getRelativeCoords, splitStygianEnemyName } from "../../utils/helpers";
@@ -133,8 +141,6 @@ const getTierColor = (n: number, max: number) => {
   return `linear-gradient(135deg, ${sheen} 0%, transparent 55%), ${base}`;
 };
 
-type TierMode = "count" | "release";
-
 // "% since release" rows: 100%, then 90%+ down to 10%+, then <10%
 const PERCENT_ROWS = 11;
 const percentRow = (share: number) => (share >= 1 ? 10 : Math.floor(share * 10));
@@ -158,8 +164,7 @@ export const TierView: React.FC<StatsViewProps> = ({
   onGoToRun,
 }) => {
   const [opened, setOpened] = useState<RankedUsage>();
-  const [mode, setMode] = useState<TierMode>("count");
-  const [withEminence, setWithEminence] = useState(false);
+  const { mode, withEminence, showConstellations, updateSettings } = useTierSettings();
   const { characterName, bossName: getBossName } = useStygianTranslate();
   const difficultyFilter = useDifficultyFilter(runs);
   const { filteredRuns } = difficultyFilter;
@@ -172,6 +177,9 @@ export const TierView: React.FC<StatsViewProps> = ({
     () => Object.values(getCharacterUsage(filteredRuns, includeEminence)),
     [filteredRuns, includeEminence],
   );
+
+  // from all runs, so the difficulty filter doesn't change them
+  const constellations = useMemo(() => getLatestConstellations(runs), [runs]);
 
   // version each character came out in; characters newer than the backend's
   // game data count from the first cycle they show up in (any run, any list)
@@ -275,13 +283,13 @@ export const TierView: React.FC<StatsViewProps> = ({
           <span className="label-for-toggles">Rank by:</span>
           <button
             className={cssJoin([mode === "count" ? "active" : ""])}
-            onClick={() => setMode("count")}
+            onClick={() => updateSettings({ mode: "count" })}
           >
             Total used
           </button>
           <button
             className={cssJoin([mode === "release" ? "active" : ""])}
-            onClick={() => setMode("release")}
+            onClick={() => updateSettings({ mode: "release" })}
           >
             % since release
           </button>
@@ -294,10 +302,19 @@ export const TierView: React.FC<StatsViewProps> = ({
                 ? "Also count characters granted Eminence: everyone you cleared Dire with in that cycle, in any run"
                 : "No Eminence data: upload a newer Irminsul export to get it"
             }
-            onClick={() => setWithEminence((on) => !on)}
+            onClick={() => updateSettings({ withEminence: !withEminence })}
           >
             <span className="sh-toggle-track" />
             Include Eminence
+          </button>
+          <button
+            className={cssJoin(["sh-toggle", showConstellations ? "active" : ""])}
+            aria-pressed={showConstellations}
+            title="Constellation of each character in the latest cycle they were used in"
+            onClick={() => updateSettings({ showConstellations: !showConstellations })}
+          >
+            <span className="sh-toggle-track" />
+            Show Constellations
           </button>
         </div>
         <DifficultyChips filter={difficultyFilter} />
@@ -321,6 +338,9 @@ export const TierView: React.FC<StatsViewProps> = ({
                   }}
                 >
                   <MiniCharacter character={u.character} />
+                  {showConstellations && (
+                    <ConstellationBadge constellation={constellations[u.character.key]} />
+                  )}
                   {mode === "release" && (
                     <span className="sh-tier-share">
                       {u.used}/{u.possible}

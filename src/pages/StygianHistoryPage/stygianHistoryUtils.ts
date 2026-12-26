@@ -218,6 +218,18 @@ export const getCharacterUsage = (runs: StygianRun[], includeEminence = false) =
   return usage;
 };
 
+// each character's constellation in the newest run they fought in; characters
+// only known from Eminence have none (it is not part of that data)
+export const getLatestConstellations = (runs: StygianRun[]) => {
+  const constellations: Record<string, number> = {};
+  for (const run of chronological(runs)) {
+    for (const character of run.battles.flatMap(getPlayerCharacters)) {
+      constellations[character.key] = character.constellation;
+    }
+  }
+  return constellations;
+};
+
 export type RematchFight = { run: StygianRun; battle: StygianBattle };
 export type RematchGroup = {
   bossId: string;
