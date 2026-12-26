@@ -308,7 +308,11 @@ export const TierView: React.FC<StatsViewProps> = ({
             Include Eminence
           </button>
           <button
-            className={cssJoin(["sh-toggle", showConstellations ? "active" : ""])}
+            className={cssJoin([
+              "sh-toggle",
+              "sh-constellations-toggle",
+              showConstellations ? "active" : "",
+            ])}
             aria-pressed={showConstellations}
             title="Constellation of each character in the latest cycle they were used in"
             onClick={() => updateSettings({ showConstellations: !showConstellations })}

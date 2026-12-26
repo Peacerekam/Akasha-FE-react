@@ -27,6 +27,11 @@
       display: none;
     }
 
+    // the badges on the tiles already show that this one is on
+    .sh-chips button.sh-constellations-toggle {
+      display: none;
+    }
+
     // no aligned labels: the page's min-width only lines up its stacked rows
     .sh-chips .label-for-toggles {
       min-width: 0;
