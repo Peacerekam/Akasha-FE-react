@@ -6,6 +6,7 @@ import {
   CompactArtifact,
   StylizedContentBlock,
 } from "../../components";
+import { DEFAULT_TAB_LIMIT, TAB_LIMITS } from "../../utils/profileTabs";
 import {
   Metric,
   ProfileBuildsSort,
@@ -17,7 +18,6 @@ import { dummyArtifactResponseData, dummyCharacterResponseData } from "./dummyDa
 import DomainBackground from "../../assets/images/Depths_of_Mt._Yougou_Concept_Art.webp";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
-import { DEFAULT_TAB_LIMIT, TAB_LIMITS } from "../../utils/profileTabs";
 import { clickOnEnterOrSpace } from "../../utils/keyboard";
 import { cssJoin } from "../../utils/helpers";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
@@ -234,8 +234,8 @@ export const SettingsPage: React.FC = () => {
             </div>
             <div className="settings-page-body">
               {artifactRatingSetting}
-              {profileBuildsSortSetting}
               {tabLimitSetting}
+              {profileBuildsSortSetting}
               {rankingDecimalsSetting}
             </div>
           </div>

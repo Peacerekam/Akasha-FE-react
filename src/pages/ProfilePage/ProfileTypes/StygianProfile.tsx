@@ -27,7 +27,7 @@ import {
   StygianShareModal,
   renderStygianShareImage,
 } from "../../StygianHistoryPage/StygianShare";
-import { StygianUploadModal, UploadStatus } from "../../StygianHistoryPage/StygianUploadModal";
+import { StygianUploadModal } from "../../StygianHistoryPage/StygianUploadModal";
 import {
   applyModalBodyStyle,
   cssJoin,
@@ -50,6 +50,7 @@ import axios from "axios";
 import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
 import { getStygianMedal } from "../../../utils/stygianMedal";
 import { isSameProfileTab } from "../../../utils/profileTabs";
+import { useStygianUpload } from "../../StygianHistoryPage/useStygianUpload";
 
 type Tab = "solo" | "coop" | "tier" | "bosses" | "rematch" | "heat" | "pairs";
 
@@ -88,8 +89,6 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string>();
   const [openedCharacter, setOpenedCharacter] = useState<OpenedCharacter>();
-  const [uploadStatus, setUploadStatus] = useState<UploadStatus>();
-  const [isUploadOpen, setIsUploadOpen] = useState(false);
   // undefined = still fetching, null = no namecard
   const [namecardURL, setNamecardURL] = useState<string | null>();
   const [nickname, setNickname] = useState<string>();
@@ -143,13 +142,6 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     [setSearchParams],
   );
 
-  // back/forward can change the view under an open modal
-  useEffect(() => {
-    setOpenedCharacter(undefined);
-    setShare(undefined);
-    setIsUploadOpen(false);
-  }, [uid, tabParam, seasonParam]);
-
   const { addTab, setStygianMedal, lastProfiles } = useContext(LastProfilesContext);
   const { setTitle } = useContext(TitleContext);
   const { translate } = useContext(TranslationContext);
@@ -177,7 +169,6 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
 
   useEffect(() => {
     setPlayerData(undefined);
-    setUploadStatus(undefined);
     fetchPlayerData();
   }, [fetchPlayerData]);
 
@@ -350,70 +341,15 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     );
   };
 
-  const handleUpload = async (file: File) => {
-    if (!uid) return;
+  const { uploadStatus, isUploadOpen, openUploadModal, closeUploadModal, handleUpload } =
+    useStygianUpload(uid, refreshAfterUpload);
 
-    // dropped files can be of any type
-    if (!file.name.toLowerCase().endsWith(".json")) {
-      setUploadStatus({ type: "error", message: "Only .json files exported by Irminsul work." });
-      return;
-    }
-
-    setUploadStatus({ type: "pending", message: "Uploading..." });
-
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const url = `/api/stygianHistory/upload/${encodeURIComponent(uid)}`;
-      const response = await axios.post(url, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${getSessionIdFromCookie()}`,
-        },
-      });
-
-      if (shownUid.current !== uid) return;
-
-      const { data, error } = response.data;
-      if (error) {
-        setUploadStatus({ type: "error", message: error });
-      } else {
-        const { insert = 0, replace = 0, merge = 0, keep = 0 } = data?.runs || {};
-        const counts = [
-          `${insert} new`,
-          `${replace} replaced`,
-          `${merge} merged`,
-          `${keep} unchanged`,
-        ].join(", ");
-        const isRefreshed = await refreshAfterUpload().then(
-          () => true,
-          () => false,
-        );
-        if (shownUid.current !== uid) return;
-        setUploadStatus({
-          type: "success",
-          message: `${data?.isNewUpload ? "Uploaded" : "Already uploaded before"}: ${counts} runs${
-            data?.verified ? "" : " (unsigned export)"
-          }.${isRefreshed ? "" : " Could not load them, reload the page to see the changes."}`,
-        });
-      }
-    } catch (err: any) {
-      if (shownUid.current !== uid) return;
-      const tooLarge = err?.response?.status === 400;
-      setUploadStatus({
-        type: "error",
-        message: tooLarge ? "The file is too large (max 10 MB)." : "Upload failed.",
-      });
-    }
-  };
-
-  const openUploadModal = (event: React.MouseEvent<HTMLElement>) => {
-    // the result of the previous upload, one still running stays
-    setUploadStatus((prev) => (prev?.type === "pending" ? prev : undefined));
-    setIsUploadOpen(true);
-    applyModalBodyStyle(getRelativeCoords(event));
-  };
+  // back/forward can change the view under an open modal
+  useEffect(() => {
+    setOpenedCharacter(undefined);
+    setShare(undefined);
+    closeUploadModal();
+  }, [uid, tabParam, seasonParam]);
 
   const handleShare = async (event: React.MouseEvent<HTMLElement>) => {
     const node = shareTarget.current;
@@ -610,7 +546,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
           <StygianUploadModal
             status={uploadStatus}
             onUpload={handleUpload}
-            onClose={() => setIsUploadOpen(false)}
+            onClose={closeUploadModal}
           />
         )}
 

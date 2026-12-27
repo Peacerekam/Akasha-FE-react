@@ -59,6 +59,7 @@ import {
   faLockOpen,
   faRotateRight,
   faTrash,
+  faUpload,
 } from "@fortawesome/free-solid-svg-icons";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -74,11 +75,13 @@ import { LastProfilesContext } from "../../../context/LastProfiles/LastProfilesC
 import { ResponseData } from "../ProfilePage";
 import { SessionDataContext } from "../../../context/SessionData/SessionDataContext";
 import { SettingsContext } from "../../../context/SettingsProvider/SettingsProvider";
+import { StygianUploadModal } from "../../StygianHistoryPage/StygianUploadModal";
 import { TableColumn } from "../../../types/TableColumn";
 import { TitleContext } from "../../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import { fixCritValue } from "../../../utils/substats";
 import { getSessionIdFromCookie } from "../../../utils/helpers";
+import { useStygianUpload } from "../../StygianHistoryPage/useStygianUpload";
 
 const ProfileCharts = lazy(async () => ({
   default: (await import("../ProfileCharts")).ProfileCharts,
@@ -228,6 +231,18 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
 
     return defaultUID;
   };
+
+  const { uploadStatus, isUploadOpen, openUploadModal, closeUploadModal, handleUpload } =
+    useStygianUpload(uid, fetchRelevantProfiles);
+
+  // shortcut to the upload of /stygian/u/:uid, until the first runs are there.
+  // Exports belong to an in-game UID, so not for Enka and combined profiles
+  const showStygianUploadBtn =
+    isAccountOwner &&
+    /^\d+$/.test(uid || "") &&
+    // the list can still be of the previous profile
+    !!_relevantProfiles?.some((profile) => profile.uid === uid) &&
+    !_relevantProfiles.some((profile) => profile.isStygian);
 
   const handleAddNewTab = ({ account }: any) => {
     if (!uid) return;
@@ -712,6 +727,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
       buildSettings = false,
       artifactSettings = false,
       enkaLink = false,
+      stygianUpload = false,
     }) => {
       const DISABLE_FLOATING_BUTTONS = !!profileObject?.disableDbUpdates;
 
@@ -855,6 +871,21 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
         </div>
       ) : null;
 
+      const stygianUploadButton =
+        isAccountLoaded && stygianUpload && showStygianUploadBtn ? (
+          <button
+            type="button"
+            title="Upload Stygian Onslaught history (Irminsul export)"
+            aria-label="Upload Stygian Onslaught history (Irminsul export)"
+            className={settingsBtnClassName}
+            disabled={DISABLE_FLOATING_BUTTONS}
+            onClick={openUploadModal}
+            key={`stygian-upload-${uid}`}
+          >
+            <FontAwesomeIcon icon={faUpload} size="1x" />
+          </button>
+        ) : null;
+
       const buildSettingsButton = buildSettings ? (
         <>
           {isAccountOwner ? (
@@ -892,6 +923,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
             {!isCombined && lockButton}
             {!isCombined && enkaButton}
             {!isCombined && bindingButton}
+            {stygianUploadButton}
             {buildSettingsButton}
             {artifactSettingsButton}
           </div>
@@ -910,6 +942,8 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
       isAccountOwner,
       isCombined,
       uid,
+      showStygianUploadBtn,
+      openUploadModal,
     ],
   );
 
@@ -1024,6 +1058,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
         refresh: true,
         buildSettings: true,
         enkaLink: true,
+        stygianUpload: true,
       })}
       <div>
         {isAccountOwner && (
@@ -1036,6 +1071,14 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
           />
         )}
       </div>
+
+      {isUploadOpen && (
+        <StygianUploadModal
+          status={uploadStatus}
+          onUpload={handleUpload}
+          onClose={closeUploadModal}
+        />
+      )}
 
       <div id="content-container">
         <div className="flex">

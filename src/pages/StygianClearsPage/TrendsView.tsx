@@ -1,0 +1,198 @@
+import { CharacterName, StatsNote, StatsState } from "./StatsParts";
+import {
+  RATE_FIELDS,
+  RATE_LABELS,
+  StatsFilters,
+  formatRate,
+  plural,
+  statsFiltersToApiParams,
+} from "./statsFilters";
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { TrendsCharacter, TrendsResponse } from "./statsTypes";
+
+import { CharacterSearch } from "./ClearsFiltersBar";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { cssJoin } from "../../utils/helpers";
+import { faX } from "@fortawesome/free-solid-svg-icons";
+import { useStygianStats } from "./useStygianStats";
+import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
+
+const UsageChart = lazy(() => import("./UsageChart").then((m) => ({ default: m.UsageChart })));
+
+// checked for color blindness in this order, on the page's background
+const SERIES_COLORS = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23"];
+const DEFAULT_SERIES = 5;
+// the characters used the most lately come first
+const RECENT_CYCLES = 3;
+
+const recentRuns = (character: TrendsCharacter) =>
+  character.runs.slice(-RECENT_CYCLES).reduce((sum, runs) => sum + runs, 0);
+
+export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => {
+  const { rate } = filters;
+  const rateField = RATE_FIELDS[rate];
+  const { translate, characterName } = useStygianTranslate();
+  const { scheduleId, ...params } = statsFiltersToApiParams(filters);
+  const { response, isLoading, isError } = useStygianStats<TrendsResponse>("stats/trends", params);
+  const data = response?.data;
+
+  const characters = useMemo(
+    () =>
+      [...(data?.characters || [])].sort(
+        (a, b) => recentRuns(b) - recentRuns(a) || b.totalRuns - a.totalRuns,
+      ),
+    [data],
+  );
+
+  // A place per color, so that a character keeps its own while others are removed.
+  // undefined until the first change: the most used characters
+  const [picked, setPicked] = useState<(string | null)[]>();
+  const slots = useMemo(() => {
+    const keys =
+      picked ?? characters.slice(0, DEFAULT_SERIES).map((c): string | null => c.characterKey);
+    return SERIES_COLORS.map((color, i) => ({ color, key: keys[i] ?? null }));
+  }, [picked, characters]);
+
+  const colorOf = (key: string) => slots.find((slot) => slot.key === key)?.color;
+  const isFull = slots.every((slot) => slot.key);
+
+  const toggle = (key: string) => {
+    const keys = slots.map((slot) => slot.key);
+    const index = keys.indexOf(colorOf(key) ? key : null);
+    if (index === -1) return;
+    keys[index] = keys[index] ? null : key;
+    setPicked(keys);
+  };
+
+  const byKey = useMemo(() => new Map(characters.map((c) => [c.characterKey, c])), [characters]);
+  const nameOf = (key: string) => {
+    const character = byKey.get(key);
+    return character ? characterName({ ...character, key }) : translate(key);
+  };
+  const shown = slots.flatMap(({ key, color }) => {
+    const character = key ? byKey.get(key) : undefined;
+    return character ? [{ character, color }] : [];
+  });
+
+  const cycles = data?.cycles || [];
+  const sample = {
+    runs: cycles.reduce((sum, c) => sum + c.runs, 0),
+    ownershipRuns: cycles.reduce((sum, c) => sum + c.ownershipRuns, 0),
+  };
+
+  // the newest cycles are on the right
+  const tableRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (tableRef.current) tableRef.current.scrollLeft = tableRef.current.scrollWidth;
+  }, [cycles.length]);
+
+  return (
+    <StatsState
+      isLoading={isLoading}
+      isError={isError}
+      isEmpty={!characters.length}
+      hasData={!!data}
+    >
+      <StatsNote rate={rate} subject="the character" sample={sample} />
+
+      <div className="sc-series">
+        {shown.map(({ character, color }) => (
+          <span key={character.characterKey} className="sc-series-chip">
+            <i style={{ background: color }} />
+            <CharacterName character={character} />
+            <button
+              title="Remove from the chart"
+              aria-label={`Remove ${nameOf(character.characterKey)} from the chart`}
+              onClick={() => toggle(character.characterKey)}
+            >
+              <FontAwesomeIcon icon={faX} size="xs" />
+            </button>
+          </span>
+        ))}
+        <CharacterSearch
+          max={SERIES_COLORS.length}
+          characterKeys={characters.map((c) => c.characterKey)}
+          nameOf={nameOf}
+          exclude={shown.map(({ character }) => character.characterKey)}
+          disabled={isFull}
+          onAdd={toggle}
+        />
+      </div>
+
+      <div className="sc-chart">
+        <Suspense fallback={null}>
+          <UsageChart
+            label={`${RATE_LABELS[rate]} of the chosen characters in each cycle, the values are in the table below`}
+            cycles={cycles.map((c) => c.version || "?")}
+            series={shown.map(({ character, color }) => ({
+              name: nameOf(character.characterKey),
+              color,
+              rates: character[rateField],
+            }))}
+          />
+        </Suspense>
+      </div>
+
+      <div className="sh-table-wrap" ref={tableRef}>
+        <table className="sc-trends-table">
+          <thead>
+            <tr>
+              <th className="corner">{RATE_LABELS[rate]}</th>
+              {cycles.map((c) => {
+                const runs = rate === "use" ? c.ownershipRuns : c.runs;
+                return (
+                  <th key={c.scheduleId}>
+                    {c.version || "?"}
+                    <small>{plural(runs, "run")}</small>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {characters.map((c) => {
+              const color = colorOf(c.characterKey);
+              return (
+                <tr key={c.characterKey}>
+                  <th className="name" scope="row">
+                    <button
+                      aria-pressed={!!color}
+                      disabled={!color && isFull}
+                      title={
+                        color
+                          ? "Remove from the chart"
+                          : isFull
+                            ? `The chart fits up to ${SERIES_COLORS.length} characters`
+                            : "Add to the chart"
+                      }
+                      onClick={() => toggle(c.characterKey)}
+                    >
+                      <i style={{ background: color }} />
+                      <CharacterName character={c} />
+                    </button>
+                  </th>
+                  {c[rateField].map((value, i) => (
+                    <td
+                      key={cycles[i].scheduleId}
+                      className={cssJoin([value ? "filled" : "empty"])}
+                      style={{ "--rate": value ?? 0 } as React.CSSProperties}
+                      title={
+                        value === null && rate === "appearance"
+                          ? "Not released yet"
+                          : value === null
+                            ? "No known owners"
+                            : `Used in ${plural(c.runs[i], "run")}`
+                      }
+                    >
+                      {value === null ? "" : formatRate(value, 0)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </StatsState>
+  );
+};

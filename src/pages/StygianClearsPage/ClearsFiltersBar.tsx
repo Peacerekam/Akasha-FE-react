@@ -100,6 +100,7 @@ const CharacterChip: React.FC<CharacterChipProps> = ({ character, nameOf, onChan
 };
 
 type CharacterSearchProps = {
+  max?: number; // most characters that can be chosen
   characterKeys: string[];
   nameOf: NameOf;
   exclude: string[];
@@ -107,7 +108,8 @@ type CharacterSearchProps = {
   onAdd: (key: string) => void;
 };
 
-const CharacterSearch: React.FC<CharacterSearchProps> = ({
+export const CharacterSearch: React.FC<CharacterSearchProps> = ({
+  max = MAX_CHARACTERS,
   characterKeys,
   nameOf,
   exclude,
@@ -138,7 +140,7 @@ const CharacterSearch: React.FC<CharacterSearchProps> = ({
         type="text"
         value={query}
         disabled={disabled}
-        placeholder={disabled ? `Up to ${MAX_CHARACTERS} characters` : "Add character..."}
+        placeholder={disabled ? `Up to ${max} characters` : "Add character..."}
         onChange={(event) => {
           setQuery(event.target.value);
           setIsOpen(true);
@@ -203,13 +205,15 @@ const CostInput: React.FC<CostInputProps> = ({ value, placeholder, onChange }) =
   );
 };
 
+type CostFilters = Partial<Record<CostField, number>>;
+
 type CostRangeProps = {
   label: string;
   title: string;
   min: CostField;
   max: CostField;
-  filters: ClearsFilters;
-  onChange: (filters: Partial<ClearsFilters>) => void;
+  filters: CostFilters;
+  onChange: (filters: CostFilters) => void;
 };
 
 const CostRange: React.FC<CostRangeProps> = ({ label, title, min, max, filters, onChange }) => (
@@ -227,6 +231,30 @@ const CostRange: React.FC<CostRangeProps> = ({ label, title, min, max, filters, 
       onChange={(value) => onChange({ [max]: value })}
     />
   </label>
+);
+
+export const CostRanges: React.FC<Pick<CostRangeProps, "filters" | "onChange">> = ({
+  filters,
+  onChange,
+}) => (
+  <div className="sc-filters-row">
+    <CostRange
+      label="Cost"
+      title="Limited 5-stars: constellation + 1, refinement. Standard 5-stars: half. 4-stars, Traveler, Aloy: 0"
+      min="minCost"
+      max="maxCost"
+      filters={filters}
+      onChange={onChange}
+    />
+    <CostRange
+      label="Limited cost"
+      title="The cost of limited 5-stars only, standard 5-stars are 0"
+      min="minLimitedCost"
+      max="maxLimitedCost"
+      filters={filters}
+      onChange={onChange}
+    />
+  </div>
 );
 
 type ClearsFiltersBarProps = {
@@ -394,24 +422,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
         />
       </div>
 
-      <div className="sc-filters-row">
-        <CostRange
-          label="Cost"
-          title="Limited 5-stars: constellation + 1, refinement. Standard 5-stars: half. 4-stars, Traveler, Aloy: 0"
-          min="minCost"
-          max="maxCost"
-          filters={filters}
-          onChange={onChange}
-        />
-        <CostRange
-          label="Limited cost"
-          title="The cost of limited 5-stars only, standard 5-stars are 0"
-          min="minLimitedCost"
-          max="maxLimitedCost"
-          filters={filters}
-          onChange={onChange}
-        />
-      </div>
+      <CostRanges filters={filters} onChange={onChange} />
     </div>
   );
 };

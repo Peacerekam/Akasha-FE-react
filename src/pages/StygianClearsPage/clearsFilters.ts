@@ -77,9 +77,9 @@ export const parseFilters = (search: URLSearchParams): ClearsFilters => {
   return filters;
 };
 
-// only non-default values go to the URL, so the plain /stygian stays clean
+// only non-default values go to the URL
 export const filtersToSearch = (filters: ClearsFilters) => {
-  const search = new URLSearchParams();
+  const search = new URLSearchParams({ tab: "clears" });
   if (filters.mode !== "solo") search.set("mode", filters.mode);
   if (filters.difficulty) search.set("difficulty", `${filters.difficulty}`);
   if (filters.scheduleId) search.set("scheduleId", `${filters.scheduleId}`);
@@ -108,7 +108,7 @@ export const sanitizeFilters = (
   return { ...filters, scheduleId, bossId };
 };
 
-// pagination (p, fromId, page, li) is sent separately, see StygianClearsPage
+// pagination (p, fromId, page, li) is sent separately, see ClearsView
 export const filtersToApiParams = (filters: ClearsFilters) => ({
   mode: filters.mode,
   difficulty: filters.difficulty,

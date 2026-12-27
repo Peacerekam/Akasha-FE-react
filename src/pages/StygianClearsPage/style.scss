@@ -225,4 +225,465 @@ $sc-field: rgba(0, 0, 0, 0.3);
     align-items: center;
     gap: 12px;
   }
+
+  // ---------------- statistics ----------------
+
+  .sc-tabs {
+    margin-bottom: 4px;
+
+    // all of them in one row on a phone
+    @media (max-width: 500px) {
+      flex-wrap: nowrap;
+
+      button {
+        min-width: 0;
+        padding: 7px 2px;
+        font-size: 14px;
+      }
+    }
+  }
+
+  // the bosses of a cycle side by side
+  .sc-boss-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 180px;
+      min-width: 0;
+      min-height: 46px;
+      padding: 4px 12px 4px 6px;
+      background: $sc-field;
+      color: inherit;
+      border: 1px solid $sc-line;
+      font: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+
+      &.is-all {
+        flex: 0 1 110px;
+        justify-content: center;
+        padding: 4px 12px;
+      }
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      &.active {
+        background: rgba(112, 129, 129, 0.55);
+        border-color: rgba(255, 165, 0, 0.6);
+      }
+
+      img {
+        width: 36px;
+        height: 36px;
+        object-fit: contain;
+      }
+    }
+  }
+
+  .sc-rates {
+    margin: 0;
+  }
+
+  .sc-stats {
+    transition: opacity 0.15s;
+
+    &.is-loading {
+      opacity: 0.5;
+    }
+  }
+
+  .sc-stats-note {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 20px;
+
+    b {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 800px) {
+      flex-direction: column;
+    }
+  }
+
+  .sc-stats-table {
+    font-variant-numeric: tabular-nums;
+
+    tbody tr {
+      height: 40px !important;
+    }
+
+    td {
+      white-space: nowrap;
+    }
+
+    .sc-index {
+      width: 0;
+    }
+
+    .team-display {
+      justify-content: flex-start;
+    }
+
+    .sc-boss-column .header-wrapper {
+      align-items: center;
+    }
+
+    .sc-clears-link {
+      // easier to hit than a digit
+      display: inline-block;
+      padding: 8px;
+      margin: -8px;
+    }
+
+    // the character stays in view while the rest scrolls sideways
+    @media (max-width: 800px) {
+      .sc-index {
+        display: none;
+      }
+
+      th.sc-sticky,
+      td.sc-sticky {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: #202525 !important; // the table's own is see-through
+      }
+    }
+  }
+
+  .sc-character {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  // what the chart shows, and the colors of its lines
+  .sc-series {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+
+    input {
+      background: $sc-field;
+      color: inherit;
+      border: 1px solid $sc-line;
+      border-radius: 4px;
+      padding: 7px 8px;
+      font: inherit;
+      font-size: 13px;
+    }
+  }
+
+  .sc-series-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px 2px 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid $sc-line;
+    border-radius: 999px;
+    font-size: 13px;
+
+    > i {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+    }
+  }
+
+  .sc-chart {
+    position: relative;
+    height: 300px;
+    margin-bottom: 16px;
+  }
+
+  .sc-trends-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+
+    th {
+      background: #202525;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 6px 4px;
+      text-align: center;
+
+      small {
+        display: block;
+        font-size: 11px;
+        opacity: 0.7;
+      }
+
+      &.corner {
+        left: 0;
+        z-index: 3;
+        padding: 6px 10px;
+        text-align: left;
+      }
+    }
+
+    .name {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      padding: 0;
+      width: 0;
+      text-align: left;
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 3px 10px;
+        background: none;
+        border: none;
+        color: inherit;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+          color: orange;
+        }
+        &:disabled {
+          cursor: default;
+        }
+
+        // the color of its line, empty for characters that aren't in the chart
+        i {
+          width: 14px;
+          height: 3px;
+          border-radius: 2px;
+          background: rgba(255, 255, 255, 0.15);
+        }
+      }
+    }
+
+    td {
+      min-width: 46px;
+      height: 34px;
+      padding: 0;
+      text-align: center;
+      border: 1px solid transparent;
+      background-clip: padding-box;
+
+      &.filled {
+        background-color: rgba(58, 120, 136, calc(0.12 + 0.88 * var(--rate)));
+      }
+      &.empty {
+        opacity: 0.45;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .name .sc-character > span:last-child {
+        max-width: 90px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
+  .sc-pager {
+    justify-content: center;
+    margin: 12px 0 0;
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+}
+
+// also in the modal
+.stygian-clears-page {
+  .sc-rate {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 130px;
+  }
+
+  .sc-rate-track {
+    flex: 1;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.06);
+
+    i {
+      display: block;
+      height: 100%;
+      min-width: 1px;
+      background: #5f97a5;
+      border-radius: 0 4px 4px 0;
+    }
+  }
+
+  .sc-rate-value {
+    width: 48px;
+    text-align: right;
+  }
+
+  .sh-delta {
+    margin-right: 0;
+  }
+
+  .sc-constellations {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  // C0 to C6: one hue, brighter with every constellation
+  .sc-split {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+    min-width: 90px;
+
+    i {
+      height: 8px;
+      min-width: 2px;
+      flex-basis: 0;
+
+      &:first-child {
+        border-radius: 4px 0 0 4px;
+      }
+      &:last-child {
+        border-radius: 0 4px 4px 0;
+      }
+      &:only-child {
+        border-radius: 4px;
+      }
+    }
+
+    @each $c,
+      $color in (0: #47656e, 1: #52747f, 2: #5e8591, 3: #6b96a3, 4: #7aa9b6, 5: #8dbcc9, 6: #a6d3df)
+    {
+      .c#{$c} {
+        background: $color;
+      }
+    }
+  }
+
+  .sc-times {
+    display: flex;
+    gap: 12px;
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .sh-difficulty {
+      width: 20px;
+      height: 20px;
+    }
+
+    small {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+  }
+
+  .sc-clears-link,
+  .sc-stats-modal td a {
+    color: orange;
+
+    &:hover {
+      color: rgb(255, 201, 101);
+    }
+  }
+
+  .sc-modal-sections {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+
+    section {
+      min-width: 0;
+    }
+
+    h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: 5px 10px 5px 0;
+      text-align: left;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-top: 1px solid $sc-line;
+    }
+
+    // names wrap, so that the numbers next to them fit
+    @media (max-width: 800px) {
+      .table-icon-text-pair {
+        min-width: 110px;
+        white-space: normal;
+      }
+      .sc-rate {
+        min-width: 90px;
+      }
+    }
+  }
+
+  .sc-modal-scroll {
+    overflow-x: auto;
+  }
 }
