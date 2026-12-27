@@ -1,6 +1,6 @@
 import { DIFFICULTY_NAMES, getTravelerElement } from "../StygianHistoryPage/stygianHistoryUtils";
 import { DifficultyBadge, MiniCharacter } from "../StygianHistoryPage/StygianHistoryParts";
-import { RateMode, formatRate, plural } from "./statsFilters";
+import { formatRate, plural } from "./statsFilters";
 import { StatsSample, StatsTime } from "./statsTypes";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -119,28 +119,14 @@ export const SortHeader: React.FC<SortHeaderProps> = ({
   );
 };
 
-type StatsNoteProps = {
-  rate: RateMode;
-  subject: string; // "the character", "the team"
-  sample: Pick<StatsSample, "runs" | "ownershipRuns"> & { players?: number };
-};
+type StatsNoteProps = { sample: Pick<StatsSample, "runs"> & { players?: number } };
 
-export const StatsNote: React.FC<StatsNoteProps> = ({ rate, subject, sample }) => {
-  const { runs, players } = sample;
-  return (
-    <p className="sh-note sc-stats-note">
-      <span>
-        {rate === "appearance"
-          ? `Share of runs that used ${subject}.`
-          : `Share of runs that used ${subject}, among players who owned ${subject === "the team" ? "all of its characters" : "them"} at the time.`}
-      </span>
-      <b>
-        {plural(runs, "run")}
-        {players !== undefined && ` · ${plural(players, "player")}`}
-      </b>
-    </p>
-  );
-};
+export const StatsNote: React.FC<StatsNoteProps> = ({ sample: { runs, players } }) => (
+  <p className="sh-note sc-stats-note">
+    {plural(runs, "run")}
+    {players !== undefined && ` · ${plural(players, "player")}`}
+  </p>
+);
 
 type StatsStateProps = {
   isLoading: boolean;

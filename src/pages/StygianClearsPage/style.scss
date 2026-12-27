@@ -107,6 +107,20 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       }
     }
 
+    // the switch stays in place when its hint wraps
+    &.sc-rates {
+      align-self: start;
+      gap: 6px;
+
+      // as wide as the switches of the clears tab with their labels
+      @media (min-width: 1081px) {
+        position: relative;
+        top: 9px; // centered next to the two rows of fields with a hint of one line
+        align-items: center;
+        width: 325px;
+      }
+    }
+
     // stays in place when co-op hides the ranks toggle
     &.sc-modes {
       align-self: start;
@@ -153,6 +167,15 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
         grid-template-columns: minmax(0, 1fr);
       }
     }
+  }
+
+  .sc-rate-hint {
+    margin: 0;
+    text-align: center;
+    text-wrap: balance;
+    font-size: 12px;
+    line-height: 1.35;
+    opacity: 0.5;
   }
 
   .sc-cost-input {
@@ -631,19 +654,8 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
   }
 
   .sc-stats-note {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 4px 20px;
-
-    b {
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 800px) {
-      flex-direction: column;
-    }
+    font-weight: 600;
+    text-align: right;
   }
 
   .sc-stats-table {

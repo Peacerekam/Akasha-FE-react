@@ -43,6 +43,7 @@ const StatsTab: React.FC<{ tab: StygianTab; bosses: StygianBossesData }> = ({ ta
         filters={filters}
         bosses={bosses}
         hasCycle={tab !== "trends"}
+        isTeams={tab === "teams"}
         onChange={updateFilters}
       />
       {tab === "characters" && <CharactersView filters={filters} bosses={bosses} />}

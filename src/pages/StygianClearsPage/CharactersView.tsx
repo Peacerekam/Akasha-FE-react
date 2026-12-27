@@ -95,7 +95,7 @@ export const CharactersView: React.FC<CharactersViewProps> = ({ filters, bosses 
     >
       {data && (
         <>
-          <StatsNote rate={rate} subject="the character" sample={data.sample} />
+          <StatsNote sample={data.sample} />
           <div className="custom-table-wrapper">
             <div className="table-overflow-wrapper">
               <table className="custom-table sc-stats-table" cellSpacing={0}>

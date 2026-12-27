@@ -97,7 +97,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
     >
       {response?.sample && (
         <>
-          <StatsNote rate={rate} subject="the team" sample={response.sample} />
+          <StatsNote sample={response.sample} />
           <div className="custom-table-wrapper">
             <div className="table-overflow-wrapper">
               <table className="custom-table sc-stats-table" cellSpacing={0}>

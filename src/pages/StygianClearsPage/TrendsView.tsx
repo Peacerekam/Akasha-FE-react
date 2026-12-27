@@ -89,10 +89,6 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
   });
 
   const cycles = data?.cycles || [];
-  const sample = {
-    runs: cycles.reduce((sum, c) => sum + c.runs, 0),
-    ownershipRuns: cycles.reduce((sum, c) => sum + c.ownershipRuns, 0),
-  };
 
   // the newest cycles are on the right
   const tableRef = useRef<HTMLDivElement>(null);
@@ -107,7 +103,7 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
       isEmpty={!characters.length}
       hasData={!!data}
     >
-      <StatsNote rate={rate} subject="the character" sample={sample} />
+      <StatsNote sample={{ runs: cycles.reduce((sum, c) => sum + c.runs, 0) }} />
 
       <div className="sc-chart-panel">
         <div className="sc-series">

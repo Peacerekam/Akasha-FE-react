@@ -13,10 +13,17 @@ import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 const RATES: RateMode[] = ["appearance", "use"];
 
+const getRateHint = (rate: RateMode, isTeams?: boolean) => {
+  const share = `Share of runs that used the ${isTeams ? "team" : "character"}`;
+  if (rate === "appearance") return `${share}.`;
+  return `${share}, among players who owned ${isTeams ? "all of its characters" : "them"} at the time.`;
+};
+
 type StatsFiltersBarProps = {
   filters: StatsFilters;
   bosses: StygianBossesData;
   hasCycle?: boolean; // trends are always of all cycles
+  isTeams?: boolean; // rates of teams instead of characters
   onChange: (filters: Partial<StatsFilters>) => void;
 };
 
@@ -24,6 +31,7 @@ export const StatsFiltersBar: React.FC<StatsFiltersBarProps> = ({
   filters,
   bosses,
   hasCycle = true,
+  isTeams,
   onChange,
 }) => {
   const { difficulty, scheduleId, bossId, rate } = filters;
@@ -91,13 +99,14 @@ export const StatsFiltersBar: React.FC<StatsFiltersBarProps> = ({
           <CostRanges filters={filters} onChange={onChange} />
         </div>
 
-        <div className="sc-field-group sc-switches">
+        <div className="sc-field-group sc-switches sc-rates">
           <SegmentedSwitch
             label="Show"
             options={RATES.map((mode) => ({ value: mode, label: RATE_LABELS[mode] }))}
             value={rate}
             onChange={(mode) => onChange({ rate: mode })}
           />
+          <p className="sc-rate-hint">{getRateHint(rate, isTeams)}</p>
         </div>
       </div>
 
