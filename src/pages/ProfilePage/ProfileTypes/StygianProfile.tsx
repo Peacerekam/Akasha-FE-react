@@ -61,6 +61,10 @@ const TABS: { tab: Tab; label: string }[] = [
 
 const isTab = (value: string | null): value is Tab => TABS.some(({ tab }) => tab === value);
 
+// the backend keeps the ranks of a player's battles for 2 minutes, so after an
+// upload they can be of the runs before it for that long
+const RANKS_CACHE_TIME = 2 * 60 * 1000 + 5000;
+
 // share modal: blob undefined while the image renders
 type ShareState = { blob?: Blob; error?: string; fileName: string };
 
@@ -100,6 +104,18 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const shareTarget = useRef<HTMLDivElement>(null);
 
   const { uid } = useParams();
+
+  // the shown UID, for requests that finish after switching to another profile
+  const shownUid = useRef<string>();
+  const ranksTimer = useRef<number>();
+  useEffect(() => {
+    shownUid.current = uid;
+    return () => {
+      shownUid.current = undefined;
+      window.clearTimeout(ranksTimer.current);
+    };
+  }, [uid]);
+
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
   const requestedTab: Tab = isTab(tabParam) ? tabParam : "solo";
@@ -108,27 +124,32 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const seasonParam = searchParams.get("season");
 
   // tab and season in one update: two separate setSearchParams calls in the
-  // same tick would overwrite each other
+  // same tick would overwrite each other. Each update is a new history entry,
+  // so the browser's back button returns to the previous tab/season
   const updateView = useCallback(
     (next: { tab?: Tab; season?: number | null }) => {
-      setSearchParams(
-        (prev) => {
-          const params = new URLSearchParams(prev);
-          if (next.tab !== undefined) {
-            if (next.tab === "solo") params.delete("tab");
-            else params.set("tab", next.tab);
-          }
-          if (next.season !== undefined) {
-            if (next.season === null) params.delete("season");
-            else params.set("season", String(next.season));
-          }
-          return params;
-        },
-        { replace: true },
-      );
+      setSearchParams((prev) => {
+        const params = new URLSearchParams(prev);
+        if (next.tab !== undefined) {
+          if (next.tab === "solo") params.delete("tab");
+          else params.set("tab", next.tab);
+        }
+        if (next.season !== undefined) {
+          if (next.season === null) params.delete("season");
+          else params.set("season", String(next.season));
+        }
+        return params;
+      });
     },
     [setSearchParams],
   );
+
+  // back/forward can change the view under an open modal
+  useEffect(() => {
+    setOpenedCharacter(undefined);
+    setShare(undefined);
+  }, [tabParam, seasonParam]);
+
   const { setTitle } = useContext(TitleContext);
   const { translate } = useContext(TranslationContext);
   const { isBound } = useContext(SessionDataContext);
@@ -195,30 +216,36 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   }, [uid]);
 
   // profile selector above the page, same as on /profile/:uid
+  const fetchProfiles = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!uid) return;
+      const response = await axios.get(`/api/getRelevantProfiles/${encodeURIComponent(uid)}`, {
+        signal,
+        headers: { Authorization: `Bearer ${getSessionIdFromCookie()}` },
+      });
+      if (shownUid.current !== uid) return;
+      const profiles = response.data?.data || [];
+      setRelevantProfiles(profiles);
+      // the Stygian entry carries the time of the newest upload
+      setLastUploadedAt(
+        profiles.find((p: any) => p.isStygian && p.uid === uid)?.stygianLastUploadedAt,
+      );
+    },
+    [uid],
+  );
+
   useEffect(() => {
     if (!uid) return;
     setIsFetchingProfiles(true);
     setLastUploadedAt(undefined);
     const controller = new AbortController();
-    axios
-      .get(`/api/getRelevantProfiles/${encodeURIComponent(uid)}`, {
-        signal: controller.signal,
-        headers: { Authorization: `Bearer ${getSessionIdFromCookie()}` },
-      })
-      .then((response) => {
-        const profiles = response.data?.data || [];
-        setRelevantProfiles(profiles);
-        // the Stygian entry carries the time of the newest upload
-        setLastUploadedAt(
-          profiles.find((p: any) => p.isStygian && p.uid === uid)?.stygianLastUploadedAt,
-        );
-        setIsFetchingProfiles(false);
-      })
-      .catch(() => {
+    fetchProfiles(controller.signal)
+      .catch(() => {})
+      .then(() => {
         if (!controller.signal.aborted) setIsFetchingProfiles(false);
       });
     return () => controller.abort();
-  }, [uid]);
+  }, [fetchProfiles]);
 
   useEffect(() => {
     fetchStygianBosses().then(setBosses);
@@ -244,12 +271,18 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     listedRuns.findIndex((run) => String(run.scheduleId) === seasonParam),
   );
 
-  const selectTab = (next: Tab) => updateView({ tab: next, season: null });
+  // clicks that wouldn't change the view add no history entry
+  const selectTab = (next: Tab) => {
+    if (next === tab && selectedIndex === 0) return;
+    updateView({ tab: next, season: null });
+  };
 
-  const selectRun = (index: number) =>
+  const selectRun = (index: number) => {
+    if (index === selectedIndex) return;
     updateView({
       season: index > 0 ? (listedRuns[index]?.scheduleId ?? null) : null,
     });
+  };
 
   const goToRun = useCallback(
     (run: StygianRun) => {
@@ -259,6 +292,29 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     },
     [soloRuns, updateView],
   );
+
+  // the runs again, the shown ones stay until the new ones are here
+  const refreshPlayerData = async () => {
+    if (!uid) return;
+    const url = `/api/stygianHistory/player/${encodeURIComponent(uid)}`;
+    const { data, error } = (await axios.get(url)).data;
+    if (error || !data) throw new Error(error || "No data");
+    if (shownUid.current !== uid) return;
+    setError(undefined);
+    setPlayerData(data);
+  };
+
+  // the backend answers an upload once the runs are processed and saved
+  const refreshAfterUpload = async () => {
+    fetchProfiles().catch(() => {}); // run count and last upload time
+    await refreshPlayerData();
+    if (shownUid.current !== uid) return;
+    window.clearTimeout(ranksTimer.current);
+    ranksTimer.current = window.setTimeout(
+      () => refreshPlayerData().catch(() => {}),
+      RANKS_CACHE_TIME,
+    );
+  };
 
   const handleUpload = async (files: FileList | null) => {
     const file = files?.[0];
@@ -278,6 +334,8 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         },
       });
 
+      if (shownUid.current !== uid) return;
+
       const { data, error } = response.data;
       if (error) {
         setUploadStatus({ type: "error", message: error });
@@ -289,25 +347,29 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
           `${merge} merged`,
           `${keep} unchanged`,
         ].join(", ");
+        const isRefreshed = await refreshAfterUpload().then(
+          () => true,
+          () => false,
+        );
+        if (shownUid.current !== uid) return;
         setUploadStatus({
           type: "success",
           message: `${data?.isNewUpload ? "Uploaded" : "Already uploaded before"}: ${counts} runs${
             data?.verified ? "" : " (unsigned export)"
-          }. Refresh the page (todo: refresh it automatically for the user DUH).`,
+          }.${isRefreshed ? "" : " Could not load them, reload the page to see the changes."}`,
         });
-        // a re-upload of the same export keeps its original uploadedAt
-        if (data?.isNewUpload) setLastUploadedAt(Date.now());
-        setTimeout(fetchPlayerData, 2 * 60 * 1000 + 5000);
       }
     } catch (err: any) {
+      if (shownUid.current !== uid) return;
       const tooLarge = err?.response?.status === 400;
       setUploadStatus({
         type: "error",
         message: tooLarge ? "The file is too large (max 10 MB)." : "Upload failed.",
       });
+    } finally {
+      // so that the same file can be picked again
+      if (uploadInput.current) uploadInput.current.value = "";
     }
-
-    if (uploadInput.current) uploadInput.current.value = "";
   };
 
   const isUploading = uploadStatus?.type === "pending";
@@ -352,11 +414,17 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
       <div className="floating-profile-buttons">
         <LastUpdated label="last update" lastProfileUpdate={lastUploadedAt} />
         {isOwner && (
-          <label
-            title="Upload Irminsul export"
-            className={cssJoin(["floating-button", isUploading ? "disable-btn" : ""])}
-          >
-            <FontAwesomeIcon icon={faUpload} size="1x" />
+          <>
+            <button
+              type="button"
+              title="Upload Irminsul export"
+              aria-label="Upload Irminsul export"
+              aria-disabled={isUploading}
+              className={cssJoin(["floating-button", isUploading ? "disable-btn" : ""])}
+              onClick={() => uploadInput.current?.click()} // does nothing while disabled
+            >
+              <FontAwesomeIcon icon={faUpload} size="1x" />
+            </button>
             <input
               ref={uploadInput}
               type="file"
@@ -365,16 +433,18 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
               disabled={isUploading}
               onChange={(event) => handleUpload(event.target.files)}
             />
-          </label>
+          </>
         )}
         {hasRecords && (
-          <div
+          <button
+            type="button"
             title="Share this tab as an image"
+            aria-label="Share this tab as an image"
             className={cssJoin(["floating-button", isRenderingShare ? "disable-btn" : ""])}
             onClick={handleShare}
           >
             <FontAwesomeIcon icon={faShareNodes} size="1x" />
-          </div>
+          </button>
         )}
       </div>
     </div>
@@ -435,7 +505,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
       default:
         return (
           // ranks of every solo run in one request, so switching runs needs none
-          <StygianRanksProvider uid={uid} battles={soloBattles}>
+          <StygianRanksProvider uid={uid} battles={soloBattles} refreshKey={playerData}>
             <RunsView
               runs={listedRuns}
               mode={tab === "coop" ? "coop" : "solo"}

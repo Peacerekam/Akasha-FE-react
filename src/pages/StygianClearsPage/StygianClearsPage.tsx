@@ -165,6 +165,9 @@ const CostCell: React.FC<{ row: ClearRow }> = ({ row }) => {
 
   const alwaysShowLimitedCost = true;
 
+  // @TODO: if sorting by limitedCost, then highlight limitedCost
+  // @TODO: if sorting by regular cost, then highlight regular cost
+
   return (
     <div className="sc-cost" title={title || undefined}>
       <span className="sc-cost-regular">
@@ -174,7 +177,7 @@ const CostCell: React.FC<{ row: ClearRow }> = ({ row }) => {
       <span className="sc-cost-limited">
         {alwaysShowLimitedCost || cost !== limitedCost ? (
           <>
-            {"• "}  
+            {"• "}
             {limitedCost ?? "-"}
             {incompleteMark}
           </>
@@ -368,13 +371,6 @@ export const StygianClearsPage: React.FC = () => {
           </header>
           <p className="sh-muted sc-intro">
             Experimental page, you can upload your Stygian data here.
-          </p>
-          <p className="sh-muted sc-intro">
-            todo: fix styling here todo: fix styling here todo: fix styling here todo: fix styling
-            here todo: fix styling here todo: fix styling here todo: fix styling here todo: fix
-            styling here todo: fix styling here todo: fix styling here todo: fix styling here todo:
-            fix styling here todo: fix styling here todo: fix styling here todo: fix styling here
-            todo: fix styling here todo: fix styling here todo: fix styling here
           </p>
         </div>
 

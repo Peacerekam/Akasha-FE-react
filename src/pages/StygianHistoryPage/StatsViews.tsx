@@ -12,8 +12,10 @@ import {
   getLatestConstellations,
   getPairs,
   getPlayerCharacters,
+  getRarity,
   getRematches,
   getSeasonMonth,
+  getTravelerElement,
   getVersion,
   naturalBreaks,
   pairKey,
@@ -25,13 +27,15 @@ import {
   MiniCharacter,
   StygianModal,
 } from "./StygianHistoryParts";
-import { useStygianTranslate } from "./useStygianTranslate";
-import { useTierSettings } from "./useTierSettings";
 import React, { useMemo, useState } from "react";
 import { StygianBattle, StygianBossesData, StygianRun } from "./types";
 import { applyModalBodyStyle, getRelativeCoords, splitStygianEnemyName } from "../../utils/helpers";
 
+import { STAT_KEYS } from "../../components/StatIcon";
+import { clickOnEnterOrSpace, moveBetweenCells } from "../../utils/keyboard";
 import { cssJoin } from "../../utils/helpers";
+import { useStygianTranslate } from "./useStygianTranslate";
+import { useTierSettings } from "./useTierSettings";
 
 type StatsViewProps = {
   runs: StygianRun[]; // solo runs
@@ -153,6 +157,13 @@ type RankedUsage = CharacterUsage & {
   release?: string;
 };
 
+// tells the Traveler's tiles apart, they share one portrait
+const TravelerElement: React.FC<{ character: RankedUsage["character"] }> = ({ character }) => {
+  const element = getTravelerElement(character);
+  if (!element || !STAT_KEYS[element]) return null;
+  return <img className="sh-tier-element" src={STAT_KEYS[element]} alt={element} />;
+};
+
 type Tier = { id: number; label: string; color: string; items: RankedUsage[] };
 // a row of the character modal: a battle, or a cycle counted for Eminence only
 type UseEntry = { run: StygianRun; battle?: StygianBattle };
@@ -225,7 +236,7 @@ export const TierView: React.FC<StatsViewProps> = ({
 
   const latest = (u: CharacterUsage) => Math.max(...Array.from(u.seasons.keys()));
   const byRarity = (a: RankedUsage, b: RankedUsage) =>
-    (b.character.rarity || 0) - (a.character.rarity || 0) ||
+    getRarity(b.character) - getRarity(a.character) ||
     latest(b) - latest(a) ||
     a.character.key.localeCompare(b.character.key);
 
@@ -294,6 +305,19 @@ export const TierView: React.FC<StatsViewProps> = ({
             % since release
           </button>
           <button
+            className={cssJoin([
+              "sh-toggle",
+              "sh-constellations-toggle",
+              showConstellations ? "active" : "",
+            ])}
+            aria-pressed={showConstellations}
+            title="Constellation of each character in the latest cycle they were used in"
+            onClick={() => updateSettings({ showConstellations: !showConstellations })}
+          >
+            <span className="sh-toggle-track" />
+            Show Constellations
+          </button>
+          <button
             className={cssJoin(["sh-toggle", includeEminence ? "active" : ""])}
             aria-pressed={includeEminence}
             disabled={!hasEminence}
@@ -307,23 +331,10 @@ export const TierView: React.FC<StatsViewProps> = ({
             <span className="sh-toggle-track" />
             Include Eminence
           </button>
-          <button
-            className={cssJoin([
-              "sh-toggle",
-              "sh-constellations-toggle",
-              showConstellations ? "active" : "",
-            ])}
-            aria-pressed={showConstellations}
-            title="Constellation of each character in the latest cycle they were used in"
-            onClick={() => updateSettings({ showConstellations: !showConstellations })}
-          >
-            <span className="sh-toggle-track" />
-            Show Constellations
-          </button>
         </div>
         <DifficultyChips filter={difficultyFilter} />
       </div>
-      <div className="sh-tier">
+      <div className="sh-tier sh-character-tier">
         {tiers.map(({ id, label, color, items }) => (
           <div className="sh-tier-row" key={id}>
             <div className="sh-tier-label" style={{ background: color }}>
@@ -333,7 +344,7 @@ export const TierView: React.FC<StatsViewProps> = ({
               {items.map((u) => (
                 <button
                   key={u.character.key}
-                  className="sh-tier-tile"
+                  className={cssJoin(["sh-tier-tile", getRarity(u.character) === 4 ? "r4" : ""])}
                   title={tileTitle(u)}
                   onClick={(event) => {
                     setOpened(u);
@@ -342,6 +353,7 @@ export const TierView: React.FC<StatsViewProps> = ({
                   }}
                 >
                   <MiniCharacter character={u.character} />
+                  <TravelerElement character={u.character} />
                   {showConstellations && (
                     <ConstellationBadge constellation={constellations[u.character.key]} />
                   )}
@@ -379,7 +391,7 @@ export const TierView: React.FC<StatsViewProps> = ({
             </span>
           }
         >
-          <ul className="sh-uses">
+          <div className="sh-uses">
             {Array.from(opened.seasons.values())
               .sort((a, b) => b.run.scheduleId - a.run.scheduleId)
               .flatMap(({ run, battlefields }): UseEntry[] => {
@@ -398,7 +410,14 @@ export const TierView: React.FC<StatsViewProps> = ({
 
                 if (!battle) {
                   return (
-                    <li key={`${run.scheduleId}-eminence`} className="clickable" onClick={goToRun}>
+                    <div
+                      key={`${run.scheduleId}-eminence`}
+                      className="clickable"
+                      role="button"
+                      tabIndex={0}
+                      onClick={goToRun}
+                      onKeyDown={clickOnEnterOrSpace}
+                    >
                       <span className="sh-uses-main">
                         <DifficultyBadge difficulty={6} />
                         <span className="sh-uses-boss sh-uses-eminence">E</span>
@@ -409,16 +428,19 @@ export const TierView: React.FC<StatsViewProps> = ({
                           </span>
                         </span>
                       </span>
-                    </li>
+                    </div>
                   );
                 }
 
                 const bossName = getBossName(battle);
                 return (
-                  <li
+                  <div
                     key={`${run.scheduleId}-${battle.battlefield}`}
                     className="clickable"
+                    role="button"
+                    tabIndex={0}
                     onClick={goToRun}
+                    onKeyDown={clickOnEnterOrSpace}
                   >
                     <span className="sh-uses-main">
                       <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />
@@ -433,10 +455,10 @@ export const TierView: React.FC<StatsViewProps> = ({
                       </span>
                     </span>
                     <TeamMinis battle={battle} />
-                  </li>
+                  </div>
                 );
               })}
-          </ul>
+          </div>
         </StygianModal>
       )}
     </>
@@ -574,11 +596,14 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun
             </span>
           }
         >
-          <ul className="sh-uses">
+          <div className="sh-uses">
             {opened.fights.map(({ run, battle }) => (
-              <li
+              <div
                 key={`${run.scheduleId}-${battle.battlefield}`}
                 className="clickable"
+                role="button"
+                tabIndex={0}
+                onKeyDown={clickOnEnterOrSpace}
                 onClick={() => {
                   setOpened(undefined);
                   onGoToRun(run);
@@ -592,9 +617,9 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun
                   </span>
                 </span>
                 <TeamMinis battle={battle} />
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         </StygianModal>
       )}
     </>
@@ -667,7 +692,10 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                   <div
                     className="sh-rematch-row clickable"
                     key={`${run.scheduleId}-${battle.battlefield}`}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onGoToRun(run)}
+                    onKeyDown={clickOnEnterOrSpace}
                   >
                     <div className="sh-when">
                       <b>v{getVersion(bosses, run) || "?"}</b>
@@ -768,7 +796,7 @@ export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
         <span>Click a cell to open that rotation.</span>
       </div> */}
       <div className="sh-table-wrap">
-        <table className="sh-heatmap">
+        <table className="sh-heatmap" role="grid" onKeyDown={moveBetweenCells}>
           <thead>
             <tr>
               <th className="corner" />
@@ -781,7 +809,7 @@ export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {rows.map((row, ri) => (
               <tr key={row.character.key}>
                 <td className="name">
                   <div>
@@ -803,7 +831,12 @@ export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                         background: BATTLEFIELD_COLORS[battle.battlefield] || "#999",
                       }}
                       title={`${characterName(row.character)} · v${getVersion(bosses, run) || "?"} · ${translate("Battlefield")} ${battle.battlefield}${bossName ? ` · ${bossName}` : ""}`}
+                      // Tab goes to the first cell, arrow keys to the others
+                      tabIndex={
+                        ri === 0 && !seasons.some((_, i) => i < si && row.cells[i]) ? 0 : -1
+                      }
                       onClick={() => onGoToRun(run)}
+                      onKeyDown={clickOnEnterOrSpace}
                     >
                       <div className="sh-cell-boss">
                         {battle.boss ? <BossIcon boss={battle.boss} /> : battle.battlefield}
@@ -842,7 +875,14 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
     .slice(0, 12);
 
-  const cell = (a: (typeof characters)[number], b: (typeof characters)[number]) => {
+  // Tab goes to the first filled cell, arrow keys to the others
+  type Used = (typeof characters)[number];
+  const isPair = (a: Used, b: Used) =>
+    a !== b && !!pairs[pairKey(a.character.key, b.character.key)];
+  const firstRow = characters.find((a) => characters.some((b) => isPair(a, b)));
+  const firstColumn = firstRow && characters.find((b) => isPair(firstRow, b));
+
+  const cell = (a: Used, b: Used) => {
     if (a.character.key === b.character.key) {
       return (
         <td
@@ -866,6 +906,8 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
         className="pair filled"
         style={{ background, color: k > 0.5 ? "#101414" : "#fff" }}
         title={`${nameOf(a.character.key)} + ${nameOf(b.character.key)}: ${n} rotation${n > 1 ? "s" : ""} together`}
+        tabIndex={a === firstRow && b === firstColumn ? 0 : -1}
+        onKeyDown={clickOnEnterOrSpace}
         onClick={(event) => {
           setOpenedPair(key);
           const offsets = getRelativeCoords(event);
@@ -929,7 +971,7 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
         rotation(s).
       </div>
       <div className="sh-table-wrap">
-        <table className="sh-pairs">
+        <table className="sh-pairs" role="grid" onKeyDown={moveBetweenCells}>
           <thead>
             <tr>
               <th className="corner" />
@@ -974,13 +1016,16 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
             </span>
           }
         >
-          <ul className="sh-uses">
+          <div className="sh-uses">
             {[...openedFights].reverse().map(({ run, battle }) => {
               const bossName = getBossName(battle);
               return (
-                <li
+                <div
                   key={`${run.scheduleId}-${battle.battlefield}`}
                   className="clickable"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={clickOnEnterOrSpace}
                   onClick={() => {
                     setOpenedPair(undefined);
                     onGoToRun(run);
@@ -995,10 +1040,10 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
                     </span>
                   </span>
                   <TeamMinis battle={battle} />
-                </li>
+                </div>
               );
             })}
-          </ul>
+          </div>
         </StygianModal>
       )}
     </>

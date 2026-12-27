@@ -201,17 +201,24 @@ type StygianRanksProviderProps = {
   uid?: string | number;
   // solo battles of this uid only: co-op teams can be someone else's characters
   battles: StygianBattle[];
+  // a new value loads the ranks of the battles again (after an upload)
+  refreshKey?: unknown;
   children: React.ReactNode;
 };
 
 export const StygianRanksProvider: React.FC<StygianRanksProviderProps> = ({
   uid,
   battles,
+  refreshKey,
   children,
 }) => {
   const mode = useRankMode();
   const [result, setResult] = useState<{ key: string; data: RanksData }>();
-  const [battleResult, setBattleResult] = useState<{ uid: string | number; ranks: BattleRanks }>();
+  const [battleResult, setBattleResult] = useState<{
+    uid: string | number;
+    refreshKey: unknown;
+    ranks: BattleRanks;
+  }>();
 
   const characterIds = useMemo(() => {
     const ids = new Set<number>();
@@ -239,17 +246,19 @@ export const StygianRanksProvider: React.FC<StygianRanksProviderProps> = ({
   }, [isEnabled, hasResult, requestKey, uid, characterIds]);
 
   const needsBattleRanks = isEnabled && mode === "equipped";
+  // the previous ranks stay visible while they load again
   const hasBattleRanks = battleResult?.uid === uid;
+  const isBattleRanksFresh = hasBattleRanks && battleResult?.refreshKey === refreshKey;
 
   useEffect(() => {
-    if (!needsBattleRanks || hasBattleRanks) return;
+    if (!needsBattleRanks || isBattleRanksFresh) return;
 
     const controller = new AbortController();
     fetchBattleRanks(uid!, controller.signal)
-      .then((ranks) => setBattleResult({ uid: uid!, ranks }))
+      .then((ranks) => setBattleResult({ uid: uid!, refreshKey, ranks }))
       .catch(() => {}); // only saved builds have badges then
     return () => controller.abort();
-  }, [needsBattleRanks, hasBattleRanks, uid]);
+  }, [needsBattleRanks, isBattleRanksFresh, uid, refreshKey]);
 
   const value = useMemo(
     () => ({

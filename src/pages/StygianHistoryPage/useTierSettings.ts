@@ -22,7 +22,7 @@ const readStoredSettings = (): TierSettings => {
   return {
     mode: stored?.mode === "release" ? "release" : "count",
     withEminence: stored?.withEminence === true,
-    showConstellations: stored?.showConstellations === true,
+    showConstellations: stored?.showConstellations !== false, // on by default
   };
 };
 

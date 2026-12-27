@@ -368,6 +368,12 @@ $characterStats:
       }
     }
 
+    // the table's wrapper would cut off a ring around them
+    tr:focus-visible,
+    th:focus-visible {
+      outline-offset: -2px;
+    }
+
     tr:not(.expanded-tr) {
       height: 32px;
       th {
@@ -576,6 +582,24 @@ $characterStats:
     .sort-fields-picker-wrapper {
       display: block;
     }
+  }
+}
+
+// The picker shows with keyboard focus only: after a mouse click it would stay
+// open. It's still laid out (invisible) with any focus, an option in a hidden
+// picker can't take the focus over from the header.
+.sortable-column:focus-within:not(:hover) {
+  .sort-fields-picker-wrapper {
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.sortable-column:focus-visible:not(:hover),
+.sortable-column:has(:focus-visible):not(:hover) {
+  .sort-fields-picker-wrapper {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 

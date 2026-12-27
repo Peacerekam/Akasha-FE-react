@@ -31,6 +31,12 @@ $sc-field: rgba(0, 0, 0, 0.3);
       align-items: center;
       gap: 6px;
       font-size: 13px;
+      max-width: 100%;
+    }
+
+    // as wide as its longest option otherwise
+    select {
+      min-width: 0;
     }
 
     select,

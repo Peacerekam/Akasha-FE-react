@@ -924,10 +924,22 @@ export const isEntryNew = (lastUpdate?: number) => {
   return isNew;
 };
 
+// Position of a click relative to the center of the screen. Call it before any
+// `await`: React clears event.currentTarget once the handler returns.
 export const getRelativeCoords = (event: React.MouseEvent<HTMLElement>) => {
   const { innerWidth, innerHeight } = window;
-  const offsetX = event.clientX - innerWidth / 2;
-  const offsetY = event.clientY - innerHeight / 2;
+  let { clientX, clientY } = event;
+
+  // a click made with the keyboard has no pointer position (it reports 0, 0 and
+  // detail 0), use the center of the clicked element instead
+  if (event.detail === 0) {
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    clientX = left + width / 2;
+    clientY = top + height / 2;
+  }
+
+  const offsetX = clientX - innerWidth / 2;
+  const offsetY = clientY - innerHeight / 2;
   return { offsetY, offsetX };
 };
 

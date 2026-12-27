@@ -2271,6 +2271,8 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   }, [filteredLeaderboards, calcOptions]);
 
   const handleGenerateAndDownload = async (mode: "download" | "open", event: any) => {
+    // the button is gone by the time the image is ready, so get its position now
+    const offsets = getRelativeCoords(event);
     const cardNode = document.getElementById(buildId);
     if (!cardNode) return;
 
@@ -2359,7 +2361,8 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         canvas.toBlob((blob) => {
           if (!blob) return;
           setImagePreviewBlob(blob);
-          handleToggleModal(event);
+          setShowPreviewModal(true);
+          applyModalBodyStyle(offsets);
         });
       }
     } catch (err) {

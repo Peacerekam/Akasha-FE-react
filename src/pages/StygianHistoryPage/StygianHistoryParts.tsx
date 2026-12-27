@@ -1,9 +1,10 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { AssetFallback } from "../../components/AssetFallback";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from "@fortawesome/free-solid-svg-icons";
+import { keepTabInside } from "../../utils/keyboard";
 import { revertModalBodyStyle } from "../../utils/helpers";
 import { ATTRIBUTION_INFO, DIFFICULTY_NAMES, getBossIconUrls } from "./stygianHistoryUtils";
 import { ModalHostContext } from "../../context/ModalHost/ModalHostContext";
@@ -122,13 +123,25 @@ export const StygianModal: React.FC<ModalProps> = ({
 }) => {
   const host = useContext(ModalHostContext);
   const [wrapper, setWrapper] = useState<HTMLDivElement | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  // focus goes into the modal, and back to what opened it on close
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    modalRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" && event.key !== "Tab") return;
       // the nested modal listens in the capture phase, before its parent
       if (nested) event.stopImmediatePropagation();
-      onClose();
+      if (event.key === "Escape") onClose();
+      else if (modalRef.current) keepTabInside(event, modalRef.current);
     };
     window.addEventListener("keydown", handleKey, nested);
     return () => window.removeEventListener("keydown", handleKey, nested);
@@ -145,10 +158,19 @@ export const StygianModal: React.FC<ModalProps> = ({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={["modal sh-modal", className].filter(Boolean).join(" ")}>
+      <div
+        ref={modalRef}
+        className={["modal sh-modal", className].filter(Boolean).join(" ")}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
         <div className="modal-header">
-          <span className="modal-title">{title}</span>
-          <button className="close-btn" onClick={onClose}>
+          <span className="modal-title" id={titleId}>
+            {title}
+          </span>
+          <button className="close-btn" title="Close" aria-label="Close" onClick={onClose}>
             <FontAwesomeIcon className="filter-icon" icon={faX} size="1x" />
           </button>
         </div>

@@ -183,6 +183,17 @@ export type CharacterUsage = {
   seasons: Map<number, { run: StygianRun; battlefields: number[] }>;
 };
 
+// the Traveler has a key per element ("TravelerCryo"), each one its own entry
+// in the usage; "Traveler" when Irminsul did not say which element
+const TRAVELER_KEY = /^Traveler([A-Z][a-z]+)?$/;
+
+export const getTravelerElement = (character: Pick<StygianCharacter, "key">) =>
+  character.key.match(TRAVELER_KEY)?.[1];
+
+// the game data has no rarity for the Traveler, who is a 5-star
+export const getRarity = (character: Pick<StygianCharacter, "key" | "rarity">) =>
+  TRAVELER_KEY.test(character.key) ? 5 : character.rarity || 0;
+
 // in how many rotations each character was used, whichever battlefield;
 // with includeEminence, also the rotations they got Eminence in
 export const getCharacterUsage = (runs: StygianRun[], includeEminence = false) => {

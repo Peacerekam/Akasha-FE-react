@@ -38,6 +38,7 @@ import { HoverElementContext } from "../../context/HoverElement/HoverElementCont
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { clickOnEnterOrSpace } from "../../utils/keyboard";
 import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 
 type CustomTableProps = {
@@ -543,7 +544,14 @@ export const CustomTable: React.FC<CustomTableProps> = ({
       const fixKey = getFixedSortKey(displayKey, fetchURL);
 
       return (
-        <div key={key} className={classNames} onClick={() => handleSetSort(key)}>
+        <div
+          key={key}
+          className={classNames}
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSetSort(key)}
+          onKeyDown={clickOnEnterOrSpace}
+        >
           <StatIcon name={fixKey} />
           {translate(fixKey)}
           {isHighlighted ? displaySortIcon(params.order) : null}
@@ -582,6 +590,10 @@ export const CustomTable: React.FC<CustomTableProps> = ({
           key={`${name}-${index}`}
           className={classNames}
           onClick={(event) => handleClickHeader(column, event)}
+          // focusing a header with several sort fields shows its picker
+          tabIndex={sortable ? 0 : undefined}
+          onKeyDown={sortable ? clickOnEnterOrSpace : undefined}
+          aria-sort={isHighlighted ? (params.order === -1 ? "descending" : "ascending") : undefined}
           colSpan={isHighlighted ? (colSpan ?? 0) : 1}
           style={{
             width: column.width,
@@ -818,8 +830,9 @@ export const CustomTable: React.FC<CustomTableProps> = ({
       const enkaPatreonRow = shouldHighlightRows && isEnkaPatreon;
       const decorateRow = akashaPatreonRow || enkaPatreonRow;
 
+      const isExpandable = expandableRows && !row?.isDeleted;
       const rowClassNames = cssJoin([
-        expandableRows && !row?.isDeleted ? "pointer" : "",
+        isExpandable ? "pointer" : "",
         decorateRow ? "decorate-row" : "",
         akashaPatreonRow ? `patreon-${patreonObj?.color || "cyan"}` : "",
         !akashaPatreonRow && enkaPatreonRow ? "patreon-royalblue" : "",
@@ -844,6 +857,9 @@ export const CustomTable: React.FC<CustomTableProps> = ({
             })
           }
           onClick={() => handleClickRow(row)}
+          tabIndex={isExpandable ? 0 : undefined}
+          onKeyDown={isExpandable ? clickOnEnterOrSpace : undefined}
+          aria-expanded={isExpandable ? expandedRows.includes(row._id) : undefined}
         >
           {columns.map((column, index) => {
             const { sortField, sortFields, getDynamicTdClassName } = column;
