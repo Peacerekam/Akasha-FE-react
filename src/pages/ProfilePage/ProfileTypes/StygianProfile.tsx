@@ -15,6 +15,7 @@ import {
   StylizedContentBlock,
   stygianProgressToColor,
 } from "../../../components";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import {
   OpenedCharacter,
   StygianBossesData,
@@ -27,7 +28,6 @@ import {
   StygianShareModal,
   renderStygianShareImage,
 } from "../../StygianHistoryPage/StygianShare";
-import { StygianUploadModal } from "../../StygianHistoryPage/StygianUploadModal";
 import {
   applyModalBodyStyle,
   cssJoin,
@@ -35,35 +35,48 @@ import {
   getSessionIdFromCookie,
   optsHeadersSessionID,
 } from "../../../utils/helpers";
-import { faEye, faEyeSlash, faShareNodes, faUpload } from "@fortawesome/free-solid-svg-icons";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import {
+  faEye,
+  faEyeSlash,
+  faPuzzlePiece,
+  faRankingStar,
+  faRepeat,
+  faShareNodes,
+  faSkull,
+  faTableCells,
+  faUpload,
+  faUser,
+  faUsers,
+} from "@fortawesome/free-solid-svg-icons";
 
 import { CharacterBuildModal } from "../../StygianHistoryPage/CharacterBuildModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { LastProfilesContext } from "../../../context/LastProfiles/LastProfilesContext";
 import { ResponseData } from "../ProfilePage";
 import { RunsView } from "../../StygianHistoryPage/RunsView";
 import { SessionDataContext } from "../../../context/SessionData/SessionDataContext";
 import { StygianRanksProvider } from "../../StygianHistoryPage/stygianRanks";
+import { StygianUploadModal } from "../../StygianHistoryPage/StygianUploadModal";
 import { TitleContext } from "../../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
 import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
 import { getStygianMedal } from "../../../utils/stygianMedal";
-import { useCanSeeStygian } from "../../../context/SessionData/useCanSeeStygian";
 import { isSameProfileTab } from "../../../utils/profileTabs";
+import { useCanSeeStygian } from "../../../context/SessionData/useCanSeeStygian";
 import { useStygianUpload } from "../../StygianHistoryPage/useStygianUpload";
 
 type Tab = "solo" | "coop" | "tier" | "bosses" | "rematch" | "heat" | "pairs";
 
-const TABS: { tab: Tab; label: string }[] = [
-  { tab: "solo", label: "Solo" },
-  { tab: "coop", label: "Co-Op" },
-  { tab: "tier", label: "Tier List" },
-  { tab: "bosses", label: "Boss Tiers" },
-  { tab: "rematch", label: "Rematches" },
-  { tab: "heat", label: "Heatmap" },
-  { tab: "pairs", label: "Pairs" },
+const TABS: { tab: Tab; label: string; icon: IconDefinition }[] = [
+  { tab: "solo", label: "Solo", icon: faUser },
+  { tab: "coop", label: "Co-Op", icon: faUsers },
+  { tab: "tier", label: "Tier List", icon: faRankingStar },
+  { tab: "bosses", label: "Boss Tiers", icon: faSkull },
+  { tab: "rematch", label: "Rematches", icon: faRepeat },
+  { tab: "heat", label: "Heatmap", icon: faTableCells },
+  { tab: "pairs", label: "Pairs", icon: faPuzzlePiece },
 ];
 
 const isTab = (value: string | null): value is Tab => TABS.some(({ tab }) => tab === value);
@@ -571,13 +584,14 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
               <header className="sh-header">
                 {hasRecords && (
                   <nav className="sh-tabs">
-                    {visibleTabs.map(({ tab: t, label }) => (
+                    {visibleTabs.map(({ tab: t, label, icon }) => (
                       <Link
                         key={t}
                         className={cssJoin([t === tab ? "active" : ""])}
                         aria-current={t === tab ? "page" : undefined}
                         to={{ search: getTabSearch(t) }}
                       >
+                        <FontAwesomeIcon icon={icon} />
                         {label}
                       </Link>
                     ))}

@@ -480,15 +480,12 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     font-size: 16px;
     font-weight: 600;
 
-    @media (max-width: 500px) {
-      font-size: 14px;
-    }
-
     a {
       display: flex;
       flex: 1;
       align-items: center;
       justify-content: center;
+      gap: 8px;
       box-sizing: border-box;
       min-width: 0;
       height: 42px;
@@ -509,6 +506,23 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       &:focus-visible {
         outline: 2px solid orange;
         outline-offset: -2px;
+      }
+
+      svg {
+        height: 14px;
+        top: 1px;
+        position: relative;
+      }
+    }
+
+    // the icons don't fit next to the labels
+    @media (max-width: 500px) {
+      font-size: 14px;
+
+      a {
+        flex-direction: column;
+        gap: 4px;
+        height: 54px;
       }
     }
   }

@@ -1,14 +1,17 @@
 import { COST_FIELDS, COST_REGEX, CostField, filtersToSearch } from "./clearsFilters";
+import { faChartLine, faUser, faUsers } from "@fortawesome/free-solid-svg-icons";
 
+import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { StygianBossesData } from "../StygianHistoryPage/types";
+import { crossedSwordsIcon } from "./crossedSwordsIcon";
 
 export type StygianTab = "characters" | "teams" | "trends" | "clears";
 
-export const STYGIAN_TABS: { value: StygianTab; label: string }[] = [
-  { value: "characters", label: "Characters" },
-  { value: "teams", label: "Teams" },
-  { value: "trends", label: "Trends" },
-  { value: "clears", label: "Clears" },
+export const STYGIAN_TABS: { value: StygianTab; label: string; icon: IconDefinition }[] = [
+  { value: "characters", label: "Characters", icon: faUser },
+  { value: "teams", label: "Teams", icon: faUsers },
+  { value: "trends", label: "Trends", icon: faChartLine },
+  { value: "clears", label: "Clears", icon: crossedSwordsIcon },
 ];
 
 export type RateMode = "appearance" | "use";

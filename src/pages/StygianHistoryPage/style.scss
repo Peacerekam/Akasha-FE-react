@@ -153,9 +153,12 @@ $sh-bright: #5f97a5;
   .sh-tabs {
     width: 100%;
     a {
+      display: flex;
       flex: 1;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       box-sizing: border-box;
-      text-align: center;
       text-decoration: none;
       text-wrap: nowrap;
       min-width: 100px;
@@ -182,6 +185,17 @@ $sh-bright: #5f97a5;
 
       &:focus-visible {
         outline: 2px solid orange;
+      }
+
+      svg {
+        height: 14px;
+      }
+
+      // keeps three tabs in a row
+      @media (max-width: 500px) {
+        gap: 6px;
+        padding: 7px 6px !important;
+        font-size: 14px !important;
       }
     }
   }

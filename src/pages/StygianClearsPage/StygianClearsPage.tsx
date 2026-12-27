@@ -1,6 +1,7 @@
 import "../StygianHistoryPage/style.scss";
 import "./style.scss";
 
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
   STYGIAN_TABS,
@@ -18,6 +19,7 @@ import { CharactersView } from "./CharactersView";
 import { ClearsView } from "./ClearsView";
 // import DomainBackground from "../../assets/images/stygian_bg_1.png";
 import DomainBackground from "../../assets/images/Grand_Narukami_Shrine_Concept_Art.webp";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { StatsFiltersBar } from "./StatsFiltersBar";
 import { StygianBossesData } from "../StygianHistoryPage/types";
 import { TeamsView } from "./TeamsView";
@@ -27,7 +29,6 @@ import { TrendsView } from "./TrendsView";
 import { UploadHint } from "./UploadHint";
 import { cssJoin } from "../../utils/helpers";
 import { fetchStygianBosses } from "../StygianHistoryPage/stygianHistoryUtils";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 const StatsTab: React.FC<{ tab: StygianTab; bosses: StygianBossesData }> = ({ tab, bosses }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -97,7 +98,7 @@ export const StygianClearsPage: React.FC = () => {
         <StylizedContentBlock overrideImage={DomainBackground} />
         <div className="flex-special-container">
           <div className="relative page-description-wrapper block-highlight">
-            <h1 className="help-box-header">{translate("Stygian Onslaught")}</h1>
+            <h1 className="help-box-header">{translate("Stygian Onslaught")} Clears Database</h1>
             <div className="help-box-p">
               This page is work in progress. <UploadHint />
             </div>
@@ -106,7 +107,7 @@ export const StygianClearsPage: React.FC = () => {
 
         <div className="relative sh-inner">
           <nav className="sc-tabs">
-            {STYGIAN_TABS.map(({ value, label }) => (
+            {STYGIAN_TABS.map(({ value, label, icon }) => (
               <Link
                 key={value}
                 className={cssJoin([value === tab ? "active" : ""])}
@@ -118,6 +119,7 @@ export const StygianClearsPage: React.FC = () => {
                       : switchTab(searchParams, tab, value).toString(),
                 }}
               >
+                <FontAwesomeIcon icon={icon} />
                 {label}
               </Link>
             ))}
