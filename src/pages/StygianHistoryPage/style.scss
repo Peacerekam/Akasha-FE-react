@@ -1123,7 +1123,7 @@ $sh-bright: #5f97a5;
       pointer-events: none;
     }
 
-    // "% since release": cycles used / cycles since release
+    // "% since release/obtained": cycles used / cycles since then
     .sh-tier-share {
       position: absolute;
       right: 2px;
@@ -1217,6 +1217,11 @@ $sh-bright: #5f97a5;
         opacity: 1;
         outline: 1px solid orange;
       }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   }
 
@@ -1718,6 +1723,86 @@ $sh-bright: #5f97a5;
     font-weight: 400;
     color: $sh-gold;
     // text-align: center;
+  }
+
+  // how to export the history, and the drop zone for the file
+  &.sh-upload-modal {
+    width: min(600px, 94vw);
+
+    .modal-content {
+      height: auto;
+      max-height: calc(100dvh - 160px);
+      padding: 14px;
+      line-height: 1.5;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    a {
+      color: orange;
+    }
+
+    ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    .sh-dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 120px;
+      margin-top: 14px;
+      padding: 14px;
+      border: 2px dashed rgba(255, 255, 255, 0.3);
+      border-radius: 0;
+      background: rgba(0, 0, 0, 0.2);
+      color: $sh-ink;
+      font: inherit;
+      transition:
+        border-color 0.15s ease-out,
+        background-color 0.15s ease-out;
+
+      // dragging over them would count as leaving the drop zone
+      > * {
+        pointer-events: none;
+      }
+
+      &[aria-disabled="true"] {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      &:not([aria-disabled="true"]):hover,
+      &:focus-visible,
+      &.dragged-over {
+        border-color: orange;
+        outline: none;
+      }
+
+      &.dragged-over {
+        background: rgba(255, 165, 0, 0.12);
+      }
+    }
+
+    .sh-dropzone-status {
+      min-height: 20px; // the modal keeps its size when a message shows up
+      margin-top: 10px;
+      text-align: center;
+
+      &.success {
+        color: #5fe08a;
+      }
+      &.error {
+        color: $sh-red;
+      }
+    }
   }
 
   // no saved build card to show, but 5 compact artifacts still need the room

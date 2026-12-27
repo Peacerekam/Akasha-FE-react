@@ -2,7 +2,8 @@ import { useState } from "react";
 
 // Options of the tier list, kept in localStorage
 
-type TierMode = "count" | "release";
+const TIER_MODES = ["count", "release", "obtained"] as const;
+type TierMode = (typeof TIER_MODES)[number];
 
 type TierSettings = {
   mode: TierMode;
@@ -20,7 +21,7 @@ const readStoredSettings = (): TierSettings => {
     // not valid JSON: use the defaults
   }
   return {
-    mode: stored?.mode === "release" ? "release" : "count",
+    mode: TIER_MODES.find((mode) => mode === stored?.mode) ?? "count",
     withEminence: stored?.withEminence === true,
     showConstellations: stored?.showConstellations !== false, // on by default
   };

@@ -124,6 +124,9 @@ export type StygianPlayerData = {
   // character key -> game version it came out in ("6.7"), for every character of
   // the solo runs; null for characters newer than the backend's game data
   releaseVersions?: Record<string, string | null>;
+  // character key -> ISO date the player got the character on, for the characters
+  // of the solo runs; empty when no uploaded export has the dates
+  obtainedDates?: Record<string, string>;
 };
 
 export type StygianStage = {

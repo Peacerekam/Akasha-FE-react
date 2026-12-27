@@ -17,6 +17,7 @@ import {
   getSeasonMonth,
   getTravelerElement,
   getVersion,
+  isObtainedByCycle,
   naturalBreaks,
   pairKey,
 } from "./stygianHistoryUtils";
@@ -41,6 +42,7 @@ type StatsViewProps = {
   runs: StygianRun[]; // solo runs
   bosses?: StygianBossesData;
   releaseVersions?: Record<string, string | null>; // character key -> "6.7"
+  obtainedDates?: Record<string, string>; // character key -> ISO date
   onGoToRun: (run: StygianRun) => void;
 };
 
@@ -145,16 +147,17 @@ const getTierColor = (n: number, max: number) => {
   return `linear-gradient(135deg, ${sheen} 0%, transparent 55%), ${base}`;
 };
 
-// "% since release" rows: 100%, then 90%+ down to 10%+, then <10%
+// "% since release" and "% since obtained" rows: 100%, then 90%+ down to 10%+, then <10%
 const PERCENT_ROWS = 11;
 const percentRow = (share: number) => (share >= 1 ? 10 : Math.floor(share * 10));
 const percentLabel = (row: number) => (row === 10 ? "100%" : row === 0 ? "<10%" : `${row * 10}%`);
 
 type RankedUsage = CharacterUsage & {
   used: number; // cycles used in
-  possible: number; // cycles since release
+  possible: number; // cycles since release, or since obtained
   share: number; // used / possible
   release?: string;
+  obtainedAt?: string; // only when ranked by it
 };
 
 // tells the Traveler's tiles apart, they share one portrait
@@ -172,10 +175,19 @@ export const TierView: React.FC<StatsViewProps> = ({
   runs,
   bosses,
   releaseVersions,
+  obtainedDates,
   onGoToRun,
 }) => {
   const [opened, setOpened] = useState<RankedUsage>();
-  const { mode, withEminence, showConstellations, updateSettings } = useTierSettings();
+  const {
+    mode: selectedMode,
+    withEminence,
+    showConstellations,
+    updateSettings,
+  } = useTierSettings();
+  // older exports have no dates, nor do those of an Irminsul started after logging in
+  const hasObtainedDates = Object.keys(obtainedDates || {}).length > 0;
+  const mode = selectedMode === "obtained" && !hasObtainedDates ? "release" : selectedMode;
   const { characterName, bossName: getBossName } = useStygianTranslate();
   const difficultyFilter = useDifficultyFilter(runs);
   const { filteredRuns } = difficultyFilter;
@@ -217,8 +229,11 @@ export const TierView: React.FC<StatsViewProps> = ({
       usage.map((u): RankedUsage => {
         const used = u.seasons.size;
         const release = releaseOf(u.character.key);
+        // characters without a date count from their release
+        const obtainedAt = mode === "obtained" ? obtainedDates?.[u.character.key] : undefined;
         // a cycle missing from the boss data is newer than every release
         const available = filteredRuns.filter((r) => {
+          if (obtainedAt) return isObtainedByCycle(bosses, r, obtainedAt);
           const version = getVersion(bosses, r);
           return !release || !version || compareVersions(version, release) >= 0;
         }).length;
@@ -229,9 +244,10 @@ export const TierView: React.FC<StatsViewProps> = ({
           possible,
           share: possible ? used / possible : 0,
           release,
+          obtainedAt,
         };
       }),
-    [usage, filteredRuns, bosses, releaseOf],
+    [usage, filteredRuns, bosses, releaseOf, mode, obtainedDates],
   );
 
   const latest = (u: CharacterUsage) => Math.max(...Array.from(u.seasons.keys()));
@@ -267,12 +283,14 @@ export const TierView: React.FC<StatsViewProps> = ({
   }
 
   const percent = (u: RankedUsage) => Math.round(u.share * 100);
-  const sinceRelease = (u: RankedUsage) =>
-    u.release ? `since its release in ${u.release}` : "since release";
+  const sinceWhen = (u: RankedUsage) => {
+    if (u.obtainedAt) return `since obtained on ${u.obtainedAt.slice(0, 10)}`;
+    return u.release ? `since its release in ${u.release}` : "since release";
+  };
   const tileTitle = (u: RankedUsage) =>
     mode === "count"
       ? `${characterName(u.character)} · ${u.used} rotation${u.used > 1 ? "s" : ""}`
-      : `${characterName(u.character)} · ${u.used} of ${u.possible} cycles ${sinceRelease(u)} (${percent(u)}%)`;
+      : `${characterName(u.character)} · ${u.used} of ${u.possible} cycles ${sinceWhen(u)} (${percent(u)}%)`;
 
   return (
     <>
@@ -286,7 +304,9 @@ export const TierView: React.FC<StatsViewProps> = ({
       <p className="sh-note">
         {mode === "count"
           ? "Each character counts once per cycle, whichever battlefield they were on."
-          : "Cycles each character was used in, out of your cycles since the version they came out in."}
+          : `Cycles each character was used in, out of your cycles since the version ${
+              mode === "obtained" ? "you got them in" : "they came out in"
+            }.`}
       </p>
       {/* side by side in the share image (share.scss) */}
       <div className="sh-tier-chip-rows">
@@ -303,6 +323,18 @@ export const TierView: React.FC<StatsViewProps> = ({
             onClick={() => updateSettings({ mode: "release" })}
           >
             % since release
+          </button>
+          <button
+            className={cssJoin([mode === "obtained" ? "active" : ""])}
+            disabled={!hasObtainedDates}
+            title={
+              hasObtainedDates
+                ? "Counts from when each character was added to the account, e.g. on a banner rerun"
+                : "No obtained dates: upload a newer Irminsul export, with Irminsul started before logging in"
+            }
+            onClick={() => updateSettings({ mode: "obtained" })}
+          >
+            % since obtained
           </button>
           <button
             className={cssJoin([
@@ -357,7 +389,7 @@ export const TierView: React.FC<StatsViewProps> = ({
                   {showConstellations && (
                     <ConstellationBadge constellation={constellations[u.character.key]} />
                   )}
-                  {mode === "release" && (
+                  {mode !== "count" && (
                     <span className="sh-tier-share">
                       {u.used}/{u.possible}
                     </span>
@@ -385,7 +417,7 @@ export const TierView: React.FC<StatsViewProps> = ({
                 <span className="sh-muted sh-modal-subtitle">
                   {mode === "count"
                     ? `Used in ${opened.used} of ${filteredRuns.length} solo rotations`
-                    : `Used in ${opened.used} of ${opened.possible} cycles ${sinceRelease(opened)} (${percent(opened)}%)`}
+                    : `Used in ${opened.used} of ${opened.possible} cycles ${sinceWhen(opened)} (${percent(opened)}%)`}
                 </span>
               </span>
             </span>

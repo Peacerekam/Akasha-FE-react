@@ -67,6 +67,23 @@ export const compareVersions = (a: string, b: string) => {
   return aMajor - bMajor || aMinor - bMinor;
 };
 
+// a new version comes out 7 days before its cycle starts
+const VERSION_LEAD_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Whether a character obtained on that date counts for the run's cycle: they were
+// obtained during its version or earlier, so getting them on release gives the same
+// cycles as the release version does. Midnight UTC falls into the update maintenance.
+export const isObtainedByCycle = (
+  bosses: StygianBossesData | undefined,
+  run: Rotation,
+  obtainedAt: string,
+) => {
+  const end = bosses?.stages?.[run.scheduleId]?.end;
+  if (!end) return true; // newer than the boss data
+  const nextVersion = Date.parse(`${end.slice(0, 10)}T00:00:00Z`) - VERSION_LEAD_MS;
+  return Date.parse(obtainedAt) < nextVersion;
+};
+
 // "6.2" -> "sh-version sh-version-s2": each major series (5.x, 6.x, 7.x...) gets its own pill color
 const VERSION_SERIES_COLORS = 4;
 export const versionPillClass = (version?: string) => {

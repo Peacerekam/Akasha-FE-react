@@ -2,19 +2,19 @@ import "../style.scss";
 import "../../StygianHistoryPage/style.scss";
 
 import {
-  GenshinUserCard,
-  LastUpdated,
-  Spinner,
-  StylizedContentBlock,
-  stygianProgressToColor,
-} from "../../../components";
-import {
   BossTierView,
   HeatmapView,
   PairsView,
   RematchView,
   TierView,
 } from "../../StygianHistoryPage/StatsViews";
+import {
+  GenshinUserCard,
+  LastUpdated,
+  Spinner,
+  StylizedContentBlock,
+  stygianProgressToColor,
+} from "../../../components";
 import {
   OpenedCharacter,
   StygianBossesData,
@@ -27,6 +27,7 @@ import {
   StygianShareModal,
   renderStygianShareImage,
 } from "../../StygianHistoryPage/StygianShare";
+import { StygianUploadModal, UploadStatus } from "../../StygianHistoryPage/StygianUploadModal";
 import {
   applyModalBodyStyle,
   cssJoin,
@@ -46,9 +47,9 @@ import { StygianRanksProvider } from "../../StygianHistoryPage/stygianRanks";
 import { TitleContext } from "../../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
+import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
 import { getStygianMedal } from "../../../utils/stygianMedal";
 import { isSameProfileTab } from "../../../utils/profileTabs";
-import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
 
 type Tab = "solo" | "coop" | "tier" | "bosses" | "rematch" | "heat" | "pairs";
 
@@ -71,11 +72,6 @@ const RANKS_CACHE_TIME = 2 * 60 * 1000 + 5000;
 // share modal: blob undefined while the image renders
 type ShareState = { blob?: Blob; error?: string; fileName: string };
 
-type UploadStatus = {
-  type: "pending" | "success" | "error";
-  message: string;
-};
-
 type StygianProfileProps = {
   setRelevantProfiles: React.Dispatch<React.SetStateAction<any[]>>;
   setIsFetchingProfiles: React.Dispatch<React.SetStateAction<boolean>>;
@@ -93,6 +89,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const [error, setError] = useState<string>();
   const [openedCharacter, setOpenedCharacter] = useState<OpenedCharacter>();
   const [uploadStatus, setUploadStatus] = useState<UploadStatus>();
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
   // undefined = still fetching, null = no namecard
   const [namecardURL, setNamecardURL] = useState<string | null>();
   const [nickname, setNickname] = useState<string>();
@@ -103,7 +100,6 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
 
   const [share, setShare] = useState<ShareState>();
 
-  const uploadInput = useRef<HTMLInputElement>(null);
   const shareTarget = useRef<HTMLDivElement>(null);
 
   const { uid } = useParams();
@@ -151,7 +147,8 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   useEffect(() => {
     setOpenedCharacter(undefined);
     setShare(undefined);
-  }, [tabParam, seasonParam]);
+    setIsUploadOpen(false);
+  }, [uid, tabParam, seasonParam]);
 
   const { addTab, setStygianMedal, lastProfiles } = useContext(LastProfilesContext);
   const { setTitle } = useContext(TitleContext);
@@ -353,9 +350,14 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     );
   };
 
-  const handleUpload = async (files: FileList | null) => {
-    const file = files?.[0];
-    if (!file || !uid) return;
+  const handleUpload = async (file: File) => {
+    if (!uid) return;
+
+    // dropped files can be of any type
+    if (!file.name.toLowerCase().endsWith(".json")) {
+      setUploadStatus({ type: "error", message: "Only .json files exported by Irminsul work." });
+      return;
+    }
 
     setUploadStatus({ type: "pending", message: "Uploading..." });
 
@@ -403,13 +405,15 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         type: "error",
         message: tooLarge ? "The file is too large (max 10 MB)." : "Upload failed.",
       });
-    } finally {
-      // so that the same file can be picked again
-      if (uploadInput.current) uploadInput.current.value = "";
     }
   };
 
-  const isUploading = uploadStatus?.type === "pending";
+  const openUploadModal = (event: React.MouseEvent<HTMLElement>) => {
+    // the result of the previous upload, one still running stays
+    setUploadStatus((prev) => (prev?.type === "pending" ? prev : undefined));
+    setIsUploadOpen(true);
+    applyModalBodyStyle(getRelativeCoords(event));
+  };
 
   const handleShare = async (event: React.MouseEvent<HTMLElement>) => {
     const node = shareTarget.current;
@@ -451,26 +455,15 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
       <div className="floating-profile-buttons">
         <LastUpdated label="last update" lastProfileUpdate={lastUploadedAt} />
         {isOwner && (
-          <>
-            <button
-              type="button"
-              title="Upload Irminsul export"
-              aria-label="Upload Irminsul export"
-              aria-disabled={isUploading}
-              className={cssJoin(["floating-button", isUploading ? "disable-btn" : ""])}
-              onClick={() => uploadInput.current?.click()} // does nothing while disabled
-            >
-              <FontAwesomeIcon icon={faUpload} size="1x" />
-            </button>
-            <input
-              ref={uploadInput}
-              type="file"
-              accept=".json,application/json"
-              hidden
-              disabled={isUploading}
-              onChange={(event) => handleUpload(event.target.files)}
-            />
-          </>
+          <button
+            type="button"
+            title="Upload Irminsul export"
+            aria-label="Upload Irminsul export"
+            className="floating-button"
+            onClick={openUploadModal}
+          >
+            <FontAwesomeIcon icon={faUpload} size="1x" />
+          </button>
         )}
         {hasRecords && (
           <button
@@ -487,16 +480,18 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     </div>
   );
 
-  const uploadStatusMessage = uploadStatus && (
-    <div className="sh-upload">
-      <span className={`sh-upload-status ${uploadStatus.type}`}>{uploadStatus.message}</span>
-    </div>
-  );
+  // the modal shows it while open
+  // const uploadStatusMessage = uploadStatus && !isUploadOpen && (
+  //   <div className="sh-upload">
+  //     <span className={`sh-upload-status ${uploadStatus.type}`}>{uploadStatus.message}</span>
+  //   </div>
+  // );
 
   const statsProps = {
     runs: soloRuns,
     bosses,
     releaseVersions: playerData?.releaseVersions,
+    obtainedDates: playerData?.obtainedDates,
     onGoToRun: goToRun,
   };
   const soloBattles = useMemo(() => soloRuns.flatMap((run) => run.battles), [soloRuns]);
@@ -517,12 +512,9 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         <>
           <p className="sh-empty">No Stygian Onslaught records uploaded for this UID.</p>
           {isOwner && (
-            <>
-              <p className="sh-empty">
-                Export your history with Irminsul and upload the .json file with the upload button
-                in the top right.
-              </p>
-            </>
+            <p className="sh-empty">
+              Use the upload button in the top right to see how to export and upload your history.
+            </p>
           )}
         </>
       );
@@ -581,7 +573,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
                   </div>
                 </div>
               )}
-              {uploadStatusMessage}
+              {/* {uploadStatusMessage} */}
               <header className="sh-header">
                 {hasRecords && (
                   <div className="sh-tabs">
@@ -611,6 +603,14 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
             battleId={openedCharacter.battleId}
             uid={uid}
             onClose={() => setOpenedCharacter(undefined)}
+          />
+        )}
+
+        {isUploadOpen && (
+          <StygianUploadModal
+            status={uploadStatus}
+            onUpload={handleUpload}
+            onClose={() => setIsUploadOpen(false)}
           />
         )}
 
