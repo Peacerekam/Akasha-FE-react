@@ -1,5 +1,6 @@
-import { cssJoin, revertModalBodyStyle } from "../../utils/helpers";
+import { cssJoin, revertModalBodyStyle, toEnkaUrl } from "../../utils/helpers";
 import { faStar, faX } from "@fortawesome/free-solid-svg-icons";
+import { getProfileTabPath, isProfileTabActive } from "../../utils/profileTabs";
 import { useContext, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -115,25 +116,30 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
 
           <div className="player-tabs-nav">
             {lastProfiles.map((profile) => {
-              const { uid, nickname, priority, profilePictureLink } = profile;
+              const { uid, nickname, priority, profilePictureLink, isStygian, stygianMedal } =
+                profile;
               const isFav = priority === 2;
+              const path = getProfileTabPath(profile);
 
               const classNames = cssJoin([
                 "navbar-tab",
-                location.pathname.endsWith(uid) ? "active-tab" : "",
+                isProfileTabActive(profile, location.pathname) ? "active-tab" : "",
                 isFav ? "is-favourited" : "",
               ]);
 
-              const isEnkaProfile = isNaN(+uid);
-              const isCombined = uid.startsWith("@");
+              const isEnkaProfile = !isStygian && isNaN(+uid);
+              const isCombined = !isStygian && uid.startsWith("@");
 
               return (
-                <div key={`hamburger-tab-${uid}-${nickname}`} className={classNames}>
+                <div
+                  key={`hamburger-tab-${uid}-${nickname}${isStygian ? "-stygian" : ""}`}
+                  className={classNames}
+                >
                   <a
-                    href={`/profile/${uid}`}
+                    href={path}
                     onClick={(event) => {
                       event.preventDefault();
-                      navigate(`/profile/${uid}`);
+                      navigate(path);
 
                       // timeout to give user better visual of what happened
                       const _event = { ...event };
@@ -156,6 +162,14 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
                         <span className={`enka-profile-tab akasha-icon`} title="Akasha Profile" />
                         <span className={`enka-profile-tab`} title="Enka.Network Profile" />
                       </>
+                    )}
+                    {isStygian && (
+                      <img
+                        alt=""
+                        className="stygian-tab-icon"
+                        src={toEnkaUrl(`UI_LeyLineChallenge_Medal_${stygianMedal || 0}`)}
+                        title="Stygian Onslaught"
+                      />
                     )}
                     {isFav && <FontAwesomeIcon icon={faStar} size="1x" />}
                   </a>

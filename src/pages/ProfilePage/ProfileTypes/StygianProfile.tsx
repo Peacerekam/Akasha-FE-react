@@ -38,6 +38,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 
 import { CharacterBuildModal } from "../../StygianHistoryPage/CharacterBuildModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { LastProfilesContext } from "../../../context/LastProfiles/LastProfilesContext";
 import { ResponseData } from "../ProfilePage";
 import { RunsView } from "../../StygianHistoryPage/RunsView";
 import { SessionDataContext } from "../../../context/SessionData/SessionDataContext";
@@ -45,6 +46,8 @@ import { StygianRanksProvider } from "../../StygianHistoryPage/stygianRanks";
 import { TitleContext } from "../../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
+import { getStygianMedal } from "../../../utils/stygianMedal";
+import { isSameProfileTab } from "../../../utils/profileTabs";
 import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
 
 type Tab = "solo" | "coop" | "tier" | "bosses" | "rematch" | "heat" | "pairs";
@@ -150,6 +153,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     setShare(undefined);
   }, [tabParam, seasonParam]);
 
+  const { addTab, setStygianMedal, lastProfiles } = useContext(LastProfilesContext);
   const { setTitle } = useContext(TitleContext);
   const { translate } = useContext(TranslationContext);
   const { isBound } = useContext(SessionDataContext);
@@ -198,7 +202,9 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         // replace the records with ProfilePage's error screen
         setResponseData({ account: account || null });
         setAccount(account || null);
-        setNickname(account?.playerInfo?.nickname || undefined);
+        const nickname = account?.playerInfo?.nickname;
+        setNickname(nickname || undefined);
+        if (nickname) addTab(uid, nickname, account, true);
         const nameCardLink: string | undefined = account?.nameCardLink;
         const namecardIcon = nameCardLink?.split("/").slice(-1)[0].split(".")[0];
         setNamecardURL(
@@ -260,6 +266,37 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const soloRuns = playerData?.solo || [];
   const coopRuns = playerData?.coop || [];
   const hasRecords = soloRuns.length + coopRuns.length > 0;
+
+  // records without an Akasha profile: the tab is named by the UID. An existing
+  // tab is left alone, the account may be missing only because its request failed
+  useEffect(() => {
+    if (!uid || account !== null || !hasRecords) return;
+    if (String(playerData?.uid) !== uid) return; // still the previous profile's
+    if (lastProfiles.some((a) => isSameProfileTab(a, { uid, isStygian: true }))) return;
+    addTab(uid, uid, undefined, true);
+  }, [uid, account, playerData]);
+
+  // medal on the navbar tab: the highest one of the solo runs, as in the profile
+  // selector. Without runs, the one from the in-game profile
+  const stygianTab = lastProfiles.find((a) =>
+    isSameProfileTab(a, { uid: uid || "", isStygian: true }),
+  );
+  const hasTab = !!stygianTab;
+  const tabMedal = stygianTab?.stygianMedal;
+  useEffect(() => {
+    if (!uid || !hasTab) return;
+    let medal = 0;
+    // right after switching profiles both can still be of the previous one
+    if (String(playerData?.uid) === uid && soloRuns.length) {
+      medal = Math.max(...soloRuns.map((run) => getStygianMedal(run.difficulty, run.totalTime)));
+    } else if (String(account?.uid) === uid) {
+      const { stygianIndex, stygianSeconds } = account.playerInfo || {};
+      const current = getStygianMedal(+stygianIndex || 0, +stygianSeconds || undefined);
+      medal = Math.max(tabMedal || 0, current);
+    }
+    if (medal && medal !== tabMedal) setStygianMedal(uid, medal);
+  }, [uid, hasTab, tabMedal, account, playerData]);
+
   const visibleTabs = TABS.filter(({ tab }) => tab !== "coop" || coopRuns.length > 0);
   // ?tab=coop on an account without co-op runs falls back to solo
   const tab: Tab =
@@ -540,7 +577,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
               {account !== null && (
                 <div className="flex profile-header-wrapper">
                   <div className="flex gap-10 profile-header">
-                    <GenshinUserCard accountData={{ account }} />
+                    <GenshinUserCard accountData={{ account }} isStygian />
                   </div>
                 </div>
               )}

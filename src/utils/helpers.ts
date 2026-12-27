@@ -345,16 +345,17 @@ export const filtersQueryToArray = (value: string) => {
 export const uidsToQuery = (uids: (string | number)[]) => {
   // example output:
   // [uid]123124[uid]32323232[uid]see[uid]algoinde
-  let stringified = "";
+  // each uid once: Akasha and Stygian tabs of a player share it
+  const unique = new Set<string>();
 
   uids.forEach((uid) => {
     if (!uid) return;
     uid = "" + uid;
     if (uid.startsWith("@")) uid = uid.slice(1);
-    stringified += `[uid]${uid.toLowerCase()}`;
+    unique.add(uid.toLowerCase());
   });
 
-  return stringified;
+  return Array.from(unique, (uid) => `[uid]${uid}`).join("");
 };
 
 export const abortSignalCatcher = async (cb: any, onError?: any) => {

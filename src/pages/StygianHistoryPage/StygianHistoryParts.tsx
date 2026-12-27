@@ -8,10 +8,8 @@ import { keepTabInside } from "../../utils/keyboard";
 import { revertModalBodyStyle } from "../../utils/helpers";
 import { ATTRIBUTION_INFO, DIFFICULTY_NAMES, getBossIconUrls } from "./stygianHistoryUtils";
 import { ModalHostContext } from "../../context/ModalHost/ModalHostContext";
+import { FAST_DIRE_TIME, getStygianMedal } from "../../utils/stygianMedal";
 import { CharacterLike, useStygianTranslate } from "./useStygianTranslate";
-
-// difficulty 6 cleared in 180s or less gets its own medal
-const FAST_DIRE_TIME = 180;
 
 type DifficultyBadgeProps = {
   difficulty: number;
@@ -19,8 +17,8 @@ type DifficultyBadgeProps = {
 };
 
 export const DifficultyBadge: React.FC<DifficultyBadgeProps> = ({ difficulty, totalTime }) => {
-  const isFastDire = difficulty === 6 && totalTime !== undefined && totalTime <= FAST_DIRE_TIME;
-  const medal = isFastDire ? 7 : difficulty;
+  const medal = getStygianMedal(difficulty, totalTime);
+  const isFastDire = medal === 7;
   const name = DIFFICULTY_NAMES[difficulty] || `${difficulty}`;
   const title = isFastDire ? `${name} (${FAST_DIRE_TIME}s or faster)` : name;
   return (

@@ -1,17 +1,22 @@
 import React, { createContext, useEffect, useState } from "react";
 
+import { isSameProfileTab } from "../../utils/profileTabs";
+
 export type NicknameUidPair = {
   uid: string;
   nickname: string;
   priority?: number;
   profilePictureLink?: string;
+  isStygian?: boolean; // tab of /stygian/u/:uid instead of /profile/:uid
+  stygianMedal?: number; // highest one cleared, see utils/stygianMedal.ts
 };
 
 type LastProfilesContextType = {
   lastProfiles: NicknameUidPair[];
-  addTab: (uid: string, nickname: string, account?: any) => void;
-  favouriteTab: (uid: string, nickname: string) => void;
-  removeTab: (uid: string) => void;
+  addTab: (uid: string, nickname: string, account?: any, isStygian?: boolean) => void;
+  favouriteTab: (uid: string, nickname: string, isStygian?: boolean) => void;
+  removeTab: (uid: string, isStygian?: boolean) => void;
+  setStygianMedal: (uid: string, stygianMedal: number) => void;
 };
 
 const defaultValue = {
@@ -19,6 +24,7 @@ const defaultValue = {
   addTab: () => {},
   favouriteTab: () => {},
   removeTab: () => {},
+  setStygianMedal: () => {},
 } as LastProfilesContextType;
 
 const LastProfilesContext = createContext(defaultValue);
@@ -51,18 +57,13 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
     localStorage.setItem(lsKey, JSON.stringify(obj));
   }, [lastProfiles]);
 
-  const findUID = (elements: NicknameUidPair[], uid: string) => {
-    return elements.findIndex((a) => {
-      const newUID = ("" + uid).trim().toLowerCase();
-      const comparedUID = ("" + a.uid).trim().toLowerCase();
-      return newUID === comparedUID;
-    });
-  };
+  const findTab = (elements: NicknameUidPair[], uid: string, isStygian: boolean) =>
+    elements.findIndex((a) => isSameProfileTab(a, { uid, isStygian }));
 
   // add tab to state
-  const addTab = (uid: string, nickname: string, account?: any) => {
+  const addTab = (uid: string, nickname: string, account?: any, isStygian = false) => {
     setLastProfiles((prev) => {
-      const index = findUID(prev, uid);
+      const index = findTab(prev, uid, isStygian);
       if (index > -1) {
         // 1. update nickname if it was ever changed
         // 2. add (or update) profile picture link
@@ -84,16 +85,17 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
         nickname,
         priority: 1,
         profilePictureLink: account?.profilePictureLink,
+        isStygian,
       };
       return favourites.concat([...rest, newProfile].slice(sliceFrom));
     });
   };
 
   // favourite tab
-  const favouriteTab = (uid: string, nickname: string) => {
+  const favouriteTab = (uid: string, nickname: string, isStygian = false) => {
     setLastProfiles((prev) => {
       const priority = 2;
-      const index = findUID(prev, uid);
+      const index = findTab(prev, uid, isStygian);
 
       if (index > -1) {
         const newPriority = prev[index].priority === priority ? 1 : priority;
@@ -108,7 +110,7 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
         return [...favourites, ...rest];
       }
 
-      const newProfile = { uid, nickname, priority };
+      const newProfile = { uid, nickname, priority, isStygian };
       const _prev = [...prev, newProfile];
       const favourites = _prev.filter((a) => (a.priority || 1) > 1);
 
@@ -122,13 +124,20 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
   };
 
   // remove tab from state
-  const removeTab = (uid: string) => {
+  const removeTab = (uid: string, isStygian = false) => {
     setLastProfiles((prev) => {
       const arr = [...prev];
-      const index = arr.findIndex((a) => a.uid === uid);
+      const index = findTab(arr, uid, isStygian);
       if (index > -1) arr.splice(index, 1);
       return arr;
     });
+  };
+
+  // medal shown on a Stygian tab
+  const setStygianMedal = (uid: string, stygianMedal: number) => {
+    setLastProfiles((prev) =>
+      prev.map((a) => (isSameProfileTab(a, { uid, isStygian: true }) ? { ...a, stygianMedal } : a)),
+    );
   };
 
   const value = {
@@ -136,6 +145,7 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
     addTab,
     favouriteTab,
     removeTab,
+    setStygianMedal,
   };
 
   return <LastProfilesContext.Provider value={value}>{children}</LastProfilesContext.Provider>;

@@ -5,7 +5,8 @@ import React, { useContext, useEffect, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
-import { cssJoin } from "../../utils/helpers";
+import { cssJoin, toEnkaUrl } from "../../utils/helpers";
+import { getProfileTabPath, isProfileTabActive } from "../../utils/profileTabs";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
 
 export const NavbarTabs: React.FC = () => {
@@ -20,15 +21,14 @@ export const NavbarTabs: React.FC = () => {
   return (
     <div className="navbar-tabs" translate="no">
       {lastProfiles.map((profile, index) => {
-        const { uid, nickname, priority, profilePictureLink } = profile;
+        const { uid, nickname, priority, profilePictureLink, isStygian, stygianMedal } = profile;
 
         const style = {
           "--slideDelay": `${index * animationStagger}ms`,
         } as React.CSSProperties;
 
         const isFav = priority === 2;
-        const pageUID = location.pathname.replace("/profile/", "");
-        const isActive = pageUID.toLowerCase() === uid.toLowerCase();
+        const isActive = isProfileTabActive(profile, location.pathname);
 
         const classNames = cssJoin([
           "navbar-tab",
@@ -36,12 +36,16 @@ export const NavbarTabs: React.FC = () => {
           isFav ? "is-favourited" : "",
         ]);
 
-        const isEnkaProfile = isNaN(+uid);
-        const isCombined = uid.startsWith("@");
+        const isEnkaProfile = !isStygian && isNaN(+uid);
+        const isCombined = !isStygian && uid.startsWith("@");
 
         return (
-          <div key={`tab-${uid}-${nickname}`} className={classNames} style={style}>
-            <Link to={`/profile/${uid}`}>
+          <div
+            key={`tab-${uid}-${nickname}${isStygian ? "-stygian" : ""}`}
+            className={classNames}
+            style={style}
+          >
+            <Link to={getProfileTabPath(profile)}>
               {profilePictureLink && <img alt="" src={profilePictureLink} />}
               {nickname ?? uid}
               {!isCombined && isEnkaProfile && (
@@ -56,6 +60,14 @@ export const NavbarTabs: React.FC = () => {
                   <span className={`enka-profile-tab`} title="Enka.Network Profile" />
                 </>
               )}
+              {isStygian && (
+                <img
+                  alt=""
+                  className="stygian-tab-icon"
+                  src={toEnkaUrl(`UI_LeyLineChallenge_Medal_${stygianMedal || 0}`)}
+                  title="Stygian Onslaught"
+                />
+              )}
               {isFav && <FontAwesomeIcon icon={faStar} size="1x" />}
               {/* {isCombined ? "[C]" : ""} */}
             </Link>
@@ -65,7 +77,7 @@ export const NavbarTabs: React.FC = () => {
                 className="close-tab"
                 onClick={(event) => {
                   event.preventDefault();
-                  removeTab(uid);
+                  removeTab(uid, isStygian);
                 }}
               >
                 ×

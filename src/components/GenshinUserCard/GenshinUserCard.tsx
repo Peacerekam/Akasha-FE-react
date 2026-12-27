@@ -8,6 +8,7 @@ import { AbyssRankText } from "../AbyssRankText";
 import { AchievementsBadge } from "../AchievementsBadge";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
+import { isSameProfileTab } from "../../utils/profileTabs";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
 import { RegionBadge } from "../RegionBadge";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
@@ -53,6 +54,7 @@ type GenshinUserCardProps = {
   isAccountOwner?: boolean;
   handleToggleModal?: any;
   showcaseOverride?: boolean;
+  isStygian?: boolean; // the star pins the Stygian profile tab, not the Akasha one
   accountData: {
     account: AccountDataForUserCard;
   };
@@ -63,6 +65,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
   isAccountOwner = false,
   handleToggleModal,
   showcaseOverride,
+  isStygian = false,
   accountData,
 }) => {
   const { showcaseState } = useContext(SettingsContext);
@@ -103,7 +106,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
     );
   }
 
-  const relatedProfile = lastProfiles.find((a) => a.uid?.toLowerCase() === uid?.toLowerCase());
+  const relatedProfile = lastProfiles.find((a) => isSameProfileTab(a, { uid, isStygian }));
   const favourites = lastProfiles.filter((a) => (a.priority || 1) > 1);
   const disableNewFavs = favourites.length >= 10;
   const favourited = (relatedProfile?.priority || 1) > 1;
@@ -116,7 +119,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
 
   const handleMarkAsFavourite = (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault();
-    favouriteTab(uid, playerInfo?.nickname || uid);
+    favouriteTab(uid, playerInfo?.nickname || uid, isStygian);
   };
 
   // @TODO: accountData.account.hoyolab?.pendant === border image
