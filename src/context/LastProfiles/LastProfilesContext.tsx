@@ -1,6 +1,12 @@
-import React, { createContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  isPinnedTab,
+  isSameProfileTab,
+  moveProfileTab,
+  trimProfileTabs,
+} from "../../utils/profileTabs";
 
-import { isSameProfileTab } from "../../utils/profileTabs";
+import { SettingsContext } from "../SettingsProvider/SettingsProvider";
 
 export type NicknameUidPair = {
   uid: string;
@@ -9,6 +15,7 @@ export type NicknameUidPair = {
   profilePictureLink?: string;
   isStygian?: boolean; // tab of /stygian/u/:uid instead of /profile/:uid
   stygianMedal?: number; // highest one cleared, see utils/stygianMedal.ts
+  addedAt?: number; // the oldest tabs are dropped first when over the limit
 };
 
 type LastProfilesContextType = {
@@ -16,6 +23,7 @@ type LastProfilesContextType = {
   addTab: (uid: string, nickname: string, account?: any, isStygian?: boolean) => void;
   favouriteTab: (uid: string, nickname: string, isStygian?: boolean) => void;
   removeTab: (uid: string, isStygian?: boolean) => void;
+  moveTab: (tab: NicknameUidPair, before?: NicknameUidPair) => void;
   setStygianMedal: (uid: string, stygianMedal: number) => void;
 };
 
@@ -24,6 +32,7 @@ const defaultValue = {
   addTab: () => {},
   favouriteTab: () => {},
   removeTab: () => {},
+  moveTab: () => {},
   setStygianMedal: () => {},
 } as LastProfilesContextType;
 
@@ -32,7 +41,18 @@ const LastProfilesContext = createContext(defaultValue);
 const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [lastProfiles, setLastProfiles] = useState<NicknameUidPair[]>([]);
 
-  const tabLimit = 10;
+  const { tabLimit } = useContext(SettingsContext);
+  // for calls from requests that started before the setting was loaded or changed
+  const tabLimitRef = useRef(tabLimit);
+  tabLimitRef.current = tabLimit;
+
+  // lowering the limit only hides tabs, so raising it back shows them again. They
+  // are dropped once a tab is added or pinned; pinned ones are never dropped
+  const shownProfiles = useMemo(
+    () => trimProfileTabs(lastProfiles, tabLimit).slice(0, tabLimit),
+    [lastProfiles, tabLimit],
+  );
+
   const lsKey = "navbarTabs";
 
   // read from local storage
@@ -47,7 +67,10 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
 
     // otherwise just do as usual
     if (obj.lastProfiles) {
-      setLastProfiles(obj.lastProfiles);
+      // tabs saved before addedAt existed are ordered from the oldest
+      setLastProfiles(
+        obj.lastProfiles.map((a: NicknameUidPair, index: number) => ({ addedAt: index, ...a })),
+      );
     }
   }, []);
 
@@ -63,63 +86,55 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
   // add tab to state
   const addTab = (uid: string, nickname: string, account?: any, isStygian = false) => {
     setLastProfiles((prev) => {
-      const index = findTab(prev, uid, isStygian);
-      if (index > -1) {
-        // 1. update nickname if it was ever changed
-        // 2. add (or update) profile picture link
-        prev[index] = {
-          ...prev[index],
-          nickname,
-          profilePictureLink: account?.profilePictureLink,
-        };
-        return [...prev];
-      }
-
-      const favourites = prev.filter((a) => (a.priority || 1) > 1);
-      if (favourites.length >= 10) return prev;
-
-      const rest = prev.filter((a) => (a.priority || 1) === 1);
-      const sliceFrom = -tabLimit + favourites.length;
-      const newProfile = {
-        uid,
-        nickname,
+      const limit = tabLimitRef.current;
+      const existing = prev.find((a) => isSameProfileTab(a, { uid, isStygian }));
+      const updated: NicknameUidPair = {
         priority: 1,
+        ...existing,
+        // the nickname and picture can change between visits
+        uid: existing?.uid ?? uid,
+        nickname,
         profilePictureLink: account?.profilePictureLink,
         isStygian,
       };
-      return favourites.concat([...rest, newProfile].slice(sliceFrom));
+
+      const isShown = !!existing && trimProfileTabs(prev, limit).includes(existing);
+      if (isShown) return prev.map((a) => (a === existing ? updated : a));
+
+      // new, or hidden by a lowered tab limit: goes last
+      if (prev.filter(isPinnedTab).length >= limit) return prev;
+      const added = { ...updated, addedAt: Date.now() };
+      return trimProfileTabs([...prev.filter((a) => a !== existing), added], limit);
     });
   };
 
   // favourite tab
   const favouriteTab = (uid: string, nickname: string, isStygian = false) => {
     setLastProfiles((prev) => {
-      const priority = 2;
-      const index = findTab(prev, uid, isStygian);
+      const limit = tabLimitRef.current;
+      const existing = prev.find((a) => isSameProfileTab(a, { uid, isStygian }));
 
-      if (index > -1) {
-        const newPriority = prev[index].priority === priority ? 1 : priority;
-        prev[index] = {
-          ...prev[index],
-          priority: newPriority,
-        };
-
-        const favourites = prev.filter((a) => (a.priority || 1) > 1);
-        const rest = prev.filter((a) => (a.priority || 1) === 1);
-
-        return [...favourites, ...rest];
+      // unpinned tabs go first among the not pinned ones
+      if (existing && isPinnedTab(existing)) {
+        const shown = trimProfileTabs(prev, limit);
+        return trimProfileTabs(
+          shown.map((a) => (a === existing ? { ...a, priority: 1 } : a)),
+          limit,
+        );
       }
 
-      const newProfile = { uid, nickname, priority, isStygian };
-      const _prev = [...prev, newProfile];
-      const favourites = _prev.filter((a) => (a.priority || 1) > 1);
+      if (prev.filter(isPinnedTab).length >= limit) return prev;
 
-      if (favourites.length >= tabLimit) return prev;
-
-      const rest = _prev.filter((a) => (a.priority || 1) === 1);
-      const sliceFrom = -tabLimit + favourites.length;
-
-      return [...favourites, ...rest.slice(sliceFrom)];
+      const pinned = {
+        uid,
+        nickname,
+        isStygian,
+        addedAt: Date.now(),
+        ...existing,
+        priority: 2,
+      };
+      const next = existing ? prev.map((a) => (a === existing ? pinned : a)) : [...prev, pinned];
+      return trimProfileTabs(next, limit);
     });
   };
 
@@ -133,6 +148,11 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
     });
   };
 
+  // move tab before another one, or to the end; pinned tabs always stay in front
+  const moveTab = (tab: NicknameUidPair, before?: NicknameUidPair) => {
+    setLastProfiles((prev) => moveProfileTab(prev, tab, before));
+  };
+
   // medal shown on a Stygian tab
   const setStygianMedal = (uid: string, stygianMedal: number) => {
     setLastProfiles((prev) =>
@@ -141,10 +161,11 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
   };
 
   const value = {
-    lastProfiles,
+    lastProfiles: shownProfiles,
     addTab,
     favouriteTab,
     removeTab,
+    moveTab,
     setStygianMedal,
   };
 

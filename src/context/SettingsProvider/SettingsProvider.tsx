@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useEffect, useState } from "react";
 import { allRvFilters, getDefaultRvFilters } from "../../components/RollList/defaultFilters";
 
+import { DEFAULT_TAB_LIMIT, TAB_LIMITS } from "../../utils/profileTabs";
 import { UseState } from "../../hooks/";
 import { fixCritValue } from "../../utils/substats";
 import { getSummedArtifactRolls } from "../../utils/helpers";
@@ -13,11 +14,13 @@ type SettingsProviderContextType = {
   topDecimals?: number;
   showcaseState?: boolean;
   profileBuildsSort?: ProfileBuildsSort;
+  tabLimit: number; // profile tabs under the navbar
   customRvFilter: Record<string, string[]>;
   setMetric: UseState<Metric>;
   setTopDecimals: UseState<number>;
   setShowcaseState: UseState<boolean>;
   setProfileBuildsSort: UseState<ProfileBuildsSort>;
+  setTabLimit: (tabLimit: number) => void;
   setCustomRvFilter: (characterName: string, filter: string[]) => void;
   getArtifactMetricValue: (
     characterName: string,
@@ -32,11 +35,13 @@ const defaultValue = {
   topDecimals: 0,
   showcaseState: true,
   profileBuildsSort: "ranking",
+  tabLimit: DEFAULT_TAB_LIMIT,
   customRvFilter: {},
   setMetric: () => {},
   setTopDecimals: () => {},
   setShowcaseState: () => {},
   setProfileBuildsSort: () => {},
+  setTabLimit: () => {},
   setCustomRvFilter: () => {},
   getArtifactMetricValue: () => 0,
   getTopRanking: () => 1,
@@ -50,6 +55,9 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
   const [topDecimals, setTopDecimals] = useState<number>();
   const [showcaseState, setShowcaseState] = useState<boolean>();
   const [profileBuildsSort, setProfileBuildsSort] = useState<ProfileBuildsSort>();
+  const [savedTabLimit, setTabLimit] = useState<number>();
+  const tabLimit =
+    savedTabLimit && TAB_LIMITS.includes(savedTabLimit) ? savedTabLimit : DEFAULT_TAB_LIMIT;
 
   // state outside of local-storage
   const [customRvFilter, _setCustomRvFilter] = useState<Record<string, string[]>>(allRvFilters);
@@ -68,6 +76,7 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
     setIfDifferent(setTopDecimals, "topDecimals", topDecimals, 0);
     setIfDifferent(setShowcaseState, "showcaseState", showcaseState, true);
     setIfDifferent(setProfileBuildsSort, "profileBuildsSort", profileBuildsSort, "ranking");
+    setIfDifferent(setTabLimit, "tabLimit", savedTabLimit, DEFAULT_TAB_LIMIT);
 
     console.log("\nGeneral settings from Local Storage:");
     console.table(savedObj);
@@ -90,12 +99,13 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
     assignIfDiffAndNotUndefined("topDecimals", topDecimals);
     assignIfDiffAndNotUndefined("showcaseState", showcaseState);
     assignIfDiffAndNotUndefined("profileBuildsSort", profileBuildsSort);
+    assignIfDiffAndNotUndefined("tabLimit", savedTabLimit);
 
     if (!dirty) return;
 
     const newObj = { ...oldObj };
     localStorage.setItem(lsKey, JSON.stringify(newObj));
-  }, [metric, topDecimals, showcaseState, profileBuildsSort]);
+  }, [metric, topDecimals, showcaseState, profileBuildsSort, savedTabLimit]);
 
   const setCustomRvFilter = useCallback((characterName: string, filter: string[]) => {
     _setCustomRvFilter((prev) => ({
@@ -143,11 +153,13 @@ const SettingsContextProvider: React.FC<{ children: any }> = ({ children }) => {
     topDecimals,
     showcaseState,
     profileBuildsSort,
+    tabLimit,
     customRvFilter,
     setMetric,
     setTopDecimals,
     setShowcaseState,
     setProfileBuildsSort,
+    setTabLimit,
     setCustomRvFilter,
     getArtifactMetricValue,
     getTopRanking,

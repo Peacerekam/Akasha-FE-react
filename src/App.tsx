@@ -163,58 +163,60 @@ const App = () => {
 
   if (MAINTENANCE_MODE) {
     return (
-      <LastProfilesContextProvider>
-        <BrowserRouter basename={BASENAME}>
-          <div id="top-of-the-page">
-            {/* <NotificationBar /> */}
-            <Navbar />
-          </div>
-          <NavbarTabs />
+      <SettingsContextProvider>
+        <LastProfilesContextProvider>
+          <BrowserRouter basename={BASENAME}>
+            <div id="top-of-the-page">
+              {/* <NotificationBar /> */}
+              <Navbar />
+            </div>
+            <NavbarTabs />
 
-          <ContentWrapper>
-            <HoverElementContextProvider>
-              <Routes>
-                <Route
-                  path="*"
-                  element={
-                    <PageMessage message="Akasha is under maintenance right now.\nThis might take few hours." />
-                  }
-                />
-              </Routes>
-            </HoverElementContextProvider>
-          </ContentWrapper>
+            <ContentWrapper>
+              <HoverElementContextProvider>
+                <Routes>
+                  <Route
+                    path="*"
+                    element={
+                      <PageMessage message="Akasha is under maintenance right now.\nThis might take few hours." />
+                    }
+                  />
+                </Routes>
+              </HoverElementContextProvider>
+            </ContentWrapper>
 
-          <Footer />
-        </BrowserRouter>
-      </LastProfilesContextProvider>
+            <Footer />
+          </BrowserRouter>
+        </LastProfilesContextProvider>
+      </SettingsContextProvider>
     );
   }
 
   return (
     // <QueryClientProvider client={queryClient}>
-    <LastProfilesContextProvider>
-      <SessionDataContextProvider>
-        <BrowserRouter basename={BASENAME}>
-          {/* <NotificationsContextProvider> */}
-          <AdProviderContextProvider>
-            <TitleContextProvider>
-              <TranslationContextProvider>
-                <div id="top-of-the-page">
-                  {/* <NotificationBar /> */}
-                  <Navbar />
-                </div>
-                <NavbarTabs />
+    <SettingsContextProvider>
+      <LastProfilesContextProvider>
+        <SessionDataContextProvider>
+          <BrowserRouter basename={BASENAME}>
+            {/* <NotificationsContextProvider> */}
+            <AdProviderContextProvider>
+              <TitleContextProvider>
+                <TranslationContextProvider>
+                  <div id="top-of-the-page">
+                    {/* <NotificationBar /> */}
+                    <Navbar />
+                  </div>
+                  <NavbarTabs />
 
-                <div className="flex-special-container mt-10">
-                  <AdsComponentManager
-                    adType="LeaderboardATF"
-                    dataAdSlot="6204085735"
-                    hybrid="desktop"
-                  />
-                </div>
+                  <div className="flex-special-container mt-10">
+                    <AdsComponentManager
+                      adType="LeaderboardATF"
+                      dataAdSlot="6204085735"
+                      hybrid="desktop"
+                    />
+                  </div>
 
-                <ContentWrapper>
-                  <SettingsContextProvider>
+                  <ContentWrapper>
                     <HoverElementContextProvider>
                       <Giveaway />
 
@@ -242,26 +244,26 @@ const App = () => {
                         </Suspense>
                       </PageErrorBoundary>
                     </HoverElementContextProvider>
-                  </SettingsContextProvider>
 
-                  <div className="flex-special-container">
-                    <AdsComponentManager
-                      adType="LeaderboardBTF"
-                      dataAdSlot="6204085735"
-                      hybrid="mobile"
-                    />
-                    <AdsComponentManager adType="RichMedia" />
-                  </div>
-                </ContentWrapper>
+                    <div className="flex-special-container">
+                      <AdsComponentManager
+                        adType="LeaderboardBTF"
+                        dataAdSlot="6204085735"
+                        hybrid="mobile"
+                      />
+                      <AdsComponentManager adType="RichMedia" />
+                    </div>
+                  </ContentWrapper>
 
-                <Footer />
-              </TranslationContextProvider>
-            </TitleContextProvider>
-          </AdProviderContextProvider>
-          {/* </NotificationsContextProvider> */}
-        </BrowserRouter>
-      </SessionDataContextProvider>
-    </LastProfilesContextProvider>
+                  <Footer />
+                </TranslationContextProvider>
+              </TitleContextProvider>
+            </AdProviderContextProvider>
+            {/* </NotificationsContextProvider> */}
+          </BrowserRouter>
+        </SessionDataContextProvider>
+      </LastProfilesContextProvider>
+    </SettingsContextProvider>
     // </QueryClientProvider>
   );
 };

@@ -36,6 +36,12 @@
     padding: 0 15px;
   }
 
+  // moving a tab in the DOM would play its fade in again
+  &.was-reordered .navbar-tab {
+    animation: none;
+    opacity: 1;
+  }
+
   .navbar-tab {
     height: 32px;
     display: flex;
@@ -88,6 +94,32 @@
           color: #5db0c5;
         }
       }
+    }
+
+    &.is-dragged {
+      a,
+      .close-tab {
+        opacity: 0.4;
+      }
+    }
+
+    &.drop-before::before,
+    &.drop-after::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      border: none !important;
+      background-color: #e7f6f2;
+      pointer-events: none;
+    }
+    &.drop-before::before {
+      left: 0;
+    }
+    &.drop-after::after {
+      right: 0;
     }
 
     &.active-tab {

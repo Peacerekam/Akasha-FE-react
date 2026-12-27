@@ -8,7 +8,7 @@ import { AbyssRankText } from "../AbyssRankText";
 import { AchievementsBadge } from "../AchievementsBadge";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
-import { isSameProfileTab } from "../../utils/profileTabs";
+import { isPinnedTab, isSameProfileTab } from "../../utils/profileTabs";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
 import { RegionBadge } from "../RegionBadge";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
@@ -68,7 +68,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
   isStygian = false,
   accountData,
 }) => {
-  const { showcaseState } = useContext(SettingsContext);
+  const { showcaseState, tabLimit } = useContext(SettingsContext);
   const { favouriteTab, lastProfiles } = useContext(LastProfilesContext);
 
   const badgesRef = useRef<HTMLDivElement>(null);
@@ -107,8 +107,8 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
   }
 
   const relatedProfile = lastProfiles.find((a) => isSameProfileTab(a, { uid, isStygian }));
-  const favourites = lastProfiles.filter((a) => (a.priority || 1) > 1);
-  const disableNewFavs = favourites.length >= 10;
+  const favourites = lastProfiles.filter(isPinnedTab);
+  const disableNewFavs = favourites.length >= tabLimit;
   const favourited = (relatedProfile?.priority || 1) > 1;
   const isHoyolab = uid.startsWith("!");
   const isEnkaProfile = !isHoyolab && isNaN(+uid);
@@ -119,6 +119,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
 
   const handleMarkAsFavourite = (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault();
+    if (disableNewFavs && !favourited) return;
     favouriteTab(uid, playerInfo?.nickname || uid, isStygian);
   };
 
@@ -153,7 +154,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
         favourited
           ? "Unmark as favourite"
           : disableNewFavs
-            ? "Favourites tab limit (10) reached"
+            ? `Favourites tab limit (${tabLimit}) reached`
             : "Mark as favourite"
       }
       onClick={handleMarkAsFavourite}

@@ -17,6 +17,8 @@ import { dummyArtifactResponseData, dummyCharacterResponseData } from "./dummyDa
 import DomainBackground from "../../assets/images/Depths_of_Mt._Yougou_Concept_Art.webp";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
+import { DEFAULT_TAB_LIMIT, TAB_LIMITS } from "../../utils/profileTabs";
+import { clickOnEnterOrSpace } from "../../utils/keyboard";
 import { cssJoin } from "../../utils/helpers";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 
@@ -30,6 +32,8 @@ export const SettingsPage: React.FC = () => {
     showcaseState,
     profileBuildsSort,
     setProfileBuildsSort,
+    tabLimit,
+    setTabLimit,
   } = useContext(SettingsContext);
 
   const uid = boundAccounts?.[0]?.uid || "720186291";
@@ -178,6 +182,42 @@ export const SettingsPage: React.FC = () => {
     </div>
   );
 
+  const tabLimitSetting = (
+    <div className="settings-group">
+      <div>
+        <div>
+          Profile tabs limit: <span className="current-value">{tabLimit}</span>
+        </div>
+        <div className="opacity-5 smaller-font">
+          How many profile tabs can show under the navigation bar at once, favourites included.
+        </div>
+      </div>
+      <div>
+        <div className="pseudo-slider">
+          {TAB_LIMITS.map((num) => {
+            const isSelected = num === tabLimit;
+            const isDefault = num === DEFAULT_TAB_LIMIT;
+            return (
+              <div
+                key={num}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
+                onClick={() => setTabLimit(num)}
+                onKeyDown={clickOnEnterOrSpace}
+                className={isSelected ? "" : "pointer opacity-5"}
+              >
+                {isSelected && <div className="selected-decimals" />}
+                {isDefault && <span className="default opacity-5">(default)</span>}
+                <div>{num}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="flex">
       <div className="content-block w-100" id="content-container">
@@ -195,6 +235,7 @@ export const SettingsPage: React.FC = () => {
             <div className="settings-page-body">
               {artifactRatingSetting}
               {profileBuildsSortSetting}
+              {tabLimitSetting}
               {rankingDecimalsSetting}
             </div>
           </div>
