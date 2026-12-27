@@ -46,6 +46,9 @@
   }
   .profile-label {
     opacity: 0.5;
+    &.is-hidden {
+      opacity: 1;
+    }
   }
 
   .profile-type,

@@ -2,13 +2,15 @@ import "./style.scss";
 
 import { Link, useLocation } from "react-router-dom";
 
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import HoYoLAB from "../../assets/images/hoyolab_logo.png";
 import { LastUpdated } from "../LastUpdated";
 import { PatreonBorderInside } from "../FancyBuildBorder";
 import React from "react";
 import { Spinner } from "../Spinner";
 import axios from "axios";
-import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { cssJoin } from "../../utils/helpers";
 
 type ProfileSelectorProps = {
@@ -22,13 +24,9 @@ type ProfileSelectorProps = {
 export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
   uid,
   isStygian: isStygianPage = false,
-  profiles: allProfiles,
+  profiles,
   isFetchingProfiles,
 }) => {
-  const profiles = IS_PRODUCTION
-    ? allProfiles.filter((profile) => !profile?.isStygian)
-    : allProfiles;
-
   const { state } = useLocation();
 
   const renderLink = (profile: any) => {
@@ -86,6 +84,9 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
       ? `https://enka.network/ui/UI_LeyLineChallenge_Medal_${profile?.stygianHighestDifficulty}.png`
       : null;
 
+    // only sent to the owner
+    const isStygianHidden: boolean | undefined = profile?.isStygianHidden;
+
     return (
       <Link
         key={`${profile.uid}${isStygian ? "s" : ""}`}
@@ -95,12 +96,26 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
       >
         <div className={classNamesItemWrapper} style={styleObj}>
           <div className="responsive-p1">
-            <div
-              className="profile-label"
-              title="Combined Profile will prioritize builds from this profile"
-            >
-              {isDefault ? "main" : ""}
-            </div>
+            {isStygian && isStygianHidden !== undefined ? (
+              <div
+                className={cssJoin(["profile-label", isStygianHidden ? "is-hidden" : ""])}
+                title={
+                  isStygianHidden
+                    ? "Only you can see your Stygian profile"
+                    : "Everyone can see your Stygian profile"
+                }
+              >
+                <FontAwesomeIcon icon={isStygianHidden ? faEyeSlash : faEye} />{" "}
+                {isStygianHidden ? "hidden" : "public"}
+              </div>
+            ) : (
+              <div
+                className="profile-label"
+                title="Combined Profile will prioritize builds from this profile"
+              >
+                {isDefault ? "main" : ""}
+              </div>
+            )}
             <div className={classNamesItem}>
               {displayAvatarLink && (
                 <div className="relative">

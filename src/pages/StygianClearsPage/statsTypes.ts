@@ -93,10 +93,12 @@ export type TeamStats = StatsRates & {
     element: string;
     rarity: number | null;
   }[];
+  runs: number;
   clears: number;
   ownerRuns: number;
   relativeTime: RelativeTime;
   times: StatsTime[];
+  bosses: (StatsBoss & { clears: number })[]; // most clears first
   medianCost: number | null;
   medianLimitedCost: number | null;
 };

@@ -11,16 +11,28 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "rea
 import { TrendsCharacter, TrendsResponse } from "./statsTypes";
 
 import { CharacterSearch } from "./ClearsFiltersBar";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { MiniCharacter } from "../StygianHistoryPage/StygianHistoryParts";
+import { components } from "react-select";
 import { cssJoin } from "../../utils/helpers";
-import { faX } from "@fortawesome/free-solid-svg-icons";
+import { getTravelerElement } from "../StygianHistoryPage/stygianHistoryUtils";
 import { useStygianStats } from "./useStygianStats";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 const UsageChart = lazy(() => import("./UsageChart").then((m) => ({ default: m.UsageChart })));
 
-// checked for color blindness in this order, on the page's background
-const SERIES_COLORS = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23"];
+// Lines of the chart and backgrounds of the chips: dark enough for white text (4:1),
+// light enough for a line on the chart's background (3:1).
+// Neighbors are checked for color blindness in this order
+const SERIES_COLORS = [
+  "#0d79db",
+  "#e94203",
+  "#008e86",
+  "#ae6d02",
+  "#e9249c",
+  "#118e13",
+  "#9f48fb",
+  "#bc607b",
+];
 const DEFAULT_SERIES = 5;
 // the characters used the most lately come first
 const RECENT_CYCLES = 3;
@@ -67,7 +79,9 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
   const byKey = useMemo(() => new Map(characters.map((c) => [c.characterKey, c])), [characters]);
   const nameOf = (key: string) => {
     const character = byKey.get(key);
-    return character ? characterName({ ...character, key }) : translate(key);
+    const name = character ? characterName({ ...character, key }) : translate(key);
+    const element = getTravelerElement({ key });
+    return element ? `${name} (${translate(element)})` : name;
   };
   const shown = slots.flatMap(({ key, color }) => {
     const character = key ? byKey.get(key) : undefined;
@@ -95,42 +109,49 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
     >
       <StatsNote rate={rate} subject="the character" sample={sample} />
 
-      <div className="sc-series">
-        {shown.map(({ character, color }) => (
-          <span key={character.characterKey} className="sc-series-chip">
-            <i style={{ background: color }} />
-            <CharacterName character={character} />
-            <button
-              title="Remove from the chart"
-              aria-label={`Remove ${nameOf(character.characterKey)} from the chart`}
-              onClick={() => toggle(character.characterKey)}
+      <div className="sc-chart-panel">
+        <div className="sc-series">
+          {shown.map(({ character, color }) => (
+            <span
+              key={character.characterKey}
+              className="sc-series-chip"
+              style={{ background: color }}
             >
-              <FontAwesomeIcon icon={faX} size="xs" />
-            </button>
-          </span>
-        ))}
-        <CharacterSearch
-          max={SERIES_COLORS.length}
-          characterKeys={characters.map((c) => c.characterKey)}
-          nameOf={nameOf}
-          exclude={shown.map(({ character }) => character.characterKey)}
-          disabled={isFull}
-          onAdd={toggle}
-        />
-      </div>
-
-      <div className="sc-chart">
-        <Suspense fallback={null}>
-          <UsageChart
-            label={`${RATE_LABELS[rate]} of the chosen characters in each cycle, the values are in the table below`}
-            cycles={cycles.map((c) => c.version || "?")}
-            series={shown.map(({ character, color }) => ({
-              name: nameOf(character.characterKey),
-              color,
-              rates: character[rateField],
-            }))}
+              <MiniCharacter character={{ ...character, key: character.characterKey }} size={18} />
+              <span className="sc-chip-name">{nameOf(character.characterKey)}</span>
+              <button
+                title="Remove from the chart"
+                aria-label={`Remove ${nameOf(character.characterKey)} from the chart`}
+                onClick={() => toggle(character.characterKey)}
+              >
+                <components.CrossIcon size={14} />
+              </button>
+            </span>
+          ))}
+          <CharacterSearch
+            max={SERIES_COLORS.length}
+            characterKeys={characters.map((c) => c.characterKey)}
+            nameOf={nameOf}
+            iconOf={(key) => byKey.get(key)?.icon}
+            exclude={shown.map(({ character }) => character.characterKey)}
+            disabled={isFull}
+            onAdd={toggle}
           />
-        </Suspense>
+        </div>
+
+        <div className="sc-chart">
+          <Suspense fallback={null}>
+            <UsageChart
+              label={`${RATE_LABELS[rate]} of the chosen characters in each cycle, the values are in the table below`}
+              cycles={cycles.map((c) => c.version || "?")}
+              series={shown.map(({ character, color }) => ({
+                name: nameOf(character.characterKey),
+                color,
+                rates: character[rateField],
+              }))}
+            />
+          </Suspense>
+        </div>
       </div>
 
       <div className="sh-table-wrap" ref={tableRef}>

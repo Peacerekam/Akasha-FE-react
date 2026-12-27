@@ -9,6 +9,7 @@ import { AchievementsBadge } from "../AchievementsBadge";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import { isPinnedTab, isSameProfileTab } from "../../utils/profileTabs";
+import { useCanSeeStygian } from "../../context/SessionData/useCanSeeStygian";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
 import { RegionBadge } from "../RegionBadge";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
@@ -70,6 +71,7 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
 }) => {
   const { showcaseState, tabLimit } = useContext(SettingsContext);
   const { favouriteTab, lastProfiles } = useContext(LastProfilesContext);
+  const canSeeStygian = useCanSeeStygian();
 
   const badgesRef = useRef<HTMLDivElement>(null);
   const { uid: _uid } = useParams();
@@ -143,7 +145,8 @@ export const GenshinUserCard: React.FC<GenshinUserCardProps> = ({
     <FontAwesomeIcon className="default-picture" icon={faUser} size="1x" />
   );
 
-  const displayFavBtn = (
+  // nothing to pin when Stygian tabs are not shown
+  const displayFavBtn = (!isStygian || canSeeStygian) && (
     <div
       className={cssJoin([
         "fav-btn",

@@ -195,8 +195,8 @@ const App = () => {
   return (
     // <QueryClientProvider client={queryClient}>
     <SettingsContextProvider>
-      <LastProfilesContextProvider>
-        <SessionDataContextProvider>
+      <SessionDataContextProvider>
+        <LastProfilesContextProvider>
           <BrowserRouter basename={BASENAME}>
             {/* <NotificationsContextProvider> */}
             <AdProviderContextProvider>
@@ -261,8 +261,8 @@ const App = () => {
             </AdProviderContextProvider>
             {/* </NotificationsContextProvider> */}
           </BrowserRouter>
-        </SessionDataContextProvider>
-      </LastProfilesContextProvider>
+        </LastProfilesContextProvider>
+      </SessionDataContextProvider>
     </SettingsContextProvider>
     // </QueryClientProvider>
   );

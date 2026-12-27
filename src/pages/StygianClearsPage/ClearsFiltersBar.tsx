@@ -8,38 +8,55 @@ import {
 } from "./clearsFilters";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
+import {
+  ANY_CONSTELLATION_OPTION,
+  bossOption,
+  constellationOption,
+  cycleOption,
+  difficultyOption,
+} from "./selectOptions";
 
-import { DIFFICULTY_NAMES } from "../StygianHistoryPage/stygianHistoryUtils";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FilterSelect } from "./FilterSelect";
+import { MiniCharacter } from "../StygianHistoryPage/StygianHistoryParts";
 import { RankModeToggle } from "../StygianHistoryPage/stygianRanks";
+import { SegmentedSwitch } from "../../components/SegmentedSwitch";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
-import { cssJoin } from "../../utils/helpers";
-import { faX } from "@fortawesome/free-solid-svg-icons";
+import { components } from "react-select";
+import { getTravelerElement } from "../StygianHistoryPage/stygianHistoryUtils";
 
-const MODES: { mode: StygianMode; label: string }[] = [
-  { mode: "solo", label: "Solo" },
-  { mode: "coop", label: "Co-Op" },
+const MODES: { value: StygianMode; label: string }[] = [
+  { value: "solo", label: "Solo" },
+  { value: "coop", label: "Co-Op" },
 ];
 
-const CONSTELLATIONS = [0, 1, 2, 3, 4, 5, 6];
-const MAX_SUGGESTIONS = 12;
-
-const seasonLabel = (start?: string) => {
-  const match = (start || "").match(/^(\d{4})-(\d{2})/);
-  return match ? `${match[1]}/${+match[2]}` : "";
-};
+const CONSTELLATION_OPTIONS = [0, 1, 2, 3, 4, 5, 6].map(constellationOption);
+const MIN_CONSTELLATION_OPTIONS = [ANY_CONSTELLATION_OPTION, ...CONSTELLATION_OPTIONS];
 
 // character key -> translated name
 type NameOf = (key: string) => string;
+// character key -> icon, undefined while it isn't known
+type IconOf = (key: string) => string | null | undefined;
+
+const characterIcon = (key: string, nameOf: NameOf, iconOf: IconOf, size: number) => {
+  const icon = iconOf(key);
+  return icon ? <MiniCharacter character={{ key, name: nameOf(key), icon }} size={size} /> : null;
+};
 
 type CharacterChipProps = {
   character: CharacterFilter;
   nameOf: NameOf;
+  iconOf: IconOf;
   onChange: (character: CharacterFilter) => void;
   onRemove: () => void;
 };
 
-const CharacterChip: React.FC<CharacterChipProps> = ({ character, nameOf, onChange, onRemove }) => {
+const CharacterChip: React.FC<CharacterChipProps> = ({
+  character,
+  nameOf,
+  iconOf,
+  onChange,
+  onRemove,
+}) => {
   const { key, min, max } = character;
 
   const setMin = (value: string) => {
@@ -63,37 +80,29 @@ const CharacterChip: React.FC<CharacterChipProps> = ({ character, nameOf, onChan
 
   return (
     <span className="sc-character-chip">
-      <b>{nameOf(key)}</b>
-      <select
-        title="Lowest constellation"
-        value={min ?? ""}
-        onChange={(event) => setMin(event.target.value)}
-      >
-        <option value="">C#</option>
-        {CONSTELLATIONS.map((c) => (
-          <option key={c} value={c}>
-            C{c}
-          </option>
-        ))}
-      </select>
-      {min !== undefined && (
-        <>
-          <span>to</span>
-          <select
-            title="Highest constellation"
-            value={max ?? 6}
-            onChange={(event) => setMax(event.target.value)}
-          >
-            {CONSTELLATIONS.map((c) => (
-              <option key={c} value={c}>
-                C{c}
-              </option>
-            ))}
-          </select>
-        </>
-      )}
-      <button title="Remove" onClick={onRemove}>
-        <FontAwesomeIcon icon={faX} size="xs" />
+      {characterIcon(key, nameOf, iconOf, 18)}
+      <span className="sc-chip-name">{nameOf(key)}</span>
+      <span className="sc-chip-constellations">
+        <FilterSelect
+          title="Lowest constellation"
+          options={MIN_CONSTELLATION_OPTIONS}
+          value={`${min ?? ""}`}
+          onChange={setMin}
+        />
+        {min !== undefined && (
+          <>
+            <span className="sc-chip-to">to</span>
+            <FilterSelect
+              title="Highest constellation"
+              options={CONSTELLATION_OPTIONS}
+              value={`${max ?? 6}`}
+              onChange={setMax}
+            />
+          </>
+        )}
+      </span>
+      <button title="Remove" aria-label={`Remove ${nameOf(key)}`} onClick={onRemove}>
+        <components.CrossIcon size={14} />
       </button>
     </span>
   );
@@ -103,6 +112,7 @@ type CharacterSearchProps = {
   max?: number; // most characters that can be chosen
   characterKeys: string[];
   nameOf: NameOf;
+  iconOf: IconOf;
   exclude: string[];
   disabled: boolean;
   onAdd: (key: string) => void;
@@ -112,63 +122,29 @@ export const CharacterSearch: React.FC<CharacterSearchProps> = ({
   max = MAX_CHARACTERS,
   characterKeys,
   nameOf,
+  iconOf,
   exclude,
   disabled,
   onAdd,
-}) => {
-  const [query, setQuery] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
-
-  const suggestions = useMemo(() => {
-    const normalize = (text: string) => text.toLowerCase().replace(/\s/g, "");
-    const q = normalize(query);
-    // matches the key or the translated name
-    return characterKeys
+}) => (
+  <FilterSelect
+    className="sc-character-search"
+    title="Add character"
+    placeholder={disabled ? `Up to ${max} characters` : "Add character..."}
+    options={characterKeys
       .filter((key) => !exclude.includes(key))
-      .filter((key) => !q || normalize(key).includes(q) || normalize(nameOf(key)).includes(q))
-      .slice(0, MAX_SUGGESTIONS);
-  }, [characterKeys, exclude, query, nameOf]);
-
-  const add = (key: string) => {
-    onAdd(key);
-    setQuery("");
-  };
-
-  return (
-    <div className="sc-character-search">
-      <input
-        type="text"
-        value={query}
-        disabled={disabled}
-        placeholder={disabled ? `Up to ${max} characters` : "Add character..."}
-        onChange={(event) => {
-          setQuery(event.target.value);
-          setIsOpen(true);
-        }}
-        onFocus={() => setIsOpen(true)}
-        // let a click on a suggestion land before closing
-        onBlur={() => setTimeout(() => setIsOpen(false), 150)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && suggestions[0]) add(suggestions[0]);
-          if (event.key === "Escape") setIsOpen(false);
-        }}
-      />
-      {isOpen && !disabled && suggestions.length > 0 && (
-        <div className="sc-suggestions">
-          {suggestions.map((key) => (
-            <button
-              key={key}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => add(key)}
-            >
-              {nameOf(key)}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
+      .map((key) => ({
+        value: key,
+        label: nameOf(key),
+        icon: characterIcon(key, nameOf, iconOf, 24),
+      }))}
+    value={null}
+    isSearchable
+    isDisabled={disabled}
+    closeMenuOnSelect={false} // to add several at once
+    onChange={onAdd}
+  />
+);
 
 type CostInputProps = {
   value?: number;
@@ -237,7 +213,7 @@ export const CostRanges: React.FC<Pick<CostRangeProps, "filters" | "onChange">> 
   filters,
   onChange,
 }) => (
-  <div className="sc-filters-row">
+  <>
     <CostRange
       label="Cost"
       title="Limited 5-stars: constellation + 1, refinement. Standard 5-stars: half. 4-stars, Traveler, Aloy: 0"
@@ -254,7 +230,7 @@ export const CostRanges: React.FC<Pick<CostRangeProps, "filters" | "onChange">> 
       filters={filters}
       onChange={onChange}
     />
-  </div>
+  </>
 );
 
 type ClearsFiltersBarProps = {
@@ -262,6 +238,7 @@ type ClearsFiltersBarProps = {
   bosses?: StygianBossesData;
   characterKeys: string[];
   characterNames: Record<string, string>; // key -> English name
+  characterIcons: Record<string, string>; // English name -> icon
   onChange: (filters: Partial<ClearsFilters>) => void;
   onReset: () => void;
 };
@@ -271,40 +248,62 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
   bosses,
   characterKeys,
   characterNames,
+  characterIcons,
   onChange,
   onReset,
 }) => {
   const { mode, difficulty, scheduleId, bossId, characters } = filters;
   const { translate } = useContext(TranslationContext);
   const nameOf = useMemo<NameOf>(
-    () => (key) => translate(characterNames[key] || key),
+    () => (key) => {
+      const name = translate(characterNames[key] || key);
+      const element = getTravelerElement({ key });
+      return element ? `${name} (${translate(element)})` : name;
+    },
     [translate, characterNames],
   );
+  const iconOf: IconOf = (key) => characterIcons[characterNames[key]];
 
-  const rotations = useMemo(
-    () =>
-      Object.entries(bosses?.stages || {})
-        .map(([id, stage]) => ({ id: +id, stage }))
-        .sort((a, b) => b.id - a.id),
+  const difficultyOptions = useMemo(
+    () => [
+      { value: "", label: "All difficulties" },
+      ...[6, 5, 4, 3, 2, 1].map((d) => difficultyOption(d, translate)),
+    ],
+    [translate],
+  );
+
+  const cycleOptions = useMemo(
+    () => [
+      { value: "", label: "All cycles" },
+      ...Object.entries(bosses?.stages || {})
+        .sort(([a], [b]) => +b - +a)
+        .map(([id, stage]) => cycleOption(+id, stage)),
+    ],
     [bosses],
   );
 
   // bosses of the chosen rotation, by battlefield, or every known boss
   const bossOptions = useMemo(() => {
-    if (!bosses) return [];
-    const stage = scheduleId ? bosses.stages?.[scheduleId] : undefined;
+    const all = { value: "", label: "All bosses" };
+    if (!bosses) return [all];
+    const toOption = (id: string, prefix = "") => {
+      const boss = bosses.bosses[id];
+      return bossOption(id, `${prefix}${translate(boss?.name || id)}`, boss);
+    };
+    const stage = scheduleId ? bosses.stages[scheduleId] : undefined;
     if (stage) {
-      return (stage[mode] || [])
-        .map((id, i) => ({
-          id,
-          label: `${i + 1}. ${bosses.bosses?.[id || ""]?.name || id}`,
-        }))
-        .filter((option): option is { id: string; label: string } => !!option.id);
+      return [
+        all,
+        ...(stage[mode] || []).flatMap((id, i) => (id ? [toOption(id, `${i + 1}. `)] : [])),
+      ];
     }
-    return Object.entries(bosses.bosses || {})
-      .map(([id, boss]) => ({ id, label: boss.name }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-  }, [bosses, scheduleId, mode]);
+    return [
+      all,
+      ...Object.keys(bosses.bosses)
+        .map((id) => toOption(id))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    ];
+  }, [bosses, scheduleId, mode, translate]);
 
   const setCharacters = (next: CharacterFilter[]) => onChange({ characters: next });
 
@@ -318,51 +317,32 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
 
   return (
     <div className="sc-filters">
-      <div className="sc-filters-row">
-        <div className="sh-tabs">
-          {MODES.map((m) => (
-            <button
-              key={m.mode}
-              className={cssJoin([m.mode === mode ? "active" : ""])}
-              onClick={() => {
-                if (m.mode === mode) return;
-                onChange({ mode: m.mode });
-              }}
-            >
-              {m.label}
-            </button>
-          ))}
+      <div className="sc-filters-panel">
+        <div className="sc-filters-row sc-mode-row">
+          <SegmentedSwitch
+            label="Mode"
+            options={MODES}
+            value={mode}
+            onChange={(next) => onChange({ mode: next })}
+          />
+          {mode === "solo" && <RankModeToggle />}
         </div>
-        {mode === "solo" && <RankModeToggle />}
-      </div>
-      <div className="sc-filters-row">
-        <label>
-          <span>Difficulty</span>
-          <select
-            value={difficulty ?? ""}
-            onChange={(event) =>
-              onChange({
-                difficulty: event.target.value ? +event.target.value : undefined,
-              })
-            }
-          >
-            <option value="">All difficulties</option>
-            {DIFFICULTY_NAMES.map((name, i) =>
-              i === 0 ? null : (
-                <option key={i} value={i}>
-                  {name}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
+        <div className="sc-filters-row">
+          <FilterSelect
+            label="Difficulty"
+            className="sc-difficulty-select"
+            options={difficultyOptions}
+            value={`${difficulty ?? ""}`}
+            onChange={(value) => onChange({ difficulty: value ? +value : undefined })}
+          />
 
-        <label>
-          <span>Cycle</span>
-          <select
-            value={scheduleId ?? ""}
-            onChange={(event) => {
-              const next = event.target.value ? +event.target.value : undefined;
+          <FilterSelect
+            label="Cycle"
+            className="sc-cycle-select"
+            options={cycleOptions}
+            value={`${scheduleId ?? ""}`}
+            onChange={(value) => {
+              const next = value ? +value : undefined;
               const stage = next ? bosses?.stages?.[next] : undefined;
               const keepBoss = !stage || stage[mode]?.includes(bossId || "");
               onChange({
@@ -370,45 +350,37 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
                 bossId: keepBoss ? bossId : undefined,
               });
             }}
-          >
-            <option value="">All cycles</option>
-            {rotations.map(({ id, stage }) => (
-              <option key={id} value={id}>
-                {stage.version} · {seasonLabel(stage.start)}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
 
-        <label>
-          <span>Boss</span>
-          <select
+          <FilterSelect
+            label="Boss"
+            className="sc-boss-select"
+            options={bossOptions}
             value={bossId ?? ""}
-            onChange={(event) => onChange({ bossId: event.target.value || undefined })}
-          >
-            <option value="">All bosses</option>
-            {bossOptions.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+            isSearchable
+            onChange={(value) => onChange({ bossId: value || undefined })}
+          />
 
-        {!isDefault && (
-          <button className="sc-reset" onClick={onReset}>
-            Reset filters
-          </button>
-        )}
+          {!isDefault && (
+            <button className="sc-reset" onClick={onReset}>
+              Reset filters
+            </button>
+          )}
+        </div>
+
+        <div className="sc-filters-row">
+          <CostRanges filters={filters} onChange={onChange} />
+        </div>
       </div>
 
-      <div className="sc-filters-row">
+      <div className="sc-filters-row sc-characters-row">
         <span className="sc-filters-label">Team includes</span>
         {characters.map((character, i) => (
           <CharacterChip
             key={character.key}
             character={character}
             nameOf={nameOf}
+            iconOf={iconOf}
             onChange={(next) => setCharacters(characters.map((c, j) => (j === i ? next : c)))}
             onRemove={() => setCharacters(characters.filter((_, j) => j !== i))}
           />
@@ -416,13 +388,12 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
         <CharacterSearch
           characterKeys={characterKeys}
           nameOf={nameOf}
+          iconOf={iconOf}
           exclude={characters.map((c) => c.key)}
           disabled={characters.length >= MAX_CHARACTERS}
           onAdd={(key) => setCharacters([...characters, { key }])}
         />
       </div>
-
-      <CostRanges filters={filters} onChange={onChange} />
     </div>
   );
 };

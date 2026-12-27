@@ -54,10 +54,10 @@ export const UsageChart: React.FC<UsageChartProps> = ({ cycles, series, label })
         borderWidth: 2,
         borderJoinStyle: "round" as const,
         borderCapStyle: "round" as const,
-        pointRadius: 4,
-        pointHoverRadius: 6,
+        pointRadius: 2,
+        pointHoverRadius: 4,
         pointHoverBackgroundColor: color,
-        pointBorderColor: "#262d2d",
+        // pointBorderColor: "#3a4648", // a faint halo, lighter than the background
         pointBorderWidth: 2,
       })),
     }}

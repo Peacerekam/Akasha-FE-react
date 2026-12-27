@@ -16,6 +16,7 @@ import {
   sanitizeFilters,
 } from "./clearsFilters";
 import {
+  FETCH_CHARACTER_FILTERS_URL,
   FETCH_STYGIAN_CLEARS_URL,
   cssJoin,
   getStygianEnemyPrefix,
@@ -293,6 +294,7 @@ const getColumns = (
 export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses }) => {
   const [characterKeys, setCharacterKeys] = useState<string[]>([]);
   const [characterNames, setCharacterNames] = useState<Record<string, string>>({});
+  const [characterIcons, setCharacterIcons] = useState<Record<string, string>>({});
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -332,6 +334,27 @@ export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses })
     return () => controller.abort();
   }, [filters.mode, filters.difficulty]);
 
+  // the endpoint above has no icons, the character filter of the builds page does
+  useEffect(() => {
+    const controller = new AbortController();
+    axios
+      .get(FETCH_CHARACTER_FILTERS_URL, { signal: controller.signal })
+      .then((response) => {
+        const groups: {
+          fieldKey: string;
+          options: { name: string; icon?: string }[];
+        }[] = response.data?.data || [];
+        const icons: Record<string, string> = {};
+        for (const { fieldKey, options } of groups) {
+          if (fieldKey !== "name") continue;
+          for (const { name, icon } of options) if (icon) icons[name] = icon;
+        }
+        setCharacterIcons(icons);
+      })
+      .catch(() => {}); // only names then
+    return () => controller.abort();
+  }, []);
+
   const updateFilters = (changes: Partial<ClearsFilters>) => {
     setSearchParams(filtersToSearch({ ...filters, ...changes }), {
       replace: true,
@@ -345,6 +368,7 @@ export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses })
         bosses={bosses}
         characterKeys={characterKeys}
         characterNames={characterNames}
+        characterIcons={characterIcons}
         onChange={updateFilters}
         onReset={() => setSearchParams(new URLSearchParams({ tab: "clears" }), { replace: true })}
       />

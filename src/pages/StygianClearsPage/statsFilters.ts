@@ -4,11 +4,11 @@ import { StygianBossesData } from "../StygianHistoryPage/types";
 
 export type StygianTab = "characters" | "teams" | "trends" | "clears";
 
-export const STYGIAN_TABS: { tab: StygianTab; label: string }[] = [
-  { tab: "characters", label: "Characters" },
-  { tab: "teams", label: "Teams" },
-  { tab: "trends", label: "Trends" },
-  { tab: "clears", label: "Clears" },
+export const STYGIAN_TABS: { value: StygianTab; label: string }[] = [
+  { value: "characters", label: "Characters" },
+  { value: "teams", label: "Teams" },
+  { value: "trends", label: "Trends" },
+  { value: "clears", label: "Clears" },
 ];
 
 export type RateMode = "appearance" | "use";
@@ -28,7 +28,7 @@ export type StatsFilters = {
 } & Partial<Record<CostField, number>>;
 
 export const parseTab = (search: URLSearchParams): StygianTab =>
-  STYGIAN_TABS.find(({ tab }) => tab === search.get("tab"))?.tab ?? "characters";
+  STYGIAN_TABS.find(({ value }) => value === search.get("tab"))?.value ?? "characters";
 
 // cycles that have started, newest first
 export const getStartedCycles = (bosses: StygianBossesData) =>

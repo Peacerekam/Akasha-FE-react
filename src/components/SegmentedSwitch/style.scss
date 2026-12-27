@@ -1,0 +1,63 @@
+.segmented-switch {
+  --switch-padding: 3px;
+
+  position: relative;
+  display: inline-grid;
+  // as wide as the longest option, all of them
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: var(--switch-padding);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+
+  .switch-thumb {
+    position: absolute;
+    top: var(--switch-padding);
+    left: var(--switch-padding);
+    box-sizing: border-box;
+    width: calc((100% - 2 * var(--switch-padding)) / var(--count));
+    height: calc(100% - 2 * var(--switch-padding));
+    background: rgba(112, 129, 129, 0.55);
+    border: 1px solid rgba(255, 165, 0, 0.6);
+    transform: translateX(calc(var(--index) * 100%));
+    transition: transform 0.2s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  button {
+    position: relative; // above the thumb
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.6);
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.2s ease-out;
+
+    &:hover,
+    &.active {
+      color: white;
+    }
+
+    &.active {
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 2px solid orange;
+    }
+
+    @media (max-width: 500px) {
+      padding: 0 4px;
+    }
+  }
+}

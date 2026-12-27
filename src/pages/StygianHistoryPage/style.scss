@@ -792,8 +792,13 @@ $sh-bright: #5f97a5;
   }
 
   .sh-rank-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
-    margin: 0;
+    gap: 6px;
+    color: $sh-dim;
+    font-size: 13px;
   }
 
   .sh-damage-stats {

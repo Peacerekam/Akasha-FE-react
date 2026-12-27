@@ -77,6 +77,7 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
       >
         {nav.icon ? <>{nav.icon}</> : ""}
         {nav.name}
+        {nav.badge && <span className="nav-badge">{nav.badge}</span>}
         {/* {nav.name.includes("LootBar") ? "" : nav.name} */}
       </a>
     );

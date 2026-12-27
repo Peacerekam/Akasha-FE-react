@@ -126,13 +126,13 @@ type StatsNoteProps = {
 };
 
 export const StatsNote: React.FC<StatsNoteProps> = ({ rate, subject, sample }) => {
-  const { runs, players, ownershipRuns } = sample;
+  const { runs, players } = sample;
   return (
     <p className="sh-note sc-stats-note">
       <span>
         {rate === "appearance"
           ? `Share of runs that used ${subject}.`
-          : `Share of runs that used ${subject}, among players who owned ${subject === "the team" ? "all of its characters" : "them"} at the time. Known for ${ownershipRuns} of ${runs} runs, the rest have no character list in the upload.`}
+          : `Share of runs that used ${subject}, among players who owned ${subject === "the team" ? "all of its characters" : "them"} at the time.`}
       </span>
       <b>
         {plural(runs, "run")}

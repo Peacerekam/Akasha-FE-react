@@ -50,6 +50,7 @@ import { TranslationContext } from "../../../context/TranslationProvider/Transla
 import axios from "axios";
 import { fetchStygianBosses } from "../../StygianHistoryPage/stygianHistoryUtils";
 import { getStygianMedal } from "../../../utils/stygianMedal";
+import { useCanSeeStygian } from "../../../context/SessionData/useCanSeeStygian";
 import { isSameProfileTab } from "../../../utils/profileTabs";
 import { useStygianUpload } from "../../StygianHistoryPage/useStygianUpload";
 
@@ -149,6 +150,8 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const { translate } = useContext(TranslationContext);
   const { isBound, profileObject } = useContext(SessionDataContext);
 
+  const canSeeStygian = useCanSeeStygian();
+
   const isOwner = isBound(uid);
 
   const fetchPlayerData = useCallback(async () => {
@@ -194,7 +197,6 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         setAccount(account || null);
         const nickname = account?.playerInfo?.nickname;
         setNickname(nickname || undefined);
-        if (nickname) addTab(uid, nickname, account, true);
         const nameCardLink: string | undefined = account?.nameCardLink;
         const namecardIcon = nameCardLink?.split("/").slice(-1)[0].split(".")[0];
         setNamecardURL(
@@ -257,14 +259,22 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const coopRuns = playerData?.coop || [];
   const hasRecords = soloRuns.length + coopRuns.length > 0;
 
+  // not in the request above: the session can load after the account
+  useEffect(() => {
+    if (!uid || !canSeeStygian) return;
+    if (String(account?.uid) !== uid) return; // still the previous profile's
+    const nickname = account.playerInfo?.nickname;
+    if (nickname) addTab(uid, nickname, account, true);
+  }, [uid, account, canSeeStygian]);
+
   // records without an Akasha profile: the tab is named by the UID. An existing
   // tab is left alone, the account may be missing only because its request failed
   useEffect(() => {
-    if (!uid || account !== null || !hasRecords) return;
+    if (!uid || !canSeeStygian || account !== null || !hasRecords) return;
     if (String(playerData?.uid) !== uid) return; // still the previous profile's
     if (lastProfiles.some((a) => isSameProfileTab(a, { uid, isStygian: true }))) return;
     addTab(uid, uid, undefined, true);
-  }, [uid, account, playerData]);
+  }, [uid, account, playerData, canSeeStygian]);
 
   // medal on the navbar tab: the highest one of the solo runs, as in the profile
   // selector. Without runs, the one from the in-game profile
@@ -361,6 +371,10 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
       const { data } = (await axios.post(url, null, optsHeadersSessionID())).data;
       if (data && shownUid.current === uid) {
         setPlayerData((prev) => prev && { ...prev, isHidden: data.isHidden });
+        // the label on the profile selector's tile
+        setRelevantProfiles((prev) =>
+          prev.map((p) => (p.isStygian ? { ...p, isStygianHidden: data.isHidden } : p)),
+        );
       }
     } catch (err) {
       console.log(err); // the icon keeps showing the old state

@@ -1,6 +1,6 @@
 import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
 
-export const MAX_CHARACTERS = 8; // backend limit of the characters filter
+export const MAX_CHARACTERS = 4; // in a battle, co-op teams included
 
 export type CharacterFilter = {
   key: string;

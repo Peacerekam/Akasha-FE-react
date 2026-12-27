@@ -1,10 +1,18 @@
 // builds on top of ../StygianHistoryPage/style.scss (the page also has .stygian-history-page)
 $sc-line: rgba(255, 255, 255, 0.12);
 $sc-field: rgba(0, 0, 0, 0.3);
+$sc-chip-inset: rgba(0, 0, 0, 0.45);
+$sc-control-height: 32px; // same as the filters bar and rows of the other tables
 
 .stygian-clears-page {
-  .sc-intro {
-    margin: 0 0 12px;
+  // the character suggestions can be longer than a page with an empty table
+  &.content-block {
+    overflow: visible;
+  }
+
+  // the other pages have a div there
+  h1.help-box-header {
+    font-weight: 400;
   }
 
   // ---------------- filters ----------------
@@ -13,11 +21,29 @@ $sc-field: rgba(0, 0, 0, 0.3);
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 14px;
-    padding: 12px 14px;
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 6px;
-    background: transparent;
+    margin-bottom: 10px;
+  }
+
+  .sc-filters-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px;
+    background: $sc-field;
+
+    // as far apart as the fields, which have a line each
+    @media (max-width: 500px) {
+      gap: 10px;
+    }
+  }
+
+  // solo/co-op and the ranks toggle, one at each edge
+  .sc-mode-row {
+    justify-content: space-between;
+
+    > .segmented-switch button {
+      min-width: 90px;
+    }
   }
 
   .sc-filters-row {
@@ -26,7 +52,8 @@ $sc-field: rgba(0, 0, 0, 0.3);
     align-items: center;
     gap: 10px 14px;
 
-    label {
+    > label,
+    .sc-field {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -34,24 +61,16 @@ $sc-field: rgba(0, 0, 0, 0.3);
       max-width: 100%;
     }
 
-    // as wide as its longest option otherwise
-    select {
-      min-width: 0;
-    }
-
-    select,
-    input {
+    .sc-cost-input {
+      box-sizing: border-box;
+      height: $sc-control-height;
       background: $sc-field;
       color: inherit;
       border: 1px solid $sc-line;
-      border-radius: 4px;
-      padding: 5px 8px;
+      border-radius: 0;
+      padding: 0 8px;
       font: inherit;
       font-size: 13px;
-
-      option {
-        background: #202525;
-      }
     }
   }
 
@@ -61,11 +80,11 @@ $sc-field: rgba(0, 0, 0, 0.3);
 
   .sc-reset {
     margin-left: auto;
+    height: $sc-control-height;
     background: none;
     border: 1px solid $sc-line;
-    border-radius: 999px;
     color: inherit;
-    padding: 5px 14px;
+    padding: 0 14px;
     font: inherit;
     font-size: 13px;
     cursor: pointer;
@@ -75,29 +94,34 @@ $sc-field: rgba(0, 0, 0, 0.3);
     }
   }
 
-  .sc-character-chip {
+  // chosen characters, same look as the filters of the other tables
+  // (multiValue in reactSelectCustomFilterTheme.ts), a bit taller to fit the selects
+  .sc-character-chip,
+  .sc-series-chip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 4px 3px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid $sc-line;
+    box-sizing: border-box;
+    height: 24px;
+    max-width: 100%;
+    padding: 0 4px 0 10px;
+    border-radius: 50px;
+    background: #40839b;
+    color: white;
     font-size: 13px;
 
-    b {
-      font-weight: 600;
+    > .sh-mini {
+      border-radius: 0;
+      background: none;
     }
 
-    select {
-      padding: 1px 4px;
-    }
-
-    button {
+    > button {
       display: grid;
       place-items: center;
+      flex-shrink: 0;
       width: 20px;
       height: 20px;
+      padding: 0;
       border: none;
       border-radius: 50%;
       background: none;
@@ -105,52 +129,274 @@ $sc-field: rgba(0, 0, 0, 0.3);
       cursor: pointer;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.15);
+        color: #de350b;
       }
+
+      // orange is hard to see on the chip's own color
+      &:focus-visible {
+        background: $sc-chip-inset;
+        outline: 1px solid orange;
+      }
+    }
+  }
+
+  .sc-chip-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // the background is the color of its line, red is hard to see on some of them
+  .sc-series-chip > button:hover {
+    background: $sc-chip-inset;
+    color: inherit;
+  }
+
+  // darker than the chip, the badges of C1 to C5 have the same color as it
+  .sc-chip-constellations {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 20px;
+    margin-left: 3px;
+    border-radius: 50px;
+    background: $sc-chip-inset;
+
+    .sc-select {
+      width: 54px;
+    }
+
+    .sc-select__control {
+      min-height: 20px;
+      padding: 0 6px;
+      border: none;
+      border-radius: 50px;
+      background: none;
+
+      &:hover {
+        background: none;
+
+        .sc-select__dropdown-indicator {
+          opacity: 1;
+        }
+      }
+
+      .c-badge {
+        height: 14px;
+        padding: 1px 4px;
+      }
+    }
+
+    .sc-select__control--is-focused {
+      outline: 1px solid orange;
+    }
+  }
+
+  // a panel of its own, the chips sit closer together than fields with labels
+  .sc-characters-row {
+    gap: 6px;
+    padding: 6px 12px;
+    background: $sc-field;
+
+    > .sc-filters-label {
+      margin-right: 8px;
     }
   }
 
   .sc-cost-input {
-    width: 56px;
+    width: 64px;
   }
 
-  .sc-character-search {
-    position: relative;
+  // a column of labels and one of fields as wide as the page
+  @media (max-width: 500px) {
+    .sc-filters-row {
+      > label,
+      > .sc-field {
+        width: 100%;
+      }
 
-    input {
-      width: 190px;
+      > label > span:first-child,
+      > .sc-field > label {
+        flex: 0 0 90px;
+      }
+
+      // the row's gap is wider than the one in a label
+      > .sc-filters-label {
+        flex: 0 0 82px;
+      }
+
+      > .sc-field > .sc-select,
+      .sc-cost-input {
+        flex: 1;
+        min-width: 0;
+      }
+
+      // on a row of its own once the chips leave too little room
+      > span:has(> .sc-character-search) {
+        flex: 1 1 190px;
+      }
+
+      .sc-select.sc-character-search {
+        width: 100%;
+      }
+    }
+
+    .sc-mode-row > .segmented-switch {
+      width: 100%;
+    }
+
+    .sc-rates {
+      > span {
+        flex: 0 0 90px;
+      }
+
+      .segmented-switch {
+        flex: 1;
+      }
     }
   }
 
-  .sc-suggestions {
-    position: absolute;
+  // ---------------- selects (react-select, unstyled) ----------------
+
+  .sc-select {
+    font-size: 13px;
+
+    // fixed, or they would resize with every choice
+    &.sc-cycle-select {
+      width: 150px;
+    }
+    &.sc-difficulty-select {
+      width: 210px;
+    }
+    &.sc-boss-select {
+      width: 270px;
+    }
+    &.sc-character-search {
+      width: 190px;
+    }
+
+    .react-select-custom-option {
+      min-width: 0;
+    }
+
+    .sc-select-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .react-select-custom-option > img {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    .sh-version {
+      flex-shrink: 0;
+      margin-left: 0;
+    }
+
+    // wider with every constellation in the tables
+    .c-badge {
+      width: 16px;
+      justify-content: center;
+    }
+
+    // only an outline, the filled ones are constellations
+    .sc-any-badge {
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+  }
+
+  .sc-select__control {
+    box-sizing: border-box;
+    min-height: $sc-control-height;
+    padding: 0 8px;
+    background: $sc-field;
+    border: 1px solid $sc-line;
+    cursor: pointer;
+    transition: border-color 0.15s ease-out;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  .sc-select__control--is-focused {
+    border-color: orange;
+  }
+
+  .sc-select__control--is-disabled {
+    opacity: 0.5;
+  }
+
+  .sc-select__placeholder {
+    opacity: 0.5;
+    white-space: nowrap;
+  }
+
+  .sc-select__single-value,
+  .sc-select__option {
+    white-space: nowrap;
+  }
+
+  .sc-select__dropdown-indicator {
+    opacity: 0.6;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .sc-select__menu {
     z-index: 10;
-    top: calc(100% + 2px);
-    left: 0;
+    width: max-content;
     min-width: 100%;
-    max-height: 320px;
-    overflow-y: auto;
+    max-width: calc(100vw - 20px);
+    margin: 2px 0;
     background: #202525;
     border: 1px solid $sc-line;
-    border-radius: 4px;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  }
 
-    button {
-      display: block;
+  .sc-select__menu-list {
+    scrollbar-width: thin;
+  }
+
+  .sc-select__menu-notice {
+    padding: 8px 10px;
+    opacity: 0.7;
+  }
+
+  // same colors as the selects of the other pages
+  .sc-select__option {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: $sc-control-height;
+    padding: 3px 10px;
+    cursor: pointer;
+  }
+
+  .sc-select__option--is-focused {
+    background: #40839b55;
+  }
+
+  .sc-select__option--is-selected {
+    background: #40839b99;
+  }
+
+  // the fields are as wide as the page there, long names wrap
+  @media (max-width: 500px) {
+    .sc-field .sc-select__menu {
       width: 100%;
-      text-align: left;
-      white-space: nowrap;
-      padding: 6px 10px;
-      background: none;
-      border: none;
-      color: inherit;
-      font: inherit;
-      font-size: 13px;
-      cursor: pointer;
+    }
 
-      &:hover {
-        background: rgba(255, 255, 255, 0.1);
-      }
+    .sc-field .sc-select__option {
+      white-space: normal;
     }
   }
 
@@ -228,68 +474,69 @@ $sc-field: rgba(0, 0, 0, 0.3);
 
   // ---------------- statistics ----------------
 
+  // the chosen tab continues into the panel of filters below it
   .sc-tabs {
-    margin-bottom: 4px;
+    --switch-padding: 0px;
 
-    // all of them in one row on a phone
+    display: grid;
+    min-height: 42px;
+    background: none;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+
+    .switch-thumb {
+      background: $sc-field;
+      border: none;
+    }
+
+    .switch-thumb,
+    button {
+      transition: none;
+    }
+
     @media (max-width: 500px) {
-      flex-wrap: nowrap;
+      font-size: 14px;
 
       button {
-        min-width: 0;
-        padding: 7px 2px;
-        font-size: 14px;
+        padding: 0;
       }
     }
   }
 
   // the bosses of a cycle side by side
-  .sc-boss-picker {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  .sc-boss-switch {
+    display: grid;
 
     button {
-      display: flex;
-      align-items: center;
       gap: 8px;
-      flex: 1 1 180px;
-      min-width: 0;
-      min-height: 46px;
-      padding: 4px 12px 4px 6px;
-      background: $sc-field;
-      color: inherit;
-      border: 1px solid $sc-line;
-      font: inherit;
-      font-size: 13px;
+      min-height: 32px;
+      padding: 0 8px;
       text-align: left;
-      cursor: pointer;
+    }
 
-      &.is-all {
-        flex: 0 1 110px;
-        justify-content: center;
-        padding: 4px 12px;
+    img {
+      flex-shrink: 0;
+      width: 25px;
+      height: 25px;
+      object-fit: contain;
+    }
+
+    // one below another, the highlight slides up and down
+    @media (max-width: 500px) {
+      grid-auto-flow: row;
+      grid-auto-rows: 1fr;
+
+      button {
+        justify-content: flex-start;
       }
 
-      &:hover {
-        background: rgba(0, 0, 0, 0.5);
-      }
-
-      &.active {
-        background: rgba(112, 129, 129, 0.55);
-        border-color: rgba(255, 165, 0, 0.6);
-      }
-
-      img {
-        width: 36px;
-        height: 36px;
-        object-fit: contain;
+      .switch-thumb {
+        width: calc(100% - 2 * var(--switch-padding));
+        height: calc((100% - 2 * var(--switch-padding)) / var(--count));
+        transform: translateY(calc(var(--index) * 100%));
       }
     }
-  }
-
-  .sc-rates {
-    margin: 0;
   }
 
   .sc-stats {
@@ -370,62 +617,25 @@ $sc-field: rgba(0, 0, 0, 0.3);
     vertical-align: middle;
   }
 
+  // the chips and the chart
+  .sc-chart-panel {
+    margin-bottom: 16px;
+    padding: 12px;
+    background: $sc-field;
+  }
+
   // what the chart shows, and the colors of its lines
   .sc-series {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    margin-bottom: 10px;
-
-    input {
-      background: $sc-field;
-      color: inherit;
-      border: 1px solid $sc-line;
-      border-radius: 4px;
-      padding: 7px 8px;
-      font: inherit;
-      font-size: 13px;
-    }
-  }
-
-  .sc-series-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 2px 4px 2px 10px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid $sc-line;
-    border-radius: 999px;
-    font-size: 13px;
-
-    > i {
-      width: 14px;
-      height: 3px;
-      border-radius: 2px;
-    }
-
-    button {
-      display: grid;
-      place-items: center;
-      width: 24px;
-      height: 24px;
-      border: none;
-      border-radius: 50%;
-      background: none;
-      color: inherit;
-      cursor: pointer;
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.15);
-      }
-    }
+    margin-bottom: 22px;
   }
 
   .sc-chart {
     position: relative;
     height: 300px;
-    margin-bottom: 16px;
   }
 
   .sc-trends-table {
@@ -620,6 +830,23 @@ $sc-field: rgba(0, 0, 0, 0.3);
     .sh-difficulty {
       width: 20px;
       height: 20px;
+    }
+
+    small {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+  }
+
+  .sc-team-bosses {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     small {

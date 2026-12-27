@@ -9,6 +9,7 @@ import { HoyolabProfile } from "./ProfileTypes/HoyolabProfile";
 import { StygianProfile } from "./ProfileTypes/StygianProfile";
 import axios from "axios";
 import { cssJoin } from "../../utils/helpers";
+import { useCanSeeStygian } from "../../context/SessionData/useCanSeeStygian";
 import { useParams } from "react-router-dom";
 
 type TitleAndDescription = {
@@ -29,7 +30,7 @@ type ProfilePageProps = {
 };
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ profileType }) => {
-  const [relevantProfiles, setRelevantProfiles] = useState<any[]>([]);
+  const [allRelevantProfiles, setRelevantProfiles] = useState<any[]>([]);
   const [isFetchingProfiles, setIsFetchingProfiles] = useState(false);
   const [responseData, setResponseData] = useState<ResponseData>({
     account: null,
@@ -43,6 +44,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profileType }) => {
 
   const { uid } = useParams();
   const { hoverElement } = useContext(HoverElementContext);
+  const canSeeStygian = useCanSeeStygian();
+
+  const relevantProfiles = useMemo(
+    () => allRelevantProfiles.filter((profile) => canSeeStygian || !profile?.isStygian),
+    [allRelevantProfiles, canSeeStygian],
+  );
 
   const isStygian = profileType === "stygian";
   const isHoyolab = !isStygian && !!uid?.startsWith("!");

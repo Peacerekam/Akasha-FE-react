@@ -16,12 +16,12 @@ import { AdProviderContext } from "../../context/AdProvider/AdProviderContext";
 import AkashaLogo from "../../assets/images/favicon.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { HamburgerMenu } from "./HamburgerMenu";
-import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { LogInModal } from "./LogInModal";
 import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
 import { Spinner } from "../Spinner";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { useCanSeeStygian } from "../../context/SessionData/useCanSeeStygian";
 
 // import LootbarLogo from "../../assets/images/lootbar.png";
 
@@ -32,11 +32,13 @@ export type NavElement = {
   external?: boolean;
   onClick?: (event: React.MouseEvent<HTMLElement, MouseEvent>) => void;
   hideName?: boolean;
+  badge?: string;
 };
 
 export const Navbar: React.FC = () => {
   const { screenWidth } = useContext(AdProviderContext);
   const { profileObject, isAuthenticated, isFetching } = useContext(SessionDataContext);
+  const canSeeStygian = useCanSeeStygian();
 
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showHamburger, setShowHamburger] = useState(false);
@@ -128,11 +130,12 @@ export const Navbar: React.FC = () => {
         name: "Leaderboards",
         path: "/leaderboards",
       },
-      ...(!IS_PRODUCTION
+      ...(canSeeStygian
         ? [
             {
               name: translate("Stygian Onslaught"),
               path: "/stygian",
+              badge: "WIP",
             },
           ]
         : []),
@@ -195,7 +198,7 @@ export const Navbar: React.FC = () => {
             path: "",
           },
     ],
-    [profileObject, isAuthenticated, isFetching, translate],
+    [profileObject, isAuthenticated, isFetching, translate, canSeeStygian],
   );
 
   const displayNavElement = (nav: NavElement, i: number) => {
@@ -218,6 +221,7 @@ export const Navbar: React.FC = () => {
         }}
       >
         {nav.icon ? <>{nav.icon}</> : ""} {nav.hideName ? "" : nav.name}
+        {nav.badge && <span className="nav-badge">{nav.badge}</span>}
       </a>
     );
   };
@@ -295,7 +299,7 @@ export const Navbar: React.FC = () => {
     </>
   );
 
-  const isTablet = screenWidth < 1110;
+  const isTablet = screenWidth < 1130;
 
   const classNames = cssJoin([
     "navbar",

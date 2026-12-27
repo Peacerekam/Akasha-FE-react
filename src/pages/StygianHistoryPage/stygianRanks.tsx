@@ -20,6 +20,7 @@ import React, {
 } from "react";
 import { StygianBattle, StygianCharacter } from "./types";
 
+import { SegmentedSwitch } from "../../components/SegmentedSwitch";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
 import axios from "axios";
 import { cssJoin, optsHeadersSessionID } from "../../utils/helpers";
@@ -319,18 +320,18 @@ export const RankModeToggle: React.FC = () => {
   const { translate } = useStygianTranslate();
 
   return (
-    <div className="sh-chips sh-rank-toggle">
+    <div className="sh-rank-toggle">
       Build top % ranks:
-      {RANK_MODES.map((option) => (
-        <button
-          key={option.mode}
-          className={cssJoin([option.mode === mode ? "active" : ""])}
-          title={translate(option.title)}
-          onClick={() => setRankMode(option.mode)}
-        >
-          {translate(option.label)}
-        </button>
-      ))}
+      <SegmentedSwitch
+        label="Build top % ranks"
+        options={RANK_MODES.map((option) => ({
+          value: option.mode,
+          label: translate(option.label),
+          title: translate(option.title),
+        }))}
+        value={mode}
+        onChange={setRankMode}
+      />
     </div>
   );
 };

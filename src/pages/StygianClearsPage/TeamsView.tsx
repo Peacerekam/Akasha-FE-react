@@ -11,10 +11,13 @@ import { RateBar, RelativeTime, SortHeader, StatsNote, StatsState, Times } from 
 import React, { useState } from "react";
 import { TeamStats, TeamsResponse } from "./statsTypes";
 
+import { BossIcon } from "../StygianHistoryPage/StygianHistoryParts";
 import { Link } from "react-router-dom";
 import { useStygianStats } from "./useStygianStats";
+import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 const PAGE_SIZE = 20;
+const MAX_BOSS_ICONS = 3; // the others are in the title of "+2"
 
 // less is better: these start from the lowest
 const ASCENDING = ["bestTime", "relativeTime", "cost", "limitedCost"];
@@ -28,19 +31,42 @@ const toTeammate = (character: TeamStats["characters"][number]): CalculationTeam
   },
 });
 
+const TeamBosses: React.FC<{ bosses: TeamStats["bosses"] }> = ({ bosses }) => {
+  const { translate } = useStygianTranslate();
+  const titleOf = ({ name, clears }: TeamStats["bosses"][number]) =>
+    `${translate(name)}: ${plural(clears, "clear")}`;
+  const rest = bosses.slice(MAX_BOSS_ICONS);
+
+  return (
+    <span className="sc-team-bosses">
+      {bosses.slice(0, MAX_BOSS_ICONS).map((boss) => (
+        <span key={boss.bossId} title={titleOf(boss)}>
+          <BossIcon boss={boss} className="table-icon" />
+          {boss.clears}
+        </span>
+      ))}
+      {!!rest.length && <small title={rest.map(titleOf).join("\n")}>+{rest.length}</small>}
+    </span>
+  );
+};
+
 type TeamsViewProps = {
-  filters: StatsFilters & { bossId: string };
+  filters: StatsFilters;
   latestCycleId?: number;
 };
 
 export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) => {
   const { rate } = filters;
+  const isSingleBoss = !!filters.bossId;
   const [sort, setSort] = useState({ field: "rate", order: -1 });
-  // the rate column follows the shown rate, the most clears are the highest appearance rate
-  const sortField = sort.field === "rate" ? (rate === "use" ? "useRate" : "clears") : sort.field;
+  // times of different bosses can't be compared, their column is only there for a single one
+  const sortedBy = sort.field === "bestTime" && !isSingleBoss ? { field: "rate", order: -1 } : sort;
+  // the rate column follows the shown rate, the most runs are the highest appearance rate
+  const sortField =
+    sortedBy.field === "rate" ? (rate === "use" ? "useRate" : "runs") : sortedBy.field;
 
   // other filters or another sort start over from the first page
-  const query = { ...statsFiltersToApiParams(filters), sort: sortField, order: sort.order };
+  const query = { ...statsFiltersToApiParams(filters), sort: sortField, order: sortedBy.order };
   const queryKey = JSON.stringify(query);
   const [paging, setPaging] = useState({ queryKey, page: 1 });
   const page = paging.queryKey === queryKey ? paging.page : 1;
@@ -59,7 +85,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
   const onSort = (field: string) =>
     setSort({
       field,
-      order: field === sort.field ? -sort.order : ASCENDING.includes(field) ? 1 : -1,
+      order: field === sortedBy.field ? -sortedBy.order : ASCENDING.includes(field) ? 1 : -1,
     });
 
   return (
@@ -79,32 +105,36 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
                   <tr>
                     <th className="sc-index">#</th>
                     <th>Team</th>
-                    <SortHeader field="rate" sort={sort} onSort={onSort}>
+                    <SortHeader field="rate" sort={sortedBy} onSort={onSort}>
                       {RATE_LABELS[rate]}
                     </SortHeader>
                     <th>Clears</th>
-                    <SortHeader
-                      field="bestTime"
-                      sort={sort}
-                      onSort={onSort}
-                      title="Median and best time, sorted by the best"
-                    >
-                      Time
-                    </SortHeader>
+                    {isSingleBoss ? (
+                      <SortHeader
+                        field="bestTime"
+                        sort={sortedBy}
+                        onSort={onSort}
+                        title="Median and best time, sorted by the best"
+                      >
+                        Time
+                      </SortHeader>
+                    ) : (
+                      <th title="Clears of each boss">Bosses</th>
+                    )}
                     <SortHeader
                       field="relativeTime"
-                      sort={sort}
+                      sort={sortedBy}
                       onSort={onSort}
                       title="Clear time compared to the median of the same fight (cycle, boss and difficulty)"
                     >
                       Vs. median
                     </SortHeader>
-                    <SortHeader field="cost" sort={sort} onSort={onSort} title="Median cost">
+                    <SortHeader field="cost" sort={sortedBy} onSort={onSort} title="Median cost">
                       Cost
                     </SortHeader>
                     <SortHeader
                       field="limitedCost"
-                      sort={sort}
+                      sort={sortedBy}
                       onSort={onSort}
                       title="Median cost of limited 5-stars only"
                     >
@@ -128,7 +158,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
                           title={
                             rate === "use"
                               ? `Owners of the whole team had ${plural(team.ownerRuns, "run")}`
-                              : `Used in ${team.clears} of ${plural(response.sample.runs, "run")}`
+                              : `Used in ${team.runs} of ${plural(response.sample.runs, "run")}`
                           }
                         />
                       </td>
@@ -147,7 +177,11 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
                         </Link>
                       </td>
                       <td>
-                        <Times times={team.times} showBest />
+                        {isSingleBoss ? (
+                          <Times times={team.times} showBest />
+                        ) : (
+                          <TeamBosses bosses={team.bosses} />
+                        )}
                       </td>
                       <td>
                         <RelativeTime value={team.relativeTime} clears={team.clears} />

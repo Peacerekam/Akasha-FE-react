@@ -23,8 +23,15 @@
 
     // toggle groups ("Top % ranks", "Rank by", "Difficulties", ...) show
     // only their selected options
-    .sh-chips button:not(.active) {
+    .sh-chips button:not(.active),
+    .segmented-switch button:not(.active) {
       display: none;
+    }
+
+    // its place depends on the hidden options
+    .segmented-switch .switch-thumb {
+      width: calc(100% - 2 * var(--switch-padding));
+      transform: none;
     }
 
     // the badges on the tiles already show that this one is on

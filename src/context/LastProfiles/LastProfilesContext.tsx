@@ -7,6 +7,7 @@ import {
 } from "../../utils/profileTabs";
 
 import { SettingsContext } from "../SettingsProvider/SettingsProvider";
+import { useCanSeeStygian } from "../SessionData/useCanSeeStygian";
 
 export type NicknameUidPair = {
   uid: string;
@@ -42,16 +43,18 @@ const LastProfilesContextProvider: React.FC<{ children: any }> = ({ children }) 
   const [lastProfiles, setLastProfiles] = useState<NicknameUidPair[]>([]);
 
   const { tabLimit } = useContext(SettingsContext);
+  const canSeeStygian = useCanSeeStygian();
   // for calls from requests that started before the setting was loaded or changed
   const tabLimitRef = useRef(tabLimit);
   tabLimitRef.current = tabLimit;
 
   // lowering the limit only hides tabs, so raising it back shows them again. They
-  // are dropped once a tab is added or pinned; pinned ones are never dropped
-  const shownProfiles = useMemo(
-    () => trimProfileTabs(lastProfiles, tabLimit).slice(0, tabLimit),
-    [lastProfiles, tabLimit],
-  );
+  // are dropped once a tab is added or pinned; pinned ones are never dropped.
+  // Stygian tabs saved earlier (e.g. by a former patron) are only hidden too
+  const shownProfiles = useMemo(() => {
+    const allowed = lastProfiles.filter((tab) => canSeeStygian || !tab.isStygian);
+    return trimProfileTabs(allowed, tabLimit).slice(0, tabLimit);
+  }, [lastProfiles, tabLimit, canSeeStygian]);
 
   const lsKey = "navbarTabs";
 

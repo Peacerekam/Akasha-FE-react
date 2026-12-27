@@ -32,12 +32,12 @@ import DomainBackground from "../../assets/images/Grand_Narukami_Shrine_Concept_
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FriendshipIcon from "../../assets/icons/Item_Companionship_EXP.png";
 import { HoverElementContext } from "../../context/HoverElement/HoverElementContext";
-import { IS_PRODUCTION } from "../../utils/maybeEnv";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
 import { TableColumn } from "../../types/TableColumn";
 import { TitleContext } from "../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import debounce from "lodash/debounce";
+import { useCanSeeStygian } from "../../context/SessionData/useCanSeeStygian";
 
 export const StygianLbPage: React.FC = () => {
   // state
@@ -50,6 +50,7 @@ export const StygianLbPage: React.FC = () => {
   const { lastProfiles } = useContext(LastProfilesContext);
   const { hoverElement } = useContext(HoverElementContext);
   const { translate, language } = useContext(TranslationContext);
+  const canSeeStygian = useCanSeeStygian();
 
   // hooks
   const navigate = useNavigate();
@@ -270,7 +271,7 @@ export const StygianLbPage: React.FC = () => {
           return (
             <span className="stygian-lb-score-cell">
               <StygianRankText row={profile} useReplaceRowDataOnHover />
-              {row.hasDetails && (
+              {canSeeStygian && row.hasDetails && (
                 <FontAwesomeIcon
                   className="stygian-lb-details-icon"
                   icon={faScroll}
@@ -282,7 +283,7 @@ export const StygianLbPage: React.FC = () => {
         },
       },
     ],
-    [translate, language, apiVer],
+    [translate, language, apiVer, canSeeStygian],
   );
 
   const uidsQuery = useMemo(
@@ -446,7 +447,7 @@ export const StygianLbPage: React.FC = () => {
                 }}
                 columns={STYGIAN_COLUMNS}
                 defaultSort={"stygianScore"}
-                expandableRows={!IS_PRODUCTION}
+                expandableRows={canSeeStygian}
                 ignoreEmptyUidsArray
                 alwaysShowIndexColumn
                 // hidePagination
@@ -463,7 +464,7 @@ export const StygianLbPage: React.FC = () => {
                 filtersURL={FETCH_STYGIANLB_FILTERS_URL}
                 columns={STYGIAN_COLUMNS}
                 defaultSort={"stygianScore"}
-                expandableRows={!IS_PRODUCTION}
+                expandableRows={canSeeStygian}
                 projectParamsToPath
                 alwaysShowIndexColumn
               />

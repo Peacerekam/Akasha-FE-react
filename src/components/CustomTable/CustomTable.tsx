@@ -901,6 +901,7 @@ export const CustomTable: React.FC<CustomTableProps> = ({
     columns.length,
     hideIndexColumn,
     translate,
+    expandableRows,
   ]);
 
   const noDataRow = useMemo(

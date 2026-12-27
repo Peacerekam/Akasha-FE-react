@@ -81,6 +81,7 @@ import { TitleContext } from "../../../context/TitleProvider/TitleProviderContex
 import { TranslationContext } from "../../../context/TranslationProvider/TranslationProviderContext";
 import { fixCritValue } from "../../../utils/substats";
 import { getSessionIdFromCookie } from "../../../utils/helpers";
+import { useCanSeeStygian } from "../../../context/SessionData/useCanSeeStygian";
 import { useStygianUpload } from "../../StygianHistoryPage/useStygianUpload";
 
 const ProfileCharts = lazy(async () => ({
@@ -135,6 +136,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   const { showcaseState, profileBuildsSort } = useContext(SettingsContext);
   const { disableAdsForThisPage, adProvider } = useContext(AdProviderContext);
   const { addTab, removeTab, lastProfiles } = useContext(LastProfilesContext);
+  const canSeeStygian = useCanSeeStygian();
   const { setTitle } = useContext(TitleContext);
   const { translate } = useContext(TranslationContext);
   const { isAuthenticated, isBound, fetchSessionData, boundAccounts, profileObject } =
@@ -238,6 +240,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
   // shortcut to the upload of /stygian/u/:uid, until the first runs are there.
   // Exports belong to an in-game UID, so not for Enka and combined profiles
   const showStygianUploadBtn =
+    canSeeStygian &&
     isAccountOwner &&
     /^\d+$/.test(uid || "") &&
     // the list can still be of the previous profile
