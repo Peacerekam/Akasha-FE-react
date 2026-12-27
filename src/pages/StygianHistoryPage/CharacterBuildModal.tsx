@@ -11,6 +11,7 @@ import {
   getRelativeCoords,
   getSessionIdFromCookie,
   isPercent,
+  optsHeadersSessionID,
 } from "../../utils/helpers";
 import React, { useCallback, useEffect, useState } from "react";
 import { CardFrame, UsedBuildCard } from "./UsedBuildCard";
@@ -86,6 +87,7 @@ const useBattleCharacter = <T,>(
     axios
       .get(`/api/stygianHistory/${type}/${encodeURIComponent(battleId)}/${avatarId}`, {
         signal: controller.signal,
+        ...optsHeadersSessionID(), // hidden histories are only for their owner
       })
       .then((response) => setResult({ key, data: response.data?.data ?? null }))
       .catch(() => {

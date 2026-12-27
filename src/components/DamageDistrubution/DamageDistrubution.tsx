@@ -1,7 +1,7 @@
 import "./style.scss";
 
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { cssJoin, toEnkaUrl } from "../../utils/helpers";
+import { cssJoin, optsHeadersSessionID, toEnkaUrl } from "../../utils/helpers";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ReactSelect from "react-select";
@@ -138,7 +138,7 @@ export const DamageDistrubution: React.FC<DamageDistrubutionProps> = ({
     const _uid = encodeURIComponent(row.uid);
     const _md5 = encodeURIComponent(row.md5);
     const dmgDistributionURL = `/api/damageDistribution/${variantlessId}/${_uid}/${_md5}`;
-    const { data } = await axios.get(dataURL || dmgDistributionURL);
+    const { data } = await axios.get(dataURL || dmgDistributionURL, optsHeadersSessionID());
 
     setAllDamageData(data.data);
 

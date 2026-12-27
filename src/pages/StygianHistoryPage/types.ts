@@ -119,6 +119,7 @@ export type StygianRun = {
 
 export type StygianPlayerData = {
   uid: number;
+  isHidden: boolean; // only the owner gets the data then
   solo: StygianRun[];
   coop: StygianRun[];
   // character key -> game version it came out in ("6.7"), for every character of

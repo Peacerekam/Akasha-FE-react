@@ -33,8 +33,9 @@ import {
   cssJoin,
   getRelativeCoords,
   getSessionIdFromCookie,
+  optsHeadersSessionID,
 } from "../../../utils/helpers";
-import { faShareNodes, faUpload } from "@fortawesome/free-solid-svg-icons";
+import { faEye, faEyeSlash, faShareNodes, faUpload } from "@fortawesome/free-solid-svg-icons";
 import { useParams, useSearchParams } from "react-router-dom";
 
 import { CharacterBuildModal } from "../../StygianHistoryPage/CharacterBuildModal";
@@ -98,6 +99,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const [lastUploadedAt, setLastUploadedAt] = useState<number>();
 
   const [share, setShare] = useState<ShareState>();
+  const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
 
   const shareTarget = useRef<HTMLDivElement>(null);
 
@@ -145,7 +147,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const { addTab, setStygianMedal, lastProfiles } = useContext(LastProfilesContext);
   const { setTitle } = useContext(TitleContext);
   const { translate } = useContext(TranslationContext);
-  const { isBound } = useContext(SessionDataContext);
+  const { isBound, profileObject } = useContext(SessionDataContext);
 
   const isOwner = isBound(uid);
 
@@ -156,7 +158,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
 
     try {
       const url = `/api/stygianHistory/player/${encodeURIComponent(uid)}`;
-      const response = await axios.get(url);
+      const response = await axios.get(url, optsHeadersSessionID());
       const { data, error } = response.data;
       if (error) setError(error);
       setPlayerData(data);
@@ -322,7 +324,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   const refreshPlayerData = async () => {
     if (!uid) return;
     const url = `/api/stygianHistory/player/${encodeURIComponent(uid)}`;
-    const { data, error } = (await axios.get(url)).data;
+    const { data, error } = (await axios.get(url, optsHeadersSessionID())).data;
     if (error || !data) throw new Error(error || "No data");
     if (shownUid.current !== uid) return;
     setError(undefined);
@@ -350,6 +352,21 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     setShare(undefined);
     closeUploadModal();
   }, [uid, tabParam, seasonParam]);
+
+  const toggleVisibility = async () => {
+    if (!uid) return;
+    setIsTogglingVisibility(true);
+    try {
+      const url = `/api/stygianHistory/toggleVisibility/${encodeURIComponent(uid)}`;
+      const { data } = (await axios.post(url, null, optsHeadersSessionID())).data;
+      if (data && shownUid.current === uid) {
+        setPlayerData((prev) => prev && { ...prev, isHidden: data.isHidden });
+      }
+    } catch (err) {
+      console.log(err); // the icon keeps showing the old state
+    }
+    setIsTogglingVisibility(false);
+  };
 
   const handleShare = async (event: React.MouseEvent<HTMLElement>) => {
     const node = shareTarget.current;
@@ -384,8 +401,13 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
 
   const isRenderingShare = !!share && !share.blob && !share.error;
 
+  const isHidden = !!playerData?.isHidden;
+  const visibilityLabel = isHidden
+    ? "Hidden: only you can see this page. Click to make it public"
+    : "Public: click to hide your Stygian history from others";
+
   // same floating icon buttons as the top right of /profile/:uid
-  // (last upload and share for everyone, the upload button for the owner only)
+  // (last upload and share for everyone, upload and visibility for the owner only)
   const floatingButtons = (
     <div className="floating-profile-buttons-wrapper">
       <div className="floating-profile-buttons">
@@ -399,6 +421,21 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
             onClick={openUploadModal}
           >
             <FontAwesomeIcon icon={faUpload} size="1x" />
+          </button>
+        )}
+        {isOwner && playerData && (
+          <button
+            type="button"
+            title={visibilityLabel}
+            aria-label={visibilityLabel}
+            className={cssJoin([
+              "floating-button",
+              isTogglingVisibility || profileObject.disableDbUpdates ? "disable-btn" : "",
+            ])}
+            disabled={isTogglingVisibility || !!profileObject.disableDbUpdates}
+            onClick={toggleVisibility}
+          >
+            <FontAwesomeIcon icon={isHidden ? faEyeSlash : faEye} size="1x" fixedWidth />
           </button>
         )}
         {hasRecords && (

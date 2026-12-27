@@ -1,7 +1,7 @@
 import "./style.scss";
 
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { cssJoin, toEnkaUrl } from "../../utils/helpers";
+import { cssJoin, optsHeadersSessionID, toEnkaUrl } from "../../utils/helpers";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ReactSelect from "react-select";
@@ -66,7 +66,7 @@ export const SubstatPriorityTable: React.FC<SubstatPriorityTableProps> = ({
     const _uid = encodeURIComponent(row.uid);
     const _md5 = encodeURIComponent(row.md5);
     const calcDetailsURL = `/api/substatPriority/${_uid}/${_md5}`;
-    const { data } = await axios.get(dataURL || calcDetailsURL);
+    const { data } = await axios.get(dataURL || calcDetailsURL, optsHeadersSessionID());
     setPriorityData(data.data);
 
     // @TODO: in the future make it fetch only the data for currently selected calculationId

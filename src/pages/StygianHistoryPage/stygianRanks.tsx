@@ -162,6 +162,7 @@ const fetchBattleRanks = async (
 ): Promise<BattleRanks> => {
   const response = await axios.get(`/api/stygianHistory/ranks/${encodeURIComponent(`${uid}`)}`, {
     signal,
+    ...optsHeadersSessionID(),
   });
   return response.data.data || {};
 };
