@@ -476,30 +476,39 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
 
   // the chosen tab continues into the panel of filters below it
   .sc-tabs {
-    --switch-padding: 0px;
-
-    display: grid;
-    min-height: 42px;
-    background: none;
-    border: none;
+    display: flex;
     font-size: 16px;
     font-weight: 600;
 
-    .switch-thumb {
-      background: $sc-field;
-      border: none;
-    }
-
-    .switch-thumb,
-    button {
-      transition: none;
-    }
-
     @media (max-width: 500px) {
       font-size: 14px;
+    }
 
-      button {
-        padding: 0;
+    a {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-width: 0;
+      height: 42px;
+      border-top: 2px solid transparent;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+
+      &:hover {
+        color: white;
+      }
+
+      &.active {
+        background: $sc-field;
+        border-color: orange;
+        color: orange;
+      }
+
+      &:focus-visible {
+        outline: 2px solid orange;
+        outline-offset: -2px;
       }
     }
   }
@@ -580,6 +589,15 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
 
     .team-display {
       justify-content: flex-start;
+    }
+
+    .sc-boss-column {
+      .header-wrapper {
+        img {
+          width: 20px;
+          height: 20px;
+        }
+      }
     }
 
     .sc-boss-column .header-wrapper {

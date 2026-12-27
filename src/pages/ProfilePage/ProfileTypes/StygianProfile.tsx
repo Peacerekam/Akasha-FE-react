@@ -36,7 +36,7 @@ import {
   optsHeadersSessionID,
 } from "../../../utils/helpers";
 import { faEye, faEyeSlash, faShareNodes, faUpload } from "@fortawesome/free-solid-svg-icons";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 
 import { CharacterBuildModal } from "../../StygianHistoryPage/CharacterBuildModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -67,6 +67,22 @@ const TABS: { tab: Tab; label: string }[] = [
 ];
 
 const isTab = (value: string | null): value is Tab => TABS.some(({ tab }) => tab === value);
+
+type View = { tab?: Tab; season?: number | null };
+
+// the URL's parameters with another tab and/or season
+const withView = (search: URLSearchParams, next: View) => {
+  const params = new URLSearchParams(search);
+  if (next.tab !== undefined) {
+    if (next.tab === "solo") params.delete("tab");
+    else params.set("tab", next.tab);
+  }
+  if (next.season !== undefined) {
+    if (next.season === null) params.delete("season");
+    else params.set("season", String(next.season));
+  }
+  return params;
+};
 
 // the backend keeps the ranks of a player's battles for 2 minutes, so after an
 // upload they can be of the runs before it for that long
@@ -118,6 +134,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   }, [uid]);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const tabParam = searchParams.get("tab");
   const requestedTab: Tab = isTab(tabParam) ? tabParam : "solo";
 
@@ -128,19 +145,8 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
   // same tick would overwrite each other. Each update is a new history entry,
   // so the browser's back button returns to the previous tab/season
   const updateView = useCallback(
-    (next: { tab?: Tab; season?: number | null }) => {
-      setSearchParams((prev) => {
-        const params = new URLSearchParams(prev);
-        if (next.tab !== undefined) {
-          if (next.tab === "solo") params.delete("tab");
-          else params.set("tab", next.tab);
-        }
-        if (next.season !== undefined) {
-          if (next.season === null) params.delete("season");
-          else params.set("season", String(next.season));
-        }
-        return params;
-      });
+    (next: View) => {
+      setSearchParams((prev) => withView(prev, next));
     },
     [setSearchParams],
   );
@@ -308,10 +314,11 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     listedRuns.findIndex((run) => String(run.scheduleId) === seasonParam),
   );
 
-  // clicks that wouldn't change the view add no history entry
-  const selectTab = (next: Tab) => {
-    if (next === tab && selectedIndex === 0) return;
-    updateView({ tab: next, season: null });
+  // the newest season of a tab. A link that wouldn't change the view keeps the
+  // URL as it is, so clicking it adds no history entry
+  const getTabSearch = (next: Tab) => {
+    if (next === tab && selectedIndex === 0) return location.search;
+    return withView(searchParams, { tab: next, season: null }).toString();
   };
 
   const selectRun = (index: number) => {
@@ -563,17 +570,18 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
               {/* {uploadStatusMessage} */}
               <header className="sh-header">
                 {hasRecords && (
-                  <div className="sh-tabs">
+                  <nav className="sh-tabs">
                     {visibleTabs.map(({ tab: t, label }) => (
-                      <button
+                      <Link
                         key={t}
                         className={cssJoin([t === tab ? "active" : ""])}
-                        onClick={() => selectTab(t)}
+                        aria-current={t === tab ? "page" : undefined}
+                        to={{ search: getTabSearch(t) }}
                       >
                         {label}
-                      </button>
+                      </Link>
                     ))}
-                  </div>
+                  </nav>
                 )}
               </header>
               <div ref={shareTarget}>

@@ -152,8 +152,11 @@ $sh-bright: #5f97a5;
 
   .sh-tabs {
     width: 100%;
-    button {
+    a {
       flex: 1;
+      box-sizing: border-box;
+      text-align: center;
+      text-decoration: none;
       text-wrap: nowrap;
       min-width: 100px;
       border-radius: 0px !important;
@@ -170,11 +173,15 @@ $sh-bright: #5f97a5;
           rgba(255, 165, 0, 0.6) 0 0 0 1px,
           rgba(0, 0, 0, 0.24) 0px 3px 8px;
 
-        @at-root .patreon-profile .sh-tabs button.active {
+        @at-root .patreon-profile .sh-tabs a.active {
           box-shadow:
             rgba(0, 255, 255, 0.6) 0 0 0 1px,
             rgba(0, 0, 0, 0.24) 0px 3px 8px;
         }
+      }
+
+      &:focus-visible {
+        outline: 2px solid orange;
       }
     }
   }
@@ -186,6 +193,7 @@ $sh-bright: #5f97a5;
     flex-wrap: wrap;
     align-items: center;
 
+    a,
     button {
       background: rgba(255, 255, 255, 0.08);
       color: $sh-ink;

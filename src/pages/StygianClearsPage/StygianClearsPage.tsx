@@ -18,7 +18,6 @@ import { CharactersView } from "./CharactersView";
 import { ClearsView } from "./ClearsView";
 // import DomainBackground from "../../assets/images/stygian_bg_1.png";
 import DomainBackground from "../../assets/images/Grand_Narukami_Shrine_Concept_Art.webp";
-import { SegmentedSwitch } from "../../components/SegmentedSwitch";
 import { StatsFiltersBar } from "./StatsFiltersBar";
 import { StygianBossesData } from "../StygianHistoryPage/types";
 import { TeamsView } from "./TeamsView";
@@ -26,8 +25,9 @@ import { TitleContext } from "../../context/TitleProvider/TitleProviderContext";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import { TrendsView } from "./TrendsView";
 import { UploadHint } from "./UploadHint";
+import { cssJoin } from "../../utils/helpers";
 import { fetchStygianBosses } from "../StygianHistoryPage/stygianHistoryUtils";
-import { useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 const StatsTab: React.FC<{ tab: StygianTab; bosses: StygianBossesData }> = ({ tab, bosses }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -56,7 +56,8 @@ const StatsTab: React.FC<{ tab: StygianTab; bosses: StygianBossesData }> = ({ ta
 export const StygianClearsPage: React.FC = () => {
   const [bosses, setBosses] = useState<StygianBossesData>();
   const [hasBossesError, setHasBossesError] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
   const { setTitle } = useContext(TitleContext);
   const { translate } = useContext(TranslationContext);
   const tab = parseTab(searchParams);
@@ -104,13 +105,23 @@ export const StygianClearsPage: React.FC = () => {
         </div>
 
         <div className="relative sh-inner">
-          <SegmentedSwitch
-            className="sc-tabs"
-            label="Tabs"
-            options={STYGIAN_TABS}
-            value={tab}
-            onChange={(next) => setSearchParams(switchTab(searchParams, tab, next))}
-          />
+          <nav className="sc-tabs">
+            {STYGIAN_TABS.map(({ value, label }) => (
+              <Link
+                key={value}
+                className={cssJoin([value === tab ? "active" : ""])}
+                aria-current={value === tab ? "page" : undefined}
+                to={{
+                  search:
+                    value === tab
+                      ? location.search
+                      : switchTab(searchParams, tab, value).toString(),
+                }}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
           {content}
         </div>
       </div>
