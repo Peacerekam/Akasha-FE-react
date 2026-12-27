@@ -6,7 +6,7 @@ import { cssJoin } from "../../utils/helpers";
 
 type SegmentedSwitchProps<T extends string> = {
   label: string; // for screen readers
-  options: { value: T; label: React.ReactNode; title?: string }[];
+  options: { value: T; label: React.ReactNode; title?: string; disabled?: boolean }[];
   value: T;
   onChange: (value: T) => void;
   className?: string;
@@ -37,6 +37,7 @@ export const SegmentedSwitch = <T extends string>({
           className={cssJoin([option.value === value ? "active" : ""])}
           aria-pressed={option.value === value}
           title={option.title}
+          disabled={option.disabled}
           onClick={() => option.value !== value && onChange(option.value)}
         >
           {option.label}

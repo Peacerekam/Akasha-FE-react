@@ -12,8 +12,18 @@
     padding: 15px;
     // transparent: renderStygianShareImage paints the namecard background
 
+    .sh-runs,
+    .sh-rematches {
+      // compensate for changing header's bottom margin to 10px;
+      margin-top: 15px;
+    }
+
     .sh-share-header {
       display: flex;
+    }
+
+    .sh-difficulty-chips {
+      gap: 12px;
     }
 
     // solo / co-op run list, shown whole (html2canvas clips overflow: auto)
@@ -28,10 +38,53 @@
       display: none;
     }
 
-    // its place depends on the hidden options
-    .segmented-switch .switch-thumb {
-      width: calc(100% - 2 * var(--switch-padding));
-      transform: none;
+    .sh-note {
+      display: none;
+    }
+
+    // they read as captions instead of controls: "label: value" on one strip,
+    // the value in gold
+    .sh-rank-toggle,
+    .sh-chips {
+      width: fit-content;
+      min-height: 32px;
+      box-sizing: border-box;
+      padding: 0 12px;
+      background: rgba(0, 0, 0, 0.18);
+
+      .segmented-switch {
+        margin: 0;
+        background: none;
+        border: none;
+      }
+
+      .segmented-switch button,
+      > button.active {
+        min-width: 0;
+        padding: 0;
+        background: none;
+        border: none;
+        color: #e9d7a6;
+      }
+    }
+
+    .sh-rank-toggle {
+      margin-left: auto;
+    }
+
+    // the highlight of the selected options, and the on/off switches' tracks
+    .segmented-switch .switch-thumb,
+    .sh-chip-thumb,
+    .sh-toggle-track {
+      display: none;
+    }
+
+    // "Include Eminence", apart from the "Rank by" value before it
+    .sh-chips > button.sh-toggle.active {
+      min-height: 0;
+      margin-left: 4px;
+      padding-left: 10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     // the badges on the tiles already show that this one is on
@@ -50,7 +103,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 24px;
+      gap: 6px 10px;
       margin-bottom: 10px;
 
       .sh-chips {
@@ -83,8 +136,9 @@
   // growing their radius, so a circle's rings come out as a flat-sided
   // rounded square. Drawn as borders instead, same sizes as in style.scss
   // (::after inner black ring, ::before outer one). Keyed to
-  // .sh-share-rendering like the Eminence knob below (pseudo-elements are
-  // copied from the live page); looks the same as the box-shadows meanwhile.
+  // .sh-share-rendering, set on the live element during the render:
+  // html2canvas copies pseudo-elements from the live page, before onclone
+  // adds .sh-share-capture. Looks the same as the box-shadows meanwhile.
   .sh-share-rendering .sh-boss {
     box-shadow: none;
 
@@ -125,26 +179,12 @@
     }
   }
 
-  // html2canvas draws a transformed pseudo-element past where it is (the
-  // Eminence switch's knob past the track's end): the knob's on position as
-  // `left` instead of its translateX(12px), no transition so it doesn't move.
-  // Keyed to .sh-share-rendering, set on the live element during the render:
-  // html2canvas copies pseudo-elements from the live page, before onclone
-  // adds .sh-share-capture. The knob stays where it is meanwhile.
-  .sh-share-rendering .sh-tier-options .sh-toggle .sh-toggle-track::after {
-    transition: none;
-  }
-  .sh-share-rendering .sh-tier-options .sh-toggle.active .sh-toggle-track::after {
-    transform: none;
-    left: 14px; // 2px + 12px
-  }
-
   // laid out with GenshinUserCard's own classes (see StygianShareHeader), so
   // it looks like the card on the profile page; only the additions here
   .sh-share-header {
     position: relative;
     overflow: hidden;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
 
     // behind the card, as the page's namecard is behind it on the site
     .sh-share-namecard {

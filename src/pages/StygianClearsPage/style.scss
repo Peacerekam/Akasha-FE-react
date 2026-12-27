@@ -37,13 +37,135 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     }
   }
 
-  // solo/co-op and the ranks toggle, one at each edge
-  .sc-mode-row {
-    justify-content: space-between;
+  // Three equal columns, the same on every tab: fields stay where they are
+  // when switching tabs. The boss filter is a row of its own below them.
+  .sc-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    gap: 10px 8px;
 
-    > .segmented-switch button {
-      min-width: 90px;
+    // selects and costs next to each other, the switches below
+    @media (max-width: 1080px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 24px;
     }
+
+    @media (max-width: 600px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .sc-field,
+  .sc-field-group > label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  // fields below each other, labels and controls each in a line
+  .sc-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 100%;
+
+    .sc-field > :first-child,
+    > label > :first-child,
+    .sh-rank-toggle > :first-child {
+      flex: 0 0 var(--label-width);
+    }
+
+    .sh-rank-toggle {
+      flex-wrap: nowrap;
+    }
+
+    &.sc-selects {
+      --label-width: 60px;
+
+      .sc-select {
+        width: 210px;
+      }
+    }
+
+    &.sc-costs {
+      --label-width: 75px;
+    }
+
+    &.sc-switches {
+      --label-width: 75px;
+
+      .segmented-switch {
+        width: 244px;
+
+        button {
+          padding: 0 4px;
+          white-space: nowrap;
+        }
+      }
+    }
+
+    // stays in place when co-op hides the ranks toggle
+    &.sc-modes {
+      align-self: start;
+    }
+
+    // as wide as their columns, so every row starts and ends in the same place
+    @media (max-width: 1080px) {
+      width: 100%;
+
+      &.sc-selects,
+      &.sc-costs,
+      &.sc-switches {
+        --label-width: 80px;
+      }
+
+      &.sc-selects .sc-select,
+      &.sc-switches .segmented-switch,
+      .sc-cost-input {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+      }
+
+      &.sc-switches {
+        grid-column: 1 / -1;
+      }
+
+      &.sc-modes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 24px;
+      }
+    }
+
+    // a column of labels and one of fields
+    @media (max-width: 600px) {
+      &.sc-selects,
+      &.sc-costs,
+      &.sc-switches {
+        --label-width: 90px;
+      }
+
+      &.sc-modes {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  }
+
+  .sc-cost-input {
+    box-sizing: border-box;
+    width: 64px;
+    height: $sc-control-height;
+    background: $sc-field;
+    color: inherit;
+    border: 1px solid $sc-line;
+    border-radius: 0;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 13px;
   }
 
   .sc-filters-row {
@@ -51,27 +173,6 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     flex-wrap: wrap;
     align-items: center;
     gap: 10px 14px;
-
-    > label,
-    .sc-field {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      max-width: 100%;
-    }
-
-    .sc-cost-input {
-      box-sizing: border-box;
-      height: $sc-control-height;
-      background: $sc-field;
-      color: inherit;
-      border: 1px solid $sc-line;
-      border-radius: 0;
-      padding: 0 8px;
-      font: inherit;
-      font-size: 13px;
-    }
   }
 
   .sc-filters-label {
@@ -204,32 +305,11 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     }
   }
 
-  .sc-cost-input {
-    width: 64px;
-  }
-
-  // a column of labels and one of fields as wide as the page
   @media (max-width: 500px) {
-    .sc-filters-row {
-      > label,
-      > .sc-field {
-        width: 100%;
-      }
-
-      > label > span:first-child,
-      > .sc-field > label {
-        flex: 0 0 90px;
-      }
-
+    .sc-characters-row {
       // the row's gap is wider than the one in a label
       > .sc-filters-label {
         flex: 0 0 82px;
-      }
-
-      > .sc-field > .sc-select,
-      .sc-cost-input {
-        flex: 1;
-        min-width: 0;
       }
 
       // on a row of its own once the chips leave too little room
@@ -241,20 +321,6 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
         width: 100%;
       }
     }
-
-    .sc-mode-row > .segmented-switch {
-      width: 100%;
-    }
-
-    .sc-rates {
-      > span {
-        flex: 0 0 90px;
-      }
-
-      .segmented-switch {
-        flex: 1;
-      }
-    }
   }
 
   // ---------------- selects (react-select, unstyled) ----------------
@@ -262,15 +328,9 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
   .sc-select {
     font-size: 13px;
 
-    // fixed, or they would resize with every choice
-    &.sc-cycle-select {
-      width: 150px;
-    }
-    &.sc-difficulty-select {
-      width: 210px;
-    }
-    &.sc-boss-select {
-      width: 270px;
+    // as tall as the switch it takes the place of (BossFilter)
+    &.sc-boss-select .sc-select__control {
+      min-height: 40px;
     }
     &.sc-character-search {
       width: 190px;
@@ -770,11 +830,6 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
   .sc-pager {
     justify-content: center;
     margin: 12px 0 0;
-
-    button:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
   }
 }
 

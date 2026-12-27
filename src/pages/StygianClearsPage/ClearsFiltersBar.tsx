@@ -10,12 +10,12 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
 import {
   ANY_CONSTELLATION_OPTION,
-  bossOption,
   constellationOption,
   cycleOption,
   difficultyOption,
 } from "./selectOptions";
 
+import { BossFilter } from "./BossFilter";
 import { FilterSelect } from "./FilterSelect";
 import { MiniCharacter } from "../StygianHistoryPage/StygianHistoryParts";
 import { RankModeToggle } from "../StygianHistoryPage/stygianRanks";
@@ -282,29 +282,6 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
     [bosses],
   );
 
-  // bosses of the chosen rotation, by battlefield, or every known boss
-  const bossOptions = useMemo(() => {
-    const all = { value: "", label: "All bosses" };
-    if (!bosses) return [all];
-    const toOption = (id: string, prefix = "") => {
-      const boss = bosses.bosses[id];
-      return bossOption(id, `${prefix}${translate(boss?.name || id)}`, boss);
-    };
-    const stage = scheduleId ? bosses.stages[scheduleId] : undefined;
-    if (stage) {
-      return [
-        all,
-        ...(stage[mode] || []).flatMap((id, i) => (id ? [toOption(id, `${i + 1}. `)] : [])),
-      ];
-    }
-    return [
-      all,
-      ...Object.keys(bosses.bosses)
-        .map((id) => toOption(id))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    ];
-  }, [bosses, scheduleId, mode, translate]);
-
   const setCharacters = (next: CharacterFilter[]) => onChange({ characters: next });
 
   const isDefault =
@@ -318,59 +295,54 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
   return (
     <div className="sc-filters">
       <div className="sc-filters-panel">
-        <div className="sc-filters-row sc-mode-row">
-          <SegmentedSwitch
-            label="Mode"
-            options={MODES}
-            value={mode}
-            onChange={(next) => onChange({ mode: next })}
-          />
-          {mode === "solo" && <RankModeToggle />}
-        </div>
-        <div className="sc-filters-row">
-          <FilterSelect
-            label="Difficulty"
-            className="sc-difficulty-select"
-            options={difficultyOptions}
-            value={`${difficulty ?? ""}`}
-            onChange={(value) => onChange({ difficulty: value ? +value : undefined })}
-          />
+        <div className="sc-fields">
+          <div className="sc-field-group sc-selects">
+            <FilterSelect
+              label="Cycle"
+              options={cycleOptions}
+              value={`${scheduleId ?? ""}`}
+              onChange={(value) => {
+                const next = value ? +value : undefined;
+                const stage = next ? bosses?.stages?.[next] : undefined;
+                const keepBoss = !stage || stage[mode]?.includes(bossId || "");
+                onChange({
+                  scheduleId: next,
+                  bossId: keepBoss ? bossId : undefined,
+                });
+              }}
+            />
+            <FilterSelect
+              label="Difficulty"
+              options={difficultyOptions}
+              value={`${difficulty ?? ""}`}
+              onChange={(value) => onChange({ difficulty: value ? +value : undefined })}
+            />
+          </div>
 
-          <FilterSelect
-            label="Cycle"
-            className="sc-cycle-select"
-            options={cycleOptions}
-            value={`${scheduleId ?? ""}`}
-            onChange={(value) => {
-              const next = value ? +value : undefined;
-              const stage = next ? bosses?.stages?.[next] : undefined;
-              const keepBoss = !stage || stage[mode]?.includes(bossId || "");
-              onChange({
-                scheduleId: next,
-                bossId: keepBoss ? bossId : undefined,
-              });
-            }}
-          />
+          <div className="sc-field-group sc-costs">
+            <CostRanges filters={filters} onChange={onChange} />
+          </div>
 
-          <FilterSelect
-            label="Boss"
-            className="sc-boss-select"
-            options={bossOptions}
-            value={bossId ?? ""}
-            isSearchable
-            onChange={(value) => onChange({ bossId: value || undefined })}
-          />
-
-          {!isDefault && (
-            <button className="sc-reset" onClick={onReset}>
-              Reset filters
-            </button>
-          )}
+          <div className="sc-field-group sc-switches sc-modes">
+            <div className="sc-field">
+              <span>Mode</span>
+              <SegmentedSwitch
+                label="Mode"
+                options={MODES}
+                value={mode}
+                onChange={(next) => onChange({ mode: next })}
+              />
+            </div>
+            {mode === "solo" && <RankModeToggle label="Top % ranks" />}
+          </div>
         </div>
 
-        <div className="sc-filters-row">
-          <CostRanges filters={filters} onChange={onChange} />
-        </div>
+        <BossFilter
+          bosses={bosses}
+          stageBosses={scheduleId ? bosses?.stages[scheduleId]?.[mode] : undefined}
+          bossId={bossId}
+          onChange={(next) => onChange({ bossId: next })}
+        />
       </div>
 
       <div className="sc-filters-row sc-characters-row">
@@ -393,6 +365,11 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
           disabled={characters.length >= MAX_CHARACTERS}
           onAdd={(key) => setCharacters([...characters, { key }])}
         />
+        {!isDefault && (
+          <button className="sc-reset" onClick={onReset}>
+            Reset filters
+          </button>
+        )}
       </div>
     </div>
   );

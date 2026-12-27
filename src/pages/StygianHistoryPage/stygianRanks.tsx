@@ -315,13 +315,13 @@ export const RankBadge: React.FC<{ character: StygianCharacter; battleId?: strin
   );
 };
 
-export const RankModeToggle: React.FC = () => {
+export const RankModeToggle: React.FC<{ label?: string }> = ({ label = "Build top % ranks:" }) => {
   const mode = useRankMode();
   const { translate } = useStygianTranslate();
 
   return (
     <div className="sh-rank-toggle">
-      Build top % ranks:
+      <span>{label}</span>
       <SegmentedSwitch
         label="Build top % ranks"
         options={RANK_MODES.map((option) => ({

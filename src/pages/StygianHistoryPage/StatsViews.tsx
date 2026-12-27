@@ -31,9 +31,10 @@ import {
 import React, { useMemo, useState } from "react";
 import { StygianBattle, StygianBossesData, StygianRun } from "./types";
 import { applyModalBodyStyle, getRelativeCoords, splitStygianEnemyName } from "../../utils/helpers";
+import { clickOnEnterOrSpace, moveBetweenCells } from "../../utils/keyboard";
 
 import { STAT_KEYS } from "../../components/StatIcon";
-import { clickOnEnterOrSpace, moveBetweenCells } from "../../utils/keyboard";
+import { SegmentedSwitch } from "../../components/SegmentedSwitch";
 import { cssJoin } from "../../utils/helpers";
 import { useStygianTranslate } from "./useStygianTranslate";
 import { useTierSettings } from "./useTierSettings";
@@ -101,14 +102,16 @@ const DifficultyChips: React.FC<{
     {[6, 5, 4, 3, 2, 1].map((d) => {
       const count = counts.get(d) || 0;
       const available = count > 0;
+      const active = available && !hidden.has(d);
       return (
         <button
           key={d}
-          className={cssJoin([available && !hidden.has(d) ? "active" : ""])}
+          className={cssJoin([active ? "active" : ""])}
           disabled={!available}
           title={available ? undefined : "No records at this difficulty"}
           onClick={() => toggle(d)}
         >
+          {active && <span className="sh-chip-thumb" />}
           <DifficultyBadge difficulty={d} />
           {DIFFICULTY_NAMES[d]} {count > 0 ? `(${count})` : ""}
         </button>
@@ -301,41 +304,34 @@ export const TierView: React.FC<StatsViewProps> = ({
         </span>
         <span>{filteredRuns.length} cycles</span>
       </div> */}
-      <p className="sh-note">
+      {/* <p className="sh-note">
         {mode === "count"
           ? "Each character counts once per cycle, whichever battlefield they were on."
           : `Cycles each character was used in, out of your cycles since the version ${
               mode === "obtained" ? "you got them in" : "they came out in"
             }.`}
-      </p>
+      </p> */}
       {/* side by side in the share image (share.scss) */}
       <div className="sh-tier-chip-rows">
         <div className="sh-chips sh-tier-options">
           <span className="label-for-toggles">Rank by:</span>
-          <button
-            className={cssJoin([mode === "count" ? "active" : ""])}
-            onClick={() => updateSettings({ mode: "count" })}
-          >
-            Total used
-          </button>
-          <button
-            className={cssJoin([mode === "release" ? "active" : ""])}
-            onClick={() => updateSettings({ mode: "release" })}
-          >
-            % since release
-          </button>
-          <button
-            className={cssJoin([mode === "obtained" ? "active" : ""])}
-            disabled={!hasObtainedDates}
-            title={
-              hasObtainedDates
-                ? "Counts from when each character was added to the account, e.g. on a banner rerun"
-                : "No obtained dates: upload a newer Irminsul export, with Irminsul started before logging in"
-            }
-            onClick={() => updateSettings({ mode: "obtained" })}
-          >
-            % since obtained
-          </button>
+          <SegmentedSwitch
+            label="Rank by"
+            options={[
+              { value: "count", label: "Total used" },
+              { value: "release", label: "% since release" },
+              {
+                value: "obtained",
+                label: "% since obtained",
+                disabled: !hasObtainedDates,
+                title: hasObtainedDates
+                  ? "Counts from when each character was added to the account, e.g. on a banner rerun"
+                  : "No obtained dates: upload a newer Irminsul export, with Irminsul started before logging in",
+              },
+            ]}
+            value={mode}
+            onChange={(value) => updateSettings({ mode: value })}
+          />
           <button
             className={cssJoin([
               "sh-toggle",
@@ -563,9 +559,9 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun
 
   return (
     <>
-      <p className="sh-note">
+      {/* <p className="sh-note">
         Each boss by its fastest clear on the highest difficulty you fought it on.
-      </p>
+      </p> */}
       <div className="sh-tier-chip-rows">
         <DifficultyChips filter={difficultyFilter} />
       </div>
@@ -991,15 +987,12 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
       )}
       <div className="sh-chips">
         Show characters used in at least
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            className={cssJoin([n === minUses ? "active" : ""])}
-            onClick={() => setMinUses(n)}
-          >
-            {n}
-          </button>
-        ))}
+        <SegmentedSwitch
+          label="Minimum rotations"
+          options={["1", "2", "3", "4", "5"].map((n) => ({ value: n, label: n }))}
+          value={`${minUses}`}
+          onChange={(n) => setMinUses(Number(n))}
+        />
         rotation(s).
       </div>
       <div className="sh-table-wrap">

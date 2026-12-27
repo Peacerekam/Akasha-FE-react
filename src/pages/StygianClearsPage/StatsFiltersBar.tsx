@@ -1,8 +1,9 @@
-import { BossIcon, DifficultyBadge } from "../StygianHistoryPage/StygianHistoryParts";
+import { DifficultyBadge } from "../StygianHistoryPage/StygianHistoryParts";
 import { RATE_LABELS, RateMode, StatsFilters, getStartedCycles } from "./statsFilters";
 import React, { useMemo } from "react";
-import { bossOption, cycleOption, difficultyOption } from "./selectOptions";
+import { cycleOption, difficultyOption } from "./selectOptions";
 
+import { BossFilter } from "./BossFilter";
 import { CostRanges } from "./ClearsFiltersBar";
 import { DIFFICULTY_NAMES } from "../StygianHistoryPage/stygianHistoryUtils";
 import { FilterSelect } from "./FilterSelect";
@@ -58,89 +59,39 @@ export const StatsFiltersBar: React.FC<StatsFiltersBarProps> = ({
     [cycles],
   );
 
-  const bossOptions = useMemo(
-    () => [
-      { value: "", label: "All bosses" },
-      ...Object.entries(bosses.bosses)
-        .map(([id, boss]) => bossOption(id, translate(boss.name), boss))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    ],
-    [bosses, translate],
-  );
-
   return (
     <div className="sc-filters sc-filters-panel">
-      <div className="sc-filters-row">
-        {hasCycle && (
+      <div className="sc-fields">
+        <div className="sc-field-group sc-selects">
+          {hasCycle && (
+            <FilterSelect
+              label="Cycle"
+              options={cycleOptions}
+              value={`${scheduleId ?? cycles[0]?.id}`}
+              onChange={(value) => {
+                const next = value === "all" ? "all" : +value;
+                const nextStage = cycles.find(({ id }) => id === next)?.stage;
+                const keepBoss = !nextStage || nextStage.solo.includes(bossId || "");
+                onChange({
+                  scheduleId: next === cycles[0]?.id ? undefined : next,
+                  bossId: keepBoss ? bossId : undefined,
+                });
+              }}
+            />
+          )}
           <FilterSelect
-            label="Cycle"
-            className="sc-cycle-select"
-            options={cycleOptions}
-            value={`${scheduleId ?? cycles[0]?.id}`}
-            onChange={(value) => {
-              const next = value === "all" ? "all" : +value;
-              const nextStage = cycles.find(({ id }) => id === next)?.stage;
-              const keepBoss = !nextStage || nextStage.solo.includes(bossId || "");
-              onChange({
-                scheduleId: next === cycles[0]?.id ? undefined : next,
-                bossId: keepBoss ? bossId : undefined,
-              });
-            }}
+            label="Difficulty"
+            options={difficultyOptions}
+            value={difficulty ?? ""}
+            onChange={(value) => onChange({ difficulty: value || undefined })}
           />
-        )}
+        </div>
 
-        <FilterSelect
-          label="Difficulty"
-          className="sc-difficulty-select"
-          options={difficultyOptions}
-          value={difficulty ?? ""}
-          onChange={(value) => onChange({ difficulty: value || undefined })}
-        />
+        <div className="sc-field-group sc-costs">
+          <CostRanges filters={filters} onChange={onChange} />
+        </div>
 
-        {isAllCycles && (
-          <FilterSelect
-            label="Boss"
-            className="sc-boss-select"
-            options={bossOptions}
-            value={bossId ?? ""}
-            isSearchable
-            onChange={(value) => onChange({ bossId: value || undefined })}
-          />
-        )}
-
-        <CostRanges filters={filters} onChange={onChange} />
-      </div>
-
-      {!isAllCycles && stage && (
-        <SegmentedSwitch
-          className="sc-boss-switch"
-          label="Boss"
-          options={[
-            { value: "", label: "All bosses" },
-            ...stage.solo.flatMap((id) =>
-              id
-                ? [
-                    {
-                      value: id,
-                      label: (
-                        <>
-                          <BossIcon boss={bosses.bosses[id]} />
-                          <span>{translate(bosses.bosses[id]?.name || id)}</span>
-                        </>
-                      ),
-                    },
-                  ]
-                : [],
-            ),
-          ]}
-          value={bossId ?? ""}
-          onChange={(value) => onChange({ bossId: value || undefined })}
-        />
-      )}
-
-      <div className="sc-filters-row">
-        <div className="sc-field sc-rates">
-          <span>Show</span>
+        <div className="sc-field-group sc-switches">
           <SegmentedSwitch
             label="Show"
             options={RATES.map((mode) => ({ value: mode, label: RATE_LABELS[mode] }))}
@@ -149,6 +100,13 @@ export const StatsFiltersBar: React.FC<StatsFiltersBarProps> = ({
           />
         </div>
       </div>
+
+      <BossFilter
+        bosses={bosses}
+        stageBosses={isAllCycles ? undefined : stage?.solo}
+        bossId={bossId}
+        onChange={(next) => onChange({ bossId: next })}
+      />
     </div>
   );
 };
