@@ -1,4 +1,5 @@
-// Response types of /api/stygianHistory/stats/characters, /stats/trends and /teams
+// Response types of /api/stygianHistory/stats/characters, /stats/trends,
+// /stats/distribution and /teams
 
 export type StatsSample = {
   runs: number;
@@ -85,6 +86,41 @@ export type TrendsCycle = Omit<StatsSample, "clears"> & {
 
 export type TrendsResponse = {
   data: { cycles: TrendsCycle[]; characters: TrendsCharacter[] };
+};
+
+export type DistributionDifficulty = {
+  difficulty: number;
+  profiles: number;
+  medianTime: number | null; // null without profiles
+  top10Time: number | null; // the fastest 10% are at least this fast
+  // profiles by time: bin i ends with (i + 1) * binSize seconds, the one after 600s has
+  // all longer times
+  bins: number[];
+};
+
+export type DistributionCycle = {
+  scheduleId: number;
+  version: string;
+  start: string | null;
+  profiles: number;
+  difficulties: DistributionDifficulty[]; // all 6, highest first
+};
+
+export type DistributionData = {
+  binSize: number; // seconds
+  cycles: DistributionCycle[]; // those with profiles, oldest first
+};
+
+export type DistributionResponse = { data: DistributionData };
+
+// a profile's clear in one cycle, response of /stats/distribution/profiles
+export type ProfileClear = {
+  uid: string;
+  scheduleId: number;
+  difficulty: number;
+  seconds: number;
+  stygianRanking: number | string; // "-" without a rank
+  stygianOutOf: number | null;
 };
 
 export type TeamStats = StatsRates & {

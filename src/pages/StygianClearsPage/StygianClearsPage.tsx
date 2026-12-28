@@ -17,6 +17,7 @@ import { Spinner, StylizedContentBlock } from "../../components";
 import { CharactersView } from "./CharactersView";
 import { ClearsView } from "./ClearsView";
 // import DomainBackground from "../../assets/images/stygian_bg_1.png";
+import { DifficultyView } from "./DifficultyView";
 import DomainBackground from "../../assets/images/Grand_Narukami_Shrine_Concept_Art.webp";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { StatsFiltersBar } from "./StatsFiltersBar";
@@ -37,6 +38,20 @@ const StatsTab: React.FC<{ tab: StygianTab; bosses: StygianBossesData }> = ({ ta
   const updateFilters = (changes: Partial<StatsFilters>) =>
     setSearchParams(statsFiltersToSearch(tab, { ...filters, ...changes }), { replace: true });
 
+  const latestCycleId = getStartedCycles(bosses)[0]?.id;
+
+  // has no teams, bosses or costs to filter by
+  if (tab === "difficulty") {
+    return (
+      <DifficultyView
+        filters={filters}
+        bosses={bosses}
+        latestCycleId={latestCycleId}
+        onChange={updateFilters}
+      />
+    );
+  }
+
   return (
     <>
       <StatsFiltersBar
@@ -54,9 +69,7 @@ const StatsTab: React.FC<{ tab: StygianTab; bosses: StygianBossesData }> = ({ ta
         />
       )}
       {tab === "trends" && <TrendsView filters={filters} />}
-      {tab === "teams" && (
-        <TeamsView filters={filters} latestCycleId={getStartedCycles(bosses)[0]?.id} />
-      )}
+      {tab === "teams" && <TeamsView filters={filters} latestCycleId={latestCycleId} />}
     </>
   );
 };

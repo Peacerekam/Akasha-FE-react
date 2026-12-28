@@ -1024,6 +1024,248 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       }
     }
   }
+
+  // ---------------- difficulty tab ----------------
+
+  .sc-difficulty-filters {
+    flex-flow: row wrap;
+    align-items: center;
+    padding-top: 12px;
+
+    .sc-rate-hint {
+      margin: 0;
+    }
+  }
+
+  .sc-difficulty {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 16px;
+    margin-bottom: 16px;
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .sc-difficulty-table {
+    align-self: start;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+      padding: 0 8px;
+      font-weight: 400;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child {
+      padding: 0;
+      text-align: left;
+    }
+
+    thead th {
+      height: 32px;
+      font-size: 12px;
+      opacity: 0.7;
+
+      &:first-child {
+        padding-left: 8px;
+      }
+      &:nth-child(2) {
+        text-align: left;
+      }
+    }
+
+    tbody tr {
+      height: 44px;
+      border-top: 1px solid $sc-line;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+      &.active {
+        background: $sc-field;
+        box-shadow: inset 2px 0 orange;
+      }
+    }
+
+    .share {
+      width: 100%;
+    }
+
+    .sc-rate {
+      min-width: 90px;
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      height: 43px;
+      padding: 0 8px;
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid orange;
+        outline-offset: -2px;
+      }
+    }
+
+    .active button {
+      color: orange;
+    }
+  }
+
+  .sc-times-panel {
+    min-width: 0;
+    padding: 12px;
+    background: $sc-field;
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .sc-chart {
+      // room for the labels of the user's times
+      height: max(230px, 206px + 48px * var(--mark-rows, 0));
+    }
+  }
+
+  .sc-times-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    min-height: 24px;
+    margin: 0 0 8px;
+    font-size: 13px;
+
+    .fast {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    // the color of these bars
+    .fast b {
+      color: #e9d7a6;
+    }
+
+    .sh-difficulty {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .sc-difficulty-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 10px;
+    font-size: 13px;
+  }
+
+  // the user's own clears, in the colors of their lines in the chart
+  .sc-own-clears {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+
+    &:empty {
+      display: none;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: $sc-control-height;
+      padding: 0 10px;
+      background: $sc-field;
+      border: 1px solid $sc-line;
+      color: inherit;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+
+      &:hover {
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+      &:focus-visible {
+        outline: 2px solid orange;
+      }
+    }
+
+    .sh-difficulty {
+      width: 22px;
+      height: 22px;
+    }
+
+    @media (max-width: 600px) {
+      margin-left: 0;
+    }
+  }
+
+  .sc-own-tag {
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: black;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  // instead of the tag when several accounts have clears
+  .sc-own-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    & + & {
+      margin-left: -4px;
+    }
+  }
+
+  .sc-cycles-table td.filled {
+    position: relative;
+    cursor: pointer;
+
+    // a corner per clear of the user
+    i {
+      position: absolute;
+      top: 0;
+      width: 11px;
+      height: 11px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+    }
+
+    &:hover {
+      outline: 1px solid rgba(255, 255, 255, 0.6);
+      outline-offset: -2px;
+    }
+    &.active {
+      outline: 2px solid orange;
+      outline-offset: -2px;
+    }
+    &:focus-visible {
+      outline: 2px solid white;
+      outline-offset: -2px;
+    }
+  }
 }
 
 // also in the modal

@@ -7,18 +7,19 @@ import {
   getStartedCycles,
   parseMaxLimitedConstellation,
 } from "./clearsFilters";
-import { faChartLine, faUser, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faChartLine, faStopwatch, faUser, faUsers } from "@fortawesome/free-solid-svg-icons";
 
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { StygianBossesData } from "../StygianHistoryPage/types";
 import { crossedSwordsIcon } from "./crossedSwordsIcon";
 
-export type StygianTab = "characters" | "teams" | "trends" | "clears";
+export type StygianTab = "characters" | "teams" | "trends" | "difficulty" | "clears";
 
 export const STYGIAN_TABS: { value: StygianTab; label: string; icon: IconDefinition }[] = [
   { value: "characters", label: "Characters", icon: faUser },
   { value: "trends", label: "Trends", icon: faChartLine },
   { value: "teams", label: "Teams", icon: faUsers },
+  { value: "difficulty", label: "Difficulty", icon: faStopwatch },
   { value: "clears", label: "Clears", icon: crossedSwordsIcon },
 ];
 
