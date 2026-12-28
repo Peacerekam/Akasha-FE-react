@@ -665,7 +665,8 @@ export const LeaderboardsPage: React.FC = () => {
       if (elements.length === 0) return;
 
       const el = chartData[elements[0].index];
-      const dest = `${location.pathname}?p=lt|${el.avg}`;
+      // chart results are rounded, +0.5 includes the clicked build itself
+      const dest = `${location.pathname}?p=lt|${el.avg + 0.5}`;
 
       navigate(dest);
       setRerender(dest);
