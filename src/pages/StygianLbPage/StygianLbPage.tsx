@@ -28,6 +28,7 @@ import { faChevronLeft, faScroll, faUser } from "@fortawesome/free-solid-svg-ico
 
 import Achievevement from "../../assets/icons/Achievement.webp";
 import { BuildsColumns } from "../BuildsPage";
+import { CyclesOverview } from "./CyclesOverview";
 import DomainBackground from "../../assets/images/Grand_Narukami_Shrine_Concept_Art.webp";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FriendshipIcon from "../../assets/icons/Item_Companionship_EXP.png";
@@ -292,6 +293,10 @@ export const StygianLbPage: React.FC = () => {
   );
 
   const stygianList = stygianData?.stygianList || [];
+  const versions = useMemo(
+    () => (stygianData?.stygianList || []).map((ver: string) => ver.replace("_", ".")),
+    [stygianData],
+  );
 
   const displayRelevantCategories = (
     <>
@@ -400,18 +405,19 @@ export const StygianLbPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div
-              className="relative block-highlight highlight-tile-container flex alternate-sizing"
-              style={{ flexWrap: "wrap" }}
-            >
-              <HelpBox page="stygian" hideHeader noBackground />
-              <div className="other-calculations-display stygian-selector">
-                <div className="flex w-100 mt-10" style={{ justifyContent: "center" }}>
-                  <b>Stygian schedule:</b>
+            <CyclesOverview
+              version={apiVer}
+              versions={versions}
+              help={<HelpBox page="stygian" hideHeader noBackground />}
+              fallback={
+                <div className="other-calculations-display stygian-selector">
+                  <div className="flex w-100 mt-10" style={{ justifyContent: "center" }}>
+                    <b>Stygian schedule:</b>
+                  </div>
+                  <div className="flex w-100">{displayRelevantCategories}</div>
                 </div>
-                <div className="flex w-100">{displayRelevantCategories}</div>
-              </div>
-            </div>
+              }
+            />
           </div>
         </div>
 

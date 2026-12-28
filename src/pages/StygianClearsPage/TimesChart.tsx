@@ -10,6 +10,7 @@ const TEXT_COLOR = "#e8eff0";
 const BAR_COLOR = "#5f97a5";
 const FAST_BAR_COLOR = "#e9d7a6";
 const TICK_STEP = 60; // seconds
+const TRANSITION = { duration: 300, easing: "easeOutCubic" } as const;
 
 export type TimesBin = {
   from: number; // seconds, not included
@@ -29,12 +30,13 @@ type TimesChartProps = {
 
 export const TimesChart = React.memo<TimesChartProps>(({ bins, marks, label }) => {
   const [markRows, setMarkRows] = useState(0);
+  // only read when the chart is created
+  const [plugins] = useState(() => [getMarksPlugin(setMarkRows)]);
+  const animation = matchMedia("(prefers-reduced-motion: reduce)").matches ? false : TRANSITION;
   return (
     <div className="sc-chart" style={{ "--mark-rows": markRows } as React.CSSProperties}>
       <Bar
-        // plugins are only read when the chart is created
-        key={JSON.stringify(marks)}
-        plugins={[getMarksPlugin(marks, setMarkRows)]}
+        plugins={plugins}
         aria-label={label}
         role="img"
         data={{
@@ -55,7 +57,13 @@ export const TimesChart = React.memo<TimesChartProps>(({ bins, marks, label }) =
         }}
         options={{
           maintainAspectRatio: false,
-          animation: false,
+          animation,
+          animations: { base: { duration: 0 } }, // the bars stay on the axis when it moves
+          transitions: {
+            active: { animation: { duration: 0 } },
+            // more rows of marks make the chart higher, that would end the running transition
+            resize: { animation: animation || { duration: 0 } },
+          },
           interaction: { mode: "nearest", axis: "x", intersect: false },
           scales: {
             x: {
@@ -86,7 +94,9 @@ export const TimesChart = React.memo<TimesChartProps>(({ bins, marks, label }) =
           layout: { padding: { top: 8 + markRows * MARK_ROW_HEIGHT } },
           plugins: {
             legend: { display: false },
+            timesMarks: { marks },
             tooltip: {
+              animation: false,
               displayColors: false,
               callbacks: {
                 title: ([item]) => (item ? bins[item.dataIndex].label : ""),

@@ -1,7 +1,7 @@
 // The user's own times in TimesChart: a vertical line each, with the profile picture and
 // the name on top of it
 
-import { Chart, Plugin } from "chart.js";
+import { Chart, ChartType, Plugin } from "chart.js";
 
 export type TimesMark = {
   position: number; // seconds, at most the end of the chart
@@ -9,6 +9,15 @@ export type TimesMark = {
   color: string;
   picture?: string; // url of the profile picture
 };
+
+type MarksOptions = { marks: TimesMark[] };
+
+declare module "chart.js" {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface PluginOptionsByType<TType extends ChartType> {
+    timesMarks?: MarksOptions;
+  }
+}
 
 export const MARK_ROW_HEIGHT = 48; // same as in style.scss (--mark-rows)
 
@@ -104,19 +113,16 @@ const drawPicture = (
   ctx.restore();
 };
 
-// onRows gets the number of rows the labels take, the chart needs that much room on top
-export const getMarksPlugin = (
-  marks: TimesMark[],
-  onRows: (rows: number) => void,
-): Plugin<"bar"> => {
-  const sorted = [...marks].sort((a, b) => a.position - b.position);
+// The marks are in the options of the chart (plugins.timesMarks), so that it can stay when they
+// change. onRows gets the number of rows the labels take, the chart needs that much room on top
+export const getMarksPlugin = (onRows: (rows: number) => void): Plugin<"bar", MarksOptions> => {
   const pictures = new Map<string, HTMLImageElement>();
   let labels: (TimesMark & Label & PlacedLabel)[] = [];
   let rows = 0;
 
   return {
-    id: "marks",
-    install: (chart) => {
+    id: "timesMarks",
+    beforeUpdate: (chart, _, { marks }) => {
       for (const { picture } of marks) {
         if (!picture || pictures.has(picture)) continue;
         const image = new Image();
@@ -126,7 +132,8 @@ export const getMarksPlugin = (
         pictures.set(picture, image);
       }
     },
-    afterLayout: ({ ctx, chartArea: { left, right }, scales }) => {
+    afterLayout: ({ ctx, chartArea: { left, right }, scales }, _, { marks }) => {
+      const sorted = [...marks].sort((a, b) => a.position - b.position);
       ctx.save();
       ctx.font = FONT;
       const measured = sorted.map((mark) => ({

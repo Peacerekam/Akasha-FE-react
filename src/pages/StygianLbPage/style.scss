@@ -178,3 +178,93 @@
     opacity: 0.75;
   }
 }
+
+// the table of all cycles, and the clear times next to the help text
+.stygian-cycles-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+
+  .cycles-navigation {
+    display: grid;
+    min-height: 262px; // of the table, for the spinner
+    padding: 0;
+    align-items: center;
+  }
+
+  .sc-cycles-table thead a {
+    display: block;
+    margin: -6px -4px;
+    padding: 6px 4px;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    small {
+      font-weight: 400;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: orange;
+    }
+    &[aria-current] {
+      box-shadow: inset 0 2px orange;
+      color: orange;
+    }
+    &:focus-visible {
+      outline: 2px solid orange;
+      outline-offset: -2px;
+    }
+  }
+
+  .cycle-times {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    > * {
+      display: grid;
+      padding: 0;
+    }
+
+    // the table below would move with every change of the chart
+    > :last-child {
+      min-height: 340px;
+    }
+
+    .page-description-wrapper {
+      align-self: center;
+      min-width: 0;
+      margin: 0;
+      padding: 14px;
+
+      @media (min-width: 901px) {
+        .help-box-p {
+          margin-block: 0;
+
+          & + .help-box-p {
+            margin-top: 25px;
+          }
+        }
+      }
+    }
+
+    // fills the block, which has a background already
+    .sc-times-panel {
+      display: flex;
+      flex-direction: column;
+      background: none;
+
+      .sc-chart {
+        flex: 1 0 auto;
+      }
+    }
+  }
+}

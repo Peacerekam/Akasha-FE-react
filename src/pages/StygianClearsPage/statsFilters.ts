@@ -19,8 +19,8 @@ export const STYGIAN_TABS: { value: StygianTab; label: string; icon: IconDefinit
   { value: "characters", label: "Characters", icon: faUser },
   { value: "trends", label: "Trends", icon: faChartLine },
   { value: "teams", label: "Teams", icon: faUsers },
-  { value: "difficulty", label: "Difficulty", icon: faStopwatch },
   { value: "clears", label: "Clears", icon: crossedSwordsIcon },
+  { value: "difficulty", label: "Difficulty", icon: faStopwatch },
 ];
 
 export type RateMode = "appearance" | "use";
