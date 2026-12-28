@@ -1132,10 +1132,44 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     padding: 12px;
     background: $sc-field;
 
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 12px;
+      margin-bottom: 8px;
+    }
+
     h3 {
-      margin: 0 0 8px;
+      margin: 0;
       font-size: 16px;
       font-weight: 600;
+    }
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      opacity: 0.8;
+
+      &:hover,
+      &:focus-within {
+        opacity: 1;
+      }
+    }
+
+    input {
+      margin: 0;
+      accent-color: orange;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid orange;
+        outline-offset: 2px;
+      }
     }
 
     .sc-chart {
@@ -1248,8 +1282,8 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     i {
       position: absolute;
       top: 0;
-      width: 11px;
-      height: 11px;
+      width: 8px;
+      height: 8px;
       clip-path: polygon(0 0, 100% 0, 100% 100%);
     }
 

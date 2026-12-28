@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 import { RateBar } from "./StatsParts";
 import { cssJoin } from "../../utils/helpers";
 import { formatRate } from "./statsFilters";
+import { setProfileMarkers, useMarkedClears, useProfileMarkers } from "./useProfileMarkers";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 const TimesChart = lazy(() => import("./TimesChart").then((m) => ({ default: m.TimesChart })));
@@ -37,6 +38,7 @@ export const DifficultyTable: React.FC<SelectProps> = ({
   onSelect,
 }) => {
   const { translate } = useStygianTranslate();
+  const markedClears = useMarkedClears(ownClears);
   return (
     <table className="sc-difficulty-table">
       <thead>
@@ -49,7 +51,7 @@ export const DifficultyTable: React.FC<SelectProps> = ({
       </thead>
       <tbody>
         {cycle.difficulties.map(({ difficulty, profiles, medianTime }) => {
-          const own = ownClears.filter(
+          const own = markedClears.filter(
             (c) => c.scheduleId === cycle.scheduleId && c.difficulty === difficulty,
           );
           return (
@@ -92,6 +94,17 @@ export const DifficultyTable: React.FC<SelectProps> = ({
   );
 };
 
+const MarkersCheckbox: React.FC = () => (
+  <label title="Your bound accounts and favourited profiles">
+    <input
+      type="checkbox"
+      checked={useProfileMarkers()}
+      onChange={(event) => setProfileMarkers(event.target.checked)}
+    />
+    Profile markers
+  </label>
+);
+
 type ClearTimesProps = Omit<SelectProps, "onSelect"> & { binSize: number };
 
 export const ClearTimes: React.FC<ClearTimesProps> = ({
@@ -101,10 +114,12 @@ export const ClearTimes: React.FC<ClearTimesProps> = ({
   binSize,
 }) => {
   const { translate } = useStygianTranslate();
+  const markedClears = useMarkedClears(ownClears);
   const row = cycle.difficulties.find((d) => d.difficulty === difficulty);
   const own = useMemo(
-    () => ownClears.filter((c) => c.scheduleId === cycle.scheduleId && c.difficulty === difficulty),
-    [ownClears, cycle, difficulty],
+    () =>
+      markedClears.filter((c) => c.scheduleId === cycle.scheduleId && c.difficulty === difficulty),
+    [markedClears, cycle, difficulty],
   );
   const bins = useMemo(
     () => (row ? toChartBins(cycle, row, binSize, own) : []),
@@ -124,9 +139,12 @@ export const ClearTimes: React.FC<ClearTimesProps> = ({
 
   return (
     <div className="sc-times-panel">
-      <h3>
-        {name} clear times in {cycle.version}
-      </h3>
+      <header>
+        <h3>
+          {name} clear times in {cycle.version}
+        </h3>
+        {!!ownClears.length && <MarkersCheckbox />}
+      </header>
       {row?.profiles ? (
         <>
           <p className="sc-times-summary">
@@ -178,6 +196,7 @@ export const CyclesTable: React.FC<CyclesTableProps> = ({
   getCycleLink,
 }) => {
   const { translate } = useStygianTranslate();
+  const markedClears = useMarkedClears(ownClears);
   const difficulties = selected.difficulties.map(({ difficulty }) => difficulty);
 
   // opens at the selected cycle, the newest ones are on the right
@@ -238,7 +257,7 @@ export const CyclesTable: React.FC<CyclesTableProps> = ({
               </th>
               {cycles.map((cycle) => {
                 const { profiles, medianTime } = cycle.difficulties[row];
-                const own = ownClears.filter(
+                const own = markedClears.filter(
                   (c) => c.scheduleId === cycle.scheduleId && c.difficulty === difficulty,
                 );
                 if (!profiles) return <td key={cycle.scheduleId} />;
