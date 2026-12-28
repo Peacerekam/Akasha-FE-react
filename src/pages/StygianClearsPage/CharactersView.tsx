@@ -9,6 +9,7 @@ import {
 } from "./StatsParts";
 import { CharacterStats, CharactersResponse } from "./statsTypes";
 import {
+  CharactersLayout,
   RATE_FIELDS,
   RATE_LABELS,
   StatsFilters,
@@ -21,20 +22,35 @@ import { applyModalBodyStyle, getRelativeCoords } from "../../utils/helpers";
 
 import { BossIcon } from "../StygianHistoryPage/StygianHistoryParts";
 import { CharacterStatsModal } from "./CharacterStatsModal";
+import { CharacterTierList } from "./CharacterTierList";
 import { ConstellationSplit } from "./ConstellationSplit";
+import { SegmentedSwitch } from "../../components/SegmentedSwitch";
 import { StygianBossesData } from "../StygianHistoryPage/types";
 import { clickOnEnterOrSpace } from "../../utils/keyboard";
-import { getStartedCycles } from "./statsFilters";
+import { getStartedCycles } from "./clearsFilters";
 import { useStygianStats } from "./useStygianStats";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 // a column per boss up to the three of a cycle, the others are in the character's modal
 const MAX_BOSS_COLUMNS = 3;
 
-type CharactersViewProps = { filters: StatsFilters; bosses: StygianBossesData };
+const LAYOUTS: { value: CharactersLayout; label: string }[] = [
+  { value: "table", label: "Table" },
+  { value: "tiers", label: "Tier List" },
+];
 
-export const CharactersView: React.FC<CharactersViewProps> = ({ filters, bosses }) => {
-  const { rate } = filters;
+type CharactersViewProps = {
+  filters: StatsFilters;
+  bosses: StygianBossesData;
+  onViewChange: (view: CharactersLayout) => void;
+};
+
+export const CharactersView: React.FC<CharactersViewProps> = ({
+  filters,
+  bosses,
+  onViewChange,
+}) => {
+  const { rate, view } = filters;
   const rateField = RATE_FIELDS[rate];
   const { translate } = useStygianTranslate();
   const { response, isLoading, isError } = useStygianStats<CharactersResponse>(
@@ -45,7 +61,10 @@ export const CharactersView: React.FC<CharactersViewProps> = ({ filters, bosses 
   const [sort, setSort] = useState({ field: "rate", order: -1 });
 
   const data = response?.data;
-  const opened = data?.characters.find((c) => c.characterKey === openedKey);
+  const opened =
+    data?.traveler?.characterKey === openedKey
+      ? data?.traveler
+      : data?.characters.find((c) => c.characterKey === openedKey);
 
   const bossColumns = useMemo(() => {
     if (!data || data.bosses.length < 2 || data.bosses.length > MAX_BOSS_COLUMNS) return [];
@@ -86,6 +105,11 @@ export const CharactersView: React.FC<CharactersViewProps> = ({ filters, bosses 
       order: field === sortedBy.field ? -sortedBy.order : field === "relativeTime" ? 1 : -1,
     });
 
+  const openCharacter = (event: React.MouseEvent<HTMLElement>, characterKey: string) => {
+    setOpenedKey(characterKey);
+    applyModalBodyStyle(getRelativeCoords(event));
+  };
+
   return (
     <StatsState
       isLoading={isLoading}
@@ -95,108 +119,112 @@ export const CharactersView: React.FC<CharactersViewProps> = ({ filters, bosses 
     >
       {data && (
         <>
-          <StatsNote sample={data.sample} />
-          <div className="custom-table-wrapper">
-            <div className="table-overflow-wrapper">
-              <table className="custom-table sc-stats-table" cellSpacing={0}>
-                <thead>
-                  <tr>
-                    <th className="sc-index">#</th>
-                    <th className="sc-sticky">Character</th>
-                    <SortHeader field="rate" sort={sortedBy} onSort={onSort}>
-                      {RATE_LABELS[rate]}
-                    </SortHeader>
-                    <SortHeader field="runs" sort={sortedBy} onSort={onSort}>
-                      Runs
-                    </SortHeader>
-                    {bossColumns.map((boss) => (
+          <div className="sc-stats-head">
+            <SegmentedSwitch label="View" options={LAYOUTS} value={view} onChange={onViewChange} />
+            <StatsNote sample={data.sample} />
+          </div>
+          {view === "tiers" ? (
+            <CharacterTierList data={data} rate={rate} onOpen={openCharacter} />
+          ) : (
+            <div className="custom-table-wrapper">
+              <div className="table-overflow-wrapper">
+                <table className="custom-table sc-stats-table" cellSpacing={0}>
+                  <thead>
+                    <tr>
+                      <th className="sc-index">#</th>
+                      <th className="sc-sticky">Character</th>
+                      <SortHeader field="rate" sort={sortedBy} onSort={onSort}>
+                        {RATE_LABELS[rate]}
+                      </SortHeader>
+                      <SortHeader field="runs" sort={sortedBy} onSort={onSort}>
+                        Runs
+                      </SortHeader>
+                      {bossColumns.map((boss) => (
+                        <SortHeader
+                          key={boss.bossId}
+                          field={`boss:${boss.bossId}`}
+                          sort={sortedBy}
+                          onSort={onSort}
+                          title={`${RATE_LABELS[rate]} against ${translate(boss.name)}`}
+                          className="sc-boss-column"
+                        >
+                          <BossIcon
+                            boss={boss}
+                            className="table-icon"
+                            title={`${RATE_LABELS[rate]} against ${translate(boss.name)}`}
+                          />
+                        </SortHeader>
+                      ))}
                       <SortHeader
-                        key={boss.bossId}
-                        field={`boss:${boss.bossId}`}
+                        field="avgConstellation"
                         sort={sortedBy}
                         onSort={onSort}
-                        title={`${RATE_LABELS[rate]} against ${translate(boss.name)}`}
-                        className="sc-boss-column"
+                        title="Average constellation, and the share of each one"
                       >
-                        <BossIcon
-                          boss={boss}
-                          className="table-icon"
-                          title={`${RATE_LABELS[rate]} against ${translate(boss.name)}`}
-                        />
+                        Constellations
                       </SortHeader>
-                    ))}
-                    <SortHeader
-                      field="avgConstellation"
-                      sort={sortedBy}
-                      onSort={onSort}
-                      title="Average constellation, and the share of each one"
-                    >
-                      Constellations
-                    </SortHeader>
-                    {isSingleBoss && <th>Median time</th>}
-                    <SortHeader
-                      field="relativeTime"
-                      sort={sortedBy}
-                      onSort={onSort}
-                      title="Clear time compared to the median of the same fight (cycle, boss and difficulty)"
-                    >
-                      Vs. median
-                    </SortHeader>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((c, i) => (
-                    <tr
-                      key={c.characterKey}
-                      className="pointer"
-                      tabIndex={0}
-                      aria-haspopup="dialog"
-                      onKeyDown={clickOnEnterOrSpace}
-                      onClick={(event) => {
-                        setOpenedKey(c.characterKey);
-                        applyModalBodyStyle(getRelativeCoords(event));
-                      }}
-                    >
-                      <td className="sc-index">{i + 1}</td>
-                      <td className="sc-sticky">
-                        <CharacterName character={c} />
-                      </td>
-                      <td>
-                        <RateBar
-                          rate={c[rateField]}
-                          title={
-                            rate === "use"
-                              ? `Owners had ${plural(c.ownerRuns, "run")}`
-                              : `Used in ${c.runs} of ${data.sample.runs} runs`
-                          }
-                        />
-                      </td>
-                      <td>{c.runs}</td>
-                      {bossColumns.map(({ bossId }) => {
-                        const boss = c.bosses.find((b) => b.bossId === bossId);
-                        return (
-                          <td key={bossId} title={plural(boss?.clears || 0, "clear")}>
-                            {boss ? formatRate(boss[rateField]) : "-"}
-                          </td>
-                        );
-                      })}
-                      <td>
-                        <ConstellationSplit character={c} />
-                      </td>
-                      {isSingleBoss && (
-                        <td>
-                          <Times times={c.bosses[0]?.times || []} />
-                        </td>
-                      )}
-                      <td>
-                        <RelativeTime value={c.relativeTime} clears={c.clears} />
-                      </td>
+                      {isSingleBoss && <th>Median time</th>}
+                      <SortHeader
+                        field="relativeTime"
+                        sort={sortedBy}
+                        onSort={onSort}
+                        title="Clear time compared to the median of the same fight (cycle, boss and difficulty)"
+                      >
+                        Vs. median
+                      </SortHeader>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {rows.map((c, i) => (
+                      <tr
+                        key={c.characterKey}
+                        className="pointer"
+                        tabIndex={0}
+                        aria-haspopup="dialog"
+                        onKeyDown={clickOnEnterOrSpace}
+                        onClick={(event) => openCharacter(event, c.characterKey)}
+                      >
+                        <td className="sc-index">{i + 1}</td>
+                        <td className="sc-sticky">
+                          <CharacterName character={c} iconSize={25} />
+                        </td>
+                        <td>
+                          <RateBar
+                            rate={c[rateField]}
+                            title={
+                              rate === "use"
+                                ? `Owners had ${plural(c.ownerRuns, "run")}`
+                                : `Used in ${c.runs} of ${data.sample.runs} runs`
+                            }
+                          />
+                        </td>
+                        <td>{c.runs}</td>
+                        {bossColumns.map(({ bossId }) => {
+                          const boss = c.bosses.find((b) => b.bossId === bossId);
+                          return (
+                            <td key={bossId} title={plural(boss?.clears || 0, "clear")}>
+                              {boss ? formatRate(boss[rateField]) : "-"}
+                            </td>
+                          );
+                        })}
+                        <td>
+                          <ConstellationSplit character={c} />
+                        </td>
+                        {isSingleBoss && (
+                          <td>
+                            <Times times={c.bosses[0]?.times || []} />
+                          </td>
+                        )}
+                        <td>
+                          <RelativeTime value={c.relativeTime} clears={c.clears} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          )}
 
           {opened && (
             <CharacterStatsModal

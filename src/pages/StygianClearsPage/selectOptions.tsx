@@ -8,11 +8,27 @@ import { StygianBossesData } from "../StygianHistoryPage/types";
 
 type Translate = (text: string) => string;
 
-export const difficultyOption = (difficulty: number, translate: Translate): SelectOption => ({
+const difficultyOption = (difficulty: number, translate: Translate): SelectOption => ({
   value: `${difficulty}`,
   label: translate(DIFFICULTY_NAMES[difficulty]),
   icon: <DifficultyBadge difficulty={difficulty} />,
 });
+
+// "" = Dire and Fearless, the default
+export const getDifficultyOptions = (translate: Translate): SelectOption[] => [
+  { value: "all", label: "All difficulties" },
+  {
+    value: "",
+    label: `${translate(DIFFICULTY_NAMES[6])} + ${translate(DIFFICULTY_NAMES[5])}`,
+    icon: (
+      <>
+        <DifficultyBadge difficulty={6} />
+        <DifficultyBadge difficulty={5} />
+      </>
+    ),
+  },
+  ...[6, 5, 4, 3, 2, 1].map((d) => difficultyOption(d, translate)),
+];
 
 type Stage = StygianBossesData["stages"][number];
 

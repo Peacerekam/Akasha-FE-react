@@ -34,7 +34,7 @@ export const CharacterStatsModal: React.FC<CharacterStatsModalProps> = ({
   const { characterKey, name, icon, runs, constellations, weapons } = character;
   const key = { key: characterKey, name, icon };
   const rateField = RATE_FIELDS[filters.rate];
-  const cycle = filters.scheduleId === "all" ? undefined : (filters.scheduleId ?? latestCycleId);
+  const cycle = filters.scheduleId ?? latestCycleId;
 
   const bosses = [...character.bosses].sort(
     (a, b) => (b[rateField] ?? -1) - (a[rateField] ?? -1) || b.clears - a.clears,
@@ -152,13 +152,18 @@ export const CharacterStatsModal: React.FC<CharacterStatsModalProps> = ({
                         <RateBar rate={b[rateField]} />
                       </td>
                       <td>
-                        <Link
-                          title="Show the clears"
-                          to={getClearsLink(filters, cycle, [characterKey], b.bossId)}
-                          onClick={() => window.scrollTo(0, 0)}
-                        >
-                          {b.clears}
-                        </Link>
+                        {/* clears can't be filtered by the Traveler of any element */}
+                        {characterKey === "Traveler" ? (
+                          b.clears
+                        ) : (
+                          <Link
+                            title="Show the clears"
+                            to={getClearsLink(filters, cycle, [characterKey], b.bossId)}
+                            onClick={() => window.scrollTo(0, 0)}
+                          >
+                            {b.clears}
+                          </Link>
+                        )}
                       </td>
                       <td>
                         <Times times={b.times} />

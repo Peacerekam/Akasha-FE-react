@@ -1,4 +1,4 @@
-import { CalculationTeammate, Elements, TeammatesCompact } from "../../components";
+import { CalculationTeammate, Elements, Pagination, TeammatesCompact } from "../../components";
 import {
   RATE_FIELDS,
   RATE_LABELS,
@@ -17,6 +17,7 @@ import { useStygianStats } from "./useStygianStats";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 const PAGE_SIZE = 20;
+const COLUMN_COUNT = 8;
 const MAX_BOSS_ICONS = 3; // the others are in the title of "+2"
 
 // less is better: these start from the lowest
@@ -77,10 +78,12 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
     size: PAGE_SIZE,
   });
 
-  const cycle = filters.scheduleId === "all" ? undefined : (filters.scheduleId ?? latestCycleId);
+  const cycle = filters.scheduleId ?? latestCycleId;
   const teams = response?.data || [];
   const totalRows = response?.totalRows || 0;
   const firstRow = (page - 1) * PAGE_SIZE;
+  // blank rows keep the last page as tall as the others, same as in CustomTable
+  const fillerRowCount = totalRows < PAGE_SIZE ? 0 : Math.max(0, PAGE_SIZE - teams.length);
 
   const onSort = (field: string) =>
     setSort({
@@ -147,10 +150,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
                     <tr key={team.teamKey}>
                       <td className="sc-index">{firstRow + i + 1}</td>
                       <td>
-                        <TeammatesCompact
-                          teammates={team.characters.map(toTeammate)}
-                          scale={1.25}
-                        />
+                        <TeammatesCompact teammates={team.characters.map(toTeammate)} />
                       </td>
                       <td>
                         <RateBar
@@ -190,27 +190,22 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
                       <td>{team.medianLimitedCost ?? "-"}</td>
                     </tr>
                   ))}
+                  {Array.from({ length: fillerRowCount }, (_, i) => (
+                    <tr key={`filler-${i}`} style={{ pointerEvents: "none" }}>
+                      <td colSpan={COLUMN_COUNT} />
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
+            <Pagination
+              pageSize={PAGE_SIZE}
+              pageNumber={page}
+              totalRows={totalRows}
+              rows={teams}
+              onPageChange={(newPage) => setPaging({ queryKey, page: newPage })}
+            />
           </div>
-
-          {totalRows > PAGE_SIZE && (
-            <div className="sh-chips sc-pager">
-              <button disabled={page === 1} onClick={() => setPaging({ queryKey, page: page - 1 })}>
-                Previous
-              </button>
-              <span>
-                {firstRow + 1}–{Math.min(firstRow + PAGE_SIZE, totalRows)} of {totalRows} teams
-              </span>
-              <button
-                disabled={firstRow + PAGE_SIZE >= totalRows}
-                onClick={() => setPaging({ queryKey, page: page + 1 })}
-              >
-                Next
-              </button>
-            </div>
-          )}
         </>
       )}
     </StatsState>

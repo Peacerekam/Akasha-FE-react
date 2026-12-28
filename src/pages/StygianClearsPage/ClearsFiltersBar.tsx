@@ -5,6 +5,8 @@ import {
   ClearsFilters,
   CostField,
   MAX_CHARACTERS,
+  MAX_EXCLUDED_CHARACTERS,
+  getStartedCycles,
 } from "./clearsFilters";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
@@ -12,7 +14,7 @@ import {
   ANY_CONSTELLATION_OPTION,
   constellationOption,
   cycleOption,
-  difficultyOption,
+  getDifficultyOptions,
 } from "./selectOptions";
 
 import { BossFilter } from "./BossFilter";
@@ -22,6 +24,7 @@ import { RankModeToggle } from "../StygianHistoryPage/stygianRanks";
 import { SegmentedSwitch } from "../../components/SegmentedSwitch";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
 import { components } from "react-select";
+import { cssJoin } from "../../utils/helpers";
 import { getTravelerElement } from "../StygianHistoryPage/stygianHistoryUtils";
 
 const MODES: { value: StygianMode; label: string }[] = [
@@ -109,6 +112,7 @@ const CharacterChip: React.FC<CharacterChipProps> = ({
 };
 
 type CharacterSearchProps = {
+  title?: string;
   max?: number; // most characters that can be chosen
   characterKeys: string[];
   nameOf: NameOf;
@@ -119,6 +123,7 @@ type CharacterSearchProps = {
 };
 
 export const CharacterSearch: React.FC<CharacterSearchProps> = ({
+  title = "Add character",
   max = MAX_CHARACTERS,
   characterKeys,
   nameOf,
@@ -129,7 +134,7 @@ export const CharacterSearch: React.FC<CharacterSearchProps> = ({
 }) => (
   <FilterSelect
     className="sc-character-search"
-    title="Add character"
+    title={title}
     placeholder={disabled ? `Up to ${max} characters` : "Add character..."}
     options={characterKeys
       .filter((key) => !exclude.includes(key))
@@ -144,6 +149,56 @@ export const CharacterSearch: React.FC<CharacterSearchProps> = ({
     closeMenuOnSelect={false} // to add several at once
     onChange={onAdd}
   />
+);
+
+type CharacterListProps = {
+  label: string;
+  searchTitle: string;
+  className?: string;
+  characters: CharacterFilter[];
+  max: number;
+  characterKeys: string[];
+  nameOf: NameOf;
+  iconOf: IconOf;
+  taken: string[]; // chosen in either list
+  onChange: (characters: CharacterFilter[]) => void;
+};
+
+const CharacterList: React.FC<CharacterListProps> = ({
+  label,
+  searchTitle,
+  className,
+  characters,
+  max,
+  characterKeys,
+  nameOf,
+  iconOf,
+  taken,
+  onChange,
+}) => (
+  <div className={cssJoin(["sc-character-list", className || ""])} role="group" aria-label={label}>
+    <span className="sc-filters-label">{label}</span>
+    {characters.map((character, i) => (
+      <CharacterChip
+        key={character.key}
+        character={character}
+        nameOf={nameOf}
+        iconOf={iconOf}
+        onChange={(next) => onChange(characters.map((c, j) => (j === i ? next : c)))}
+        onRemove={() => onChange(characters.filter((_, j) => j !== i))}
+      />
+    ))}
+    <CharacterSearch
+      title={searchTitle}
+      max={max}
+      characterKeys={characterKeys}
+      nameOf={nameOf}
+      iconOf={iconOf}
+      exclude={taken}
+      disabled={characters.length >= max}
+      onAdd={(key) => onChange([...characters, { key }])}
+    />
+  </div>
 );
 
 type CostInputProps = {
@@ -252,7 +307,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
   onChange,
   onReset,
 }) => {
-  const { mode, difficulty, scheduleId, bossId, characters } = filters;
+  const { mode, difficulty, scheduleId, bossId, characters, excludedCharacters = [] } = filters;
   const { translate } = useContext(TranslationContext);
   const nameOf = useMemo<NameOf>(
     () => (key) => {
@@ -264,32 +319,35 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
   );
   const iconOf: IconOf = (key) => characterIcons[characterNames[key]];
 
-  const difficultyOptions = useMemo(
-    () => [
-      { value: "", label: "All difficulties" },
-      ...[6, 5, 4, 3, 2, 1].map((d) => difficultyOption(d, translate)),
-    ],
-    [translate],
-  );
+  const cycles = useMemo(() => getStartedCycles(bosses), [bosses]);
+  // without the boss data the latest cycle isn't known, all of them are shown then
+  const cycleId = scheduleId ?? cycles[0]?.id ?? "all";
+  const stage = cycles.find(({ id }) => id === cycleId)?.stage;
+
+  const difficultyOptions = useMemo(() => getDifficultyOptions(translate), [translate]);
 
   const cycleOptions = useMemo(
     () => [
-      { value: "", label: "All cycles" },
-      ...Object.entries(bosses?.stages || {})
-        .sort(([a], [b]) => +b - +a)
-        .map(([id, stage]) => cycleOption(+id, stage)),
+      { value: "all", label: "All cycles" },
+      ...cycles.map(({ id, stage: cycleStage }) => cycleOption(id, cycleStage)),
     ],
-    [bosses],
+    [cycles],
   );
 
-  const setCharacters = (next: CharacterFilter[]) => onChange({ characters: next });
+  const listProps = {
+    characterKeys,
+    nameOf,
+    iconOf,
+    taken: [...characters, ...excludedCharacters].map((c) => c.key),
+  };
 
   const isDefault =
     mode === "solo" &&
     !difficulty &&
-    !scheduleId &&
+    (!scheduleId || scheduleId === cycles[0]?.id) &&
     !bossId &&
     characters.length === 0 &&
+    excludedCharacters.length === 0 &&
     COST_FIELDS.every((field) => filters[field] === undefined);
 
   return (
@@ -300,13 +358,13 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
             <FilterSelect
               label="Cycle"
               options={cycleOptions}
-              value={`${scheduleId ?? ""}`}
+              value={`${cycleId}`}
               onChange={(value) => {
-                const next = value ? +value : undefined;
-                const stage = next ? bosses?.stages?.[next] : undefined;
-                const keepBoss = !stage || stage[mode]?.includes(bossId || "");
+                const next = value === "all" ? "all" : +value;
+                const nextStage = cycles.find(({ id }) => id === next)?.stage;
+                const keepBoss = !nextStage || nextStage[mode]?.includes(bossId || "");
                 onChange({
-                  scheduleId: next,
+                  scheduleId: next === cycles[0]?.id ? undefined : next,
                   bossId: keepBoss ? bossId : undefined,
                 });
               }}
@@ -314,8 +372,8 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
             <FilterSelect
               label="Difficulty"
               options={difficultyOptions}
-              value={`${difficulty ?? ""}`}
-              onChange={(value) => onChange({ difficulty: value ? +value : undefined })}
+              value={difficulty ?? ""}
+              onChange={(value) => onChange({ difficulty: value || undefined })}
             />
           </div>
 
@@ -339,31 +397,29 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
 
         <BossFilter
           bosses={bosses}
-          stageBosses={scheduleId ? bosses?.stages[scheduleId]?.[mode] : undefined}
+          stageBosses={stage?.[mode]}
           bossId={bossId}
           onChange={(next) => onChange({ bossId: next })}
         />
       </div>
 
       <div className="sc-filters-row sc-characters-row">
-        <span className="sc-filters-label">Team includes</span>
-        {characters.map((character, i) => (
-          <CharacterChip
-            key={character.key}
-            character={character}
-            nameOf={nameOf}
-            iconOf={iconOf}
-            onChange={(next) => setCharacters(characters.map((c, j) => (j === i ? next : c)))}
-            onRemove={() => setCharacters(characters.filter((_, j) => j !== i))}
-          />
-        ))}
-        <CharacterSearch
-          characterKeys={characterKeys}
-          nameOf={nameOf}
-          iconOf={iconOf}
-          exclude={characters.map((c) => c.key)}
-          disabled={characters.length >= MAX_CHARACTERS}
-          onAdd={(key) => setCharacters([...characters, { key }])}
+        <CharacterList
+          label="Team includes"
+          searchTitle="Add included character"
+          characters={characters}
+          max={MAX_CHARACTERS}
+          onChange={(next) => onChange({ characters: next })}
+          {...listProps}
+        />
+        <CharacterList
+          label="Team excludes"
+          searchTitle="Add excluded character"
+          className="sc-excluded"
+          characters={excludedCharacters}
+          max={MAX_EXCLUDED_CHARACTERS}
+          onChange={(next) => onChange({ excludedCharacters: next })}
+          {...listProps}
         />
         {!isDefault && (
           <button className="sc-reset" onClick={onReset}>

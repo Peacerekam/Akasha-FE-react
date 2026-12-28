@@ -1175,7 +1175,8 @@ $sh-bright: #5f97a5;
         border-radius: 0;
         background: transparent;
       }
-      &:hover {
+      &:hover,
+      &:focus-visible {
         outline: 2px solid orange;
         outline-offset: -2px;
       }
@@ -1230,8 +1231,8 @@ $sh-bright: #5f97a5;
     }
   }
 
-  // Boss Tiers: tier letter with its time range, boss icons as tiles
-  .sh-boss-tier {
+  // tier letter with its range (time or rate)
+  .sh-tier {
     .sh-tier-label > span {
       display: flex;
       flex-direction: column;
@@ -1244,6 +1245,10 @@ $sh-bright: #5f97a5;
         opacity: 0.8;
       }
     }
+  }
+
+  // Boss Tiers: boss icons as tiles
+  .sh-boss-tier {
     .sh-tier-tile {
       display: grid;
       place-items: center;
@@ -1427,6 +1432,90 @@ $sh-bright: #5f97a5;
       bottom: -3px;
       border-right: 2px dashed rgba(255, 106, 90, 0.7);
     }
+  }
+
+  .sh-compare {
+    h4 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 0;
+    }
+    .sh-rematch-summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+  }
+
+  .sh-compare-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 70px;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    border-top: 1px solid $sh-line;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    &:focus-visible {
+      outline: 2px solid orange;
+    }
+
+    .sh-boss {
+      margin: 0 3px; // room for its rings
+    }
+
+    // on the left, away from the median line
+    .sh-bar span {
+      right: auto;
+      left: 6px;
+    }
+  }
+
+  .sh-compare-median {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    margin-left: -1px;
+    background: #fff;
+  }
+
+  .sh-compare-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 5px;
+
+    .sh-mini-team {
+      margin-top: 0;
+    }
+  }
+
+  .sh-compare-text {
+    display: grid;
+    font-size: 13px;
+    line-height: 1.3;
+    color: $sh-dim;
+
+    a {
+      color: $sh-gold;
+    }
+    .sh-compare-team-rank {
+      display: inline-block; // wraps as a whole
+    }
+  }
+
+  .sh-compare-rank {
+    text-align: right;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: $sh-gold;
   }
 
   .sh-delta {

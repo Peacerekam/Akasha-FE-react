@@ -12,6 +12,7 @@ import {
   ClearsFilters,
   filtersToApiParams,
   filtersToSearch,
+  getStartedCycles,
   parseFilters,
   sanitizeFilters,
 } from "./clearsFilters";
@@ -291,6 +292,7 @@ const getColumns = (
   },
 ];
 
+// bosses are only missing when they could not be loaded
 export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses }) => {
   const [characterKeys, setCharacterKeys] = useState<string[]>([]);
   const [characterNames, setCharacterNames] = useState<Record<string, string>>({});
@@ -302,7 +304,10 @@ export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses })
     () => sanitizeFilters(parseFilters(searchParams), bosses),
     [searchParams, bosses],
   );
-  const apiFilters = useMemo(() => filtersToApiParams(filters), [filters]);
+  const apiFilters = useMemo(
+    () => filtersToApiParams(filters, getStartedCycles(bosses)[0]?.id),
+    [filters, bosses],
+  );
   const columns = useMemo(() => getColumns(bosses, filters.mode), [bosses, filters.mode]);
 
   // drop rotations/bosses that don't exist from the URL once boss data is known
@@ -321,7 +326,7 @@ export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses })
     axios
       .get("/api/stygianHistory/characters", {
         signal: controller.signal,
-        params: { mode: filters.mode, difficulty: filters.difficulty },
+        params: { mode: apiFilters.mode, difficulty: apiFilters.difficulty },
       })
       .then((response) => {
         const rows: { characterKey: string; name?: string }[] = response.data?.data || [];
@@ -332,7 +337,7 @@ export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses })
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [filters.mode, filters.difficulty]);
+  }, [apiFilters.mode, apiFilters.difficulty]);
 
   // the endpoint above has no icons, the character filter of the builds page does
   useEffect(() => {

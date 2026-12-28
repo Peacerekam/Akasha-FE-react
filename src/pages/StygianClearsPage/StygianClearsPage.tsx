@@ -7,7 +7,6 @@ import {
   STYGIAN_TABS,
   StatsFilters,
   StygianTab,
-  getStartedCycles,
   parseStatsFilters,
   parseTab,
   statsFiltersToSearch,
@@ -29,6 +28,7 @@ import { TrendsView } from "./TrendsView";
 import { UploadHint } from "./UploadHint";
 import { cssJoin } from "../../utils/helpers";
 import { fetchStygianBosses } from "../StygianHistoryPage/stygianHistoryUtils";
+import { getStartedCycles } from "./clearsFilters";
 
 const StatsTab: React.FC<{ tab: StygianTab; bosses: StygianBossesData }> = ({ tab, bosses }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -46,7 +46,13 @@ const StatsTab: React.FC<{ tab: StygianTab; bosses: StygianBossesData }> = ({ ta
         isTeams={tab === "teams"}
         onChange={updateFilters}
       />
-      {tab === "characters" && <CharactersView filters={filters} bosses={bosses} />}
+      {tab === "characters" && (
+        <CharactersView
+          filters={filters}
+          bosses={bosses}
+          onViewChange={(view) => updateFilters({ view })}
+        />
+      )}
       {tab === "trends" && <TrendsView filters={filters} />}
       {tab === "teams" && (
         <TeamsView filters={filters} latestCycleId={getStartedCycles(bosses)[0]?.id} />
@@ -78,7 +84,8 @@ export const StygianClearsPage: React.FC = () => {
   }, [translate]);
 
   const content = (() => {
-    if (tab === "clears") return <ClearsView bosses={bosses} />;
+    // the latest cycle is the default one, clears of all cycles are shown if it isn't known
+    if (tab === "clears" && (bosses || hasBossesError)) return <ClearsView bosses={bosses} />;
     if (bosses) return <StatsTab tab={tab} bosses={bosses} />;
     if (hasBossesError) {
       return <p className="sh-empty">Could not load the statistics, try again later.</p>;

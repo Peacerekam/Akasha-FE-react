@@ -27,7 +27,7 @@ type StatsRates = {
   useRate: number | null; // null: no known owners
 };
 
-type StatsCharacterInfo = {
+export type StatsCharacterInfo = {
   characterKey: string;
   avatarId: number;
   element: string;
@@ -63,6 +63,9 @@ export type CharactersResponse = {
     sample: StatsSample;
     bosses: (StatsBoss & { clears: number; times: StatsTime[] })[];
     characters: CharacterStats[];
+    // both are missing in responses of an older backend
+    traveler?: CharacterStats | null; // all elements as one character, null: not used
+    unused?: StatsCharacterInfo[]; // released characters without a run
   };
 };
 

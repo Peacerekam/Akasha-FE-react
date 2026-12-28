@@ -3,10 +3,16 @@ import { createPortal } from "react-dom";
 
 import { AssetFallback } from "../../components/AssetFallback";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { STAT_KEYS } from "../../components/StatIcon";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 import { keepTabInside } from "../../utils/keyboard";
 import { revertModalBodyStyle } from "../../utils/helpers";
-import { ATTRIBUTION_INFO, DIFFICULTY_NAMES, getBossIconUrls } from "./stygianHistoryUtils";
+import {
+  ATTRIBUTION_INFO,
+  DIFFICULTY_NAMES,
+  getBossIconUrls,
+  getTravelerElement,
+} from "./stygianHistoryUtils";
 import { ModalHostContext } from "../../context/ModalHost/ModalHostContext";
 import { FAST_DIRE_TIME, getStygianMedal } from "../../utils/stygianMedal";
 import { CharacterLike, useStygianTranslate } from "./useStygianTranslate";
@@ -86,6 +92,13 @@ export const MiniCharacter: React.FC<
     <CharacterIcon {...props} />
   </span>
 );
+
+// tells the Traveler's tiles apart, they share one portrait
+export const TravelerElement: React.FC<{ character: { key: string } }> = ({ character }) => {
+  const element = getTravelerElement(character);
+  if (!element || !STAT_KEYS[element]) return null;
+  return <img className="sh-tier-element" src={STAT_KEYS[element]} alt={element} />;
+};
 
 // shown over a portrait, placed by the parent's styles; nothing at C0
 export const ConstellationBadge: React.FC<{ constellation?: number }> = ({ constellation }) =>

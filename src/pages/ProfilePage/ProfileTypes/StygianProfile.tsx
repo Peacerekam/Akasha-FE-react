@@ -41,6 +41,7 @@ import {
   faPuzzlePiece,
   faRankingStar,
   faRepeat,
+  faScaleBalanced,
   faShareNodes,
   faSkull,
   faTableCells,
@@ -50,6 +51,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import { CharacterBuildModal } from "../../StygianHistoryPage/CharacterBuildModal";
+import { CompareView } from "../../StygianHistoryPage/CompareView";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { LastProfilesContext } from "../../../context/LastProfiles/LastProfilesContext";
@@ -67,7 +69,7 @@ import { isSameProfileTab } from "../../../utils/profileTabs";
 import { useCanSeeStygian } from "../../../context/SessionData/useCanSeeStygian";
 import { useStygianUpload } from "../../StygianHistoryPage/useStygianUpload";
 
-type Tab = "solo" | "coop" | "tier" | "bosses" | "rematch" | "heat" | "pairs";
+type Tab = "solo" | "coop" | "tier" | "bosses" | "rematch" | "heat" | "pairs" | "compare";
 
 const TABS: { tab: Tab; label: string; icon: IconDefinition }[] = [
   { tab: "solo", label: "Solo", icon: faUser },
@@ -77,6 +79,7 @@ const TABS: { tab: Tab; label: string; icon: IconDefinition }[] = [
   { tab: "rematch", label: "Rematches", icon: faRepeat },
   { tab: "heat", label: "Heatmap", icon: faTableCells },
   { tab: "pairs", label: "Pairs", icon: faPuzzlePiece },
+  { tab: "compare", label: "Compare", icon: faScaleBalanced },
 ];
 
 const isTab = (value: string | null): value is Tab => TABS.some(({ tab }) => tab === value);
@@ -538,6 +541,16 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
         return <HeatmapView {...statsProps} />;
       case "pairs":
         return <PairsView {...statsProps} />;
+      case "compare":
+        return (
+          <CompareView
+            uid={uid}
+            runs={soloRuns}
+            bosses={bosses}
+            refreshKey={playerData}
+            onGoToRun={goToRun}
+          />
+        );
       default:
         return (
           // ranks of every solo run in one request, so switching runs needs none

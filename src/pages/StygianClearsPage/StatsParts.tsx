@@ -13,17 +13,19 @@ import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 type CharacterNameProps = {
   character: { characterKey: string; name: string; icon: string | null };
+  iconSize?: number;
 };
 
 export const CharacterName: React.FC<CharacterNameProps> = ({
   character: { characterKey, name, icon },
+  iconSize = 28,
 }) => {
   const { characterName, translate } = useStygianTranslate();
   const character = { key: characterKey, name, icon };
   const element = getTravelerElement(character);
   return (
     <span className="sc-character">
-      <MiniCharacter character={character} size={28} />
+      <MiniCharacter character={character} size={iconSize} />
       <span>
         {characterName(character)}
         {element && ` (${translate(element)})`}

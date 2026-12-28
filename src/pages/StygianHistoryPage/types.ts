@@ -153,6 +153,18 @@ export type OpenedCharacter = {
   battleId?: string; // solo battles only
 };
 
+// Response of /api/stygianHistory/compare/:uid, by battle _id: a solo battle among the
+// clears of the same cycle, battlefield and difficulty, the player's own one included
+export type StygianBattleComparison = {
+  faster: number; // clears with a lower time
+  outOf: number;
+  medianTime: number;
+  teamClears: number; // clears with the same 4 characters
+  teamFaster: number;
+};
+
+export type StygianComparisons = Record<string, StygianBattleComparison>;
+
 // Response of /api/stygianHistory/gear/:battleId/:avatarId: the character's
 // gear in the format of the build pages (artifacts as /api/artifacts/:uid/:md5)
 export type StygianGearWeapon = {

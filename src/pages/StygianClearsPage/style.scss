@@ -29,6 +29,7 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     flex-direction: column;
     gap: 16px;
     padding: 12px;
+    padding-top: 16px;
     background: $sc-field;
 
     // as far apart as the fields, which have a line each
@@ -189,6 +190,11 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     padding: 0 8px;
     font: inherit;
     font-size: 13px;
+
+    // has a value typed in
+    &:not(:placeholder-shown) {
+      border: 1px solid rgba(255, 165, 0, 0.6);
+    }
   }
 
   .sc-filters-row {
@@ -319,20 +325,41 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
 
   // a panel of its own, the chips sit closer together than fields with labels
   .sc-characters-row {
-    gap: 6px;
+    gap: 6px 24px;
     padding: 6px 12px;
     background: $sc-field;
+  }
 
+  .sc-character-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+
+    // the same width in both lists, their chips line up
     > .sc-filters-label {
-      margin-right: 8px;
+      min-width: 90px;
+    }
+
+    // muted red, the remove button's own red is hard to see on it
+    &.sc-excluded .sc-character-chip {
+      background: #8f4242;
+
+      > button:hover {
+        background: $sc-chip-inset;
+        color: inherit;
+      }
     }
   }
 
   @media (max-width: 500px) {
-    .sc-characters-row {
+    .sc-character-list {
+      flex: 1 1 100%;
+
       // the row's gap is wider than the one in a label
       > .sc-filters-label {
-        flex: 0 0 82px;
+        flex: 0 0 90px;
       }
 
       // on a row of its own once the chips leave too little room
@@ -351,6 +378,10 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
   .sc-select {
     font-size: 13px;
 
+    &.sc-select--is-disabled {
+      display: none;
+    }
+    
     // as tall as the switch it takes the place of (BossFilter)
     &.sc-boss-select .sc-select__control {
       min-height: 40px;
@@ -658,15 +689,59 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     text-align: right;
   }
 
+  // the table / tier list switch, with the note on the other side
+  .sc-stats-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+
+    .sc-stats-note {
+      margin: 0;
+    }
+  }
+
+  .sc-tier-list {
+    .sh-tier-label {
+      text-align: center; // "no owners" wraps on phones
+    }
+
+    // characters without a run
+    .sh-tier-tile:disabled {
+      cursor: default;
+      outline: none;
+    }
+
+    // more tiles next to the tiers on phones
+    @media (max-width: 500px) {
+      .sh-tier-row {
+        grid-template-columns: 56px minmax(0, 1fr);
+        min-height: 64px;
+      }
+
+      .sh-tier-tile {
+        width: 64px;
+        height: 64px;
+      }
+    }
+  }
+
   .sc-stats-table {
     font-variant-numeric: tabular-nums;
 
-    tbody tr {
-      height: 40px !important;
-    }
-
     td {
       white-space: nowrap;
+    }
+
+    // plain icons, same as .table-icon-text-pair of the other tables
+    .sc-character {
+      gap: 10px;
+
+      .sh-mini {
+        background: none;
+        border-radius: 0;
+      }
     }
 
     .sc-index {
@@ -691,10 +766,10 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     }
 
     .sc-clears-link {
-      // easier to hit than a digit
+      // easier to hit than a digit, any taller overflows the last row (scrollbar)
       display: inline-block;
-      padding: 8px;
-      margin: -8px;
+      padding: 6px 8px;
+      margin: -6px -8px;
     }
 
     // the character stays in view while the rest scrolls sideways
@@ -837,11 +912,6 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
         text-overflow: ellipsis;
       }
     }
-  }
-
-  .sc-pager {
-    justify-content: center;
-    margin: 12px 0 0;
   }
 }
 

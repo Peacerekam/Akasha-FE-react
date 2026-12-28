@@ -34,6 +34,9 @@ type PaginationProps = {
   setUnknownPage?: React.Dispatch<React.SetStateAction<boolean>> | null;
   calculationShortName?: string;
   alwaysShowIndexColumn?: boolean;
+  // for endpoints that page by number instead of a cursor: replaces setParams,
+  // the "skip to value" buttons are always disabled then
+  onPageChange?: ((page: number) => void) | null;
 };
 
 const accessFieldByString = (item: any, sort: string | null) => {
@@ -71,6 +74,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   setUnknownPage = null,
   calculationShortName = null,
   alwaysShowIndexColumn = false,
+  onPageChange = null,
 }) => {
   const { translate } = useContext(TranslationContext);
   const lastPage = Math.ceil(totalRows / pageSize) || (rows.length >= pageSize ? 0 : 1);
@@ -80,7 +84,14 @@ export const Pagination: React.FC<PaginationProps> = ({
   const firstItem = rows.length > 0 ? rows[0] : null;
   const lastItem = rows.length > 0 ? rows[rows.length - 1] : null;
 
+  // the labels stay clickable when their button is disabled
+  const goToPage = (n: number) => {
+    const newPage = Math.min(Math.max(n, 1), lastPage);
+    if (newPage !== pageNumber) onPageChange?.(newPage);
+  };
+
   const handleNextPage = () => {
+    if (onPageChange) return goToPage(pageNumber + 1);
     if (!setParams || isDataLoading) return;
 
     const nextValue = getCursorValue(lastItem, sort);
@@ -105,6 +116,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   };
 
   const handlePreviousPage = () => {
+    if (onPageChange) return goToPage(pageNumber - 1);
     if (!setParams || isDataLoading) return;
 
     const nextValue = getCursorValue(firstItem, sort);
@@ -130,6 +142,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   };
 
   const handleFirstPage = () => {
+    if (onPageChange) return goToPage(1);
     if (!setParams) return;
 
     if (setHideIndexColumn && setUnknownPage) {
@@ -147,6 +160,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   };
 
   const handleLastPage = () => {
+    if (onPageChange) return goToPage(lastPage);
     if (!setParams) return;
 
     if (setHideIndexColumn && setUnknownPage) {
@@ -167,6 +181,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   };
 
   const handleSetPage = (n: number) => {
+    if (onPageChange) return goToPage(n);
     if (!setParams) return;
     setParams((prev: FetchParams) => ({
       ...prev,
@@ -246,8 +261,12 @@ export const Pagination: React.FC<PaginationProps> = ({
   const _to = pageNumber * pageSize;
   const _mathFunc = totalRows !== 0 ? Math.min : Math.max;
 
-  const to = unknownPage ? _mathFunc(_to, totalRows) : lastItem?.index;
-  const from = unknownPage ? Math.max(to - pageSize + 1, 1) : firstItem?.index;
+  let to = unknownPage ? _mathFunc(_to, totalRows) : lastItem?.index;
+  let from = unknownPage ? Math.max(to - pageSize + 1, 1) : firstItem?.index;
+  if (onPageChange) {
+    from = _to - pageSize + 1;
+    to = Math.min(_to, totalRows);
+  }
 
   const handleSkipToValue = (value: number, dir?: "<" | ">") => {
     if (!setParams || !setHideIndexColumn || !setUnknownPage) return;
@@ -327,6 +346,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   };
 
   const disableSkip = !!sort && !sortToText[sort];
+  const disableSkipToValue = disableSkip || !!onPageChange;
   const highlightedSort = (
     <span style={{ color: "orange", fontWeight: 600 }}>
       {sort && sortToText[sort] ? translate(sortToText[sort]) || "?" : "?"}
@@ -382,11 +402,11 @@ export const Pagination: React.FC<PaginationProps> = ({
               text={skipBackText} // if on leaderboards page then shortcut values from context
               onConfirm={(value: number) => handleSkipToValue(value, ">")}
               className={`relative button-wrapper ${
-                disablePrevious || disableSkip ? "pointer-events-none" : ""
+                disablePrevious || disableSkipToValue ? "pointer-events-none" : ""
               }`}
             >
               <>
-                <button disabled={disablePrevious || disableSkip}>
+                <button disabled={disablePrevious || disableSkipToValue}>
                   <FontAwesomeIcon icon={faAnglesLeft} size="1x" />
                 </button>
                 <span className="button-label">skip</span>
@@ -424,11 +444,11 @@ export const Pagination: React.FC<PaginationProps> = ({
               text={skipNextText} // if on leaderboards page then shortcut values from context
               onConfirm={(value: number) => handleSkipToValue(value, "<")}
               className={`relative button-wrapper ${
-                disableNext || disableSkip ? "pointer-events-none" : ""
+                disableNext || disableSkipToValue ? "pointer-events-none" : ""
               }`}
             >
               <>
-                <button disabled={disableNext || disableSkip}>
+                <button disabled={disableNext || disableSkipToValue}>
                   <FontAwesomeIcon icon={faAnglesRight} size="1x" />
                 </button>
                 <span className="button-label">skip</span>

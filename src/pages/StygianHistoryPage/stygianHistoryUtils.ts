@@ -34,6 +34,32 @@ export const ATTRIBUTION_INFO: Record<string, string> = {
   none: "No gear recorded",
 };
 
+// Colors of the tier lists, bottom -> top: muted grays warming up
+// through cool blues and violets into pink, orange and bright gold.
+const TIER_COLOR_STOPS: [number, number, number][] = [
+  [0xc8, 0xc8, 0xc8], // gray
+  [0xb4, 0xbe, 0xcc], // blue-gray
+  [0x8f, 0xc4, 0xf2], // sky blue
+  [0xa8, 0x9c, 0xff], // periwinkle
+  [0xd8, 0x8c, 0xf8], // violet
+  [0xff, 0x8a, 0xc8], // pink
+  [0xff, 0xa8, 0x70], // orange
+  [0xff, 0xd8, 0x4a], // gold
+];
+
+export const getTierColor = (n: number, max: number) => {
+  const t = max > 1 ? (n - 1) / (max - 1) : 1;
+  const pos = t * (TIER_COLOR_STOPS.length - 1);
+  const i = Math.min(Math.floor(pos), TIER_COLOR_STOPS.length - 2);
+  const f = pos - i;
+  const [a, b] = [TIER_COLOR_STOPS[i], TIER_COLOR_STOPS[i + 1]];
+  const mix = (k: number) => Math.round(a[k] + (b[k] - a[k]) * f);
+  const base = `rgb(${mix(0)}, ${mix(1)}, ${mix(2)})`;
+  // a soft sheen that grows stronger toward the top tiers
+  const sheen = `rgba(255, 255, 255, ${(0.55 * t).toFixed(2)})`;
+  return `linear-gradient(135deg, ${sheen} 0%, transparent 55%), ${base}`;
+};
+
 // boss data does not change between rotations, keep it for the session
 let bossesRequest: Promise<StygianBossesData | undefined> | undefined;
 

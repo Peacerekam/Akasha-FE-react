@@ -1,14 +1,13 @@
-import { DifficultyBadge } from "../StygianHistoryPage/StygianHistoryParts";
-import { RATE_LABELS, RateMode, StatsFilters, getStartedCycles } from "./statsFilters";
+import { RATE_LABELS, RateMode, StatsFilters } from "./statsFilters";
 import React, { useMemo } from "react";
-import { cycleOption, difficultyOption } from "./selectOptions";
+import { cycleOption, getDifficultyOptions } from "./selectOptions";
 
 import { BossFilter } from "./BossFilter";
 import { CostRanges } from "./ClearsFiltersBar";
-import { DIFFICULTY_NAMES } from "../StygianHistoryPage/stygianHistoryUtils";
 import { FilterSelect } from "./FilterSelect";
 import { SegmentedSwitch } from "../../components/SegmentedSwitch";
 import { StygianBossesData } from "../StygianHistoryPage/types";
+import { getStartedCycles } from "./clearsFilters";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 const RATES: RateMode[] = ["appearance", "use"];
@@ -41,23 +40,7 @@ export const StatsFiltersBar: React.FC<StatsFiltersBarProps> = ({
   const stage = (cycles.find(({ id }) => id === scheduleId) ?? cycles[0])?.stage;
   const isAllCycles = !hasCycle || scheduleId === "all";
 
-  const difficultyOptions = useMemo(
-    () => [
-      { value: "all", label: "All difficulties" },
-      {
-        value: "",
-        label: `${translate(DIFFICULTY_NAMES[6])} + ${translate(DIFFICULTY_NAMES[5])}`,
-        icon: (
-          <>
-            <DifficultyBadge difficulty={6} />
-            <DifficultyBadge difficulty={5} />
-          </>
-        ),
-      },
-      ...[6, 5, 4, 3, 2, 1].map((d) => difficultyOption(d, translate)),
-    ],
-    [translate],
-  );
+  const difficultyOptions = useMemo(() => getDifficultyOptions(translate), [translate]);
 
   const cycleOptions = useMemo(
     () => [

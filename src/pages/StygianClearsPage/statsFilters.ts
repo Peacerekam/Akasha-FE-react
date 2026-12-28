@@ -1,4 +1,11 @@
-import { COST_FIELDS, COST_REGEX, CostField, filtersToSearch } from "./clearsFilters";
+import {
+  COST_FIELDS,
+  COST_REGEX,
+  CostField,
+  DIFFICULTY_REGEX,
+  filtersToSearch,
+  getStartedCycles,
+} from "./clearsFilters";
 import { faChartLine, faUser, faUsers } from "@fortawesome/free-solid-svg-icons";
 
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
@@ -23,22 +30,19 @@ export const RATE_LABELS: Record<RateMode, string> = {
   use: "Use rate",
 };
 
+// how the characters are shown
+export type CharactersLayout = "table" | "tiers";
+
 export type StatsFilters = {
   difficulty?: string; // "6", "all"; unset = Dire and Fearless
   scheduleId?: number | "all"; // unset = the latest cycle
   bossId?: string;
   rate: RateMode;
+  view: CharactersLayout;
 } & Partial<Record<CostField, number>>;
 
 export const parseTab = (search: URLSearchParams): StygianTab =>
   STYGIAN_TABS.find(({ value }) => value === search.get("tab"))?.value ?? "characters";
-
-// cycles that have started, newest first
-export const getStartedCycles = (bosses: StygianBossesData) =>
-  Object.entries(bosses.stages)
-    .filter(([, stage]) => Date.parse(`${stage.start.replace(" ", "T")}Z`) <= Date.now())
-    .map(([id, stage]) => ({ id: +id, stage }))
-    .sort((a, b) => b.id - a.id);
 
 // cycles and bosses that don't exist are dropped, as is a boss of another cycle
 export const parseStatsFilters = (
@@ -58,10 +62,11 @@ export const parseStatsFilters = (
     stage && parseTab(search) !== "trends" ? stage.solo.includes(bossId) : !!bosses.bosses[bossId];
 
   const filters: StatsFilters = {
-    difficulty: /^([1-6]|all)$/.test(difficulty) ? difficulty : undefined,
+    difficulty: DIFFICULTY_REGEX.test(difficulty) ? difficulty : undefined,
     scheduleId,
     bossId: isKnownBoss ? bossId : undefined,
     rate: search.get("rate") === "use" ? "use" : "appearance",
+    view: search.get("view") === "tiers" ? "tiers" : "table",
   };
   for (const field of COST_FIELDS) {
     const value = search.get(field) || "";
@@ -78,6 +83,7 @@ export const statsFiltersToSearch = (tab: StygianTab, filters: StatsFilters) => 
   if (filters.scheduleId) search.set("scheduleId", `${filters.scheduleId}`);
   if (filters.bossId) search.set("bossId", filters.bossId);
   if (filters.rate !== "appearance") search.set("rate", filters.rate);
+  if (filters.view !== "table") search.set("view", filters.view);
   for (const field of COST_FIELDS) {
     if (filters[field] !== undefined) search.set(field, `${filters[field]}`);
   }
@@ -85,23 +91,20 @@ export const statsFiltersToSearch = (tab: StygianTab, filters: StatsFilters) => 
 };
 
 export const statsFiltersToApiParams = (filters: StatsFilters) => {
-  const { rate, ...params } = filters;
+  const { rate, view, ...params } = filters;
   return params;
 };
 
-// The filters both kinds of tabs have stay when switching between them. Without a cycle
-// Clears show all of them and the statistics only the latest one.
+// the filters both kinds of tabs have stay when switching between them
 export const switchTab = (search: URLSearchParams, from: StygianTab, to: StygianTab) => {
   const next = new URLSearchParams(search);
   if (from === "clears") {
     const shared = ["difficulty", "scheduleId", "bossId", ...COST_FIELDS];
     for (const key of Array.from(search.keys())) if (!shared.includes(key)) next.delete(key);
-    if (next.has("bossId") && !next.has("scheduleId")) next.set("scheduleId", "all");
   }
   if (to === "clears") {
     next.delete("rate");
-    if (next.get("difficulty") === "all") next.delete("difficulty");
-    if (next.get("scheduleId") === "all") next.delete("scheduleId");
+    next.delete("view");
   }
   if (to === "characters") next.delete("tab");
   else next.set("tab", to);
@@ -111,13 +114,13 @@ export const switchTab = (search: URLSearchParams, from: StygianTab, to: Stygian
 // link to the clears behind a number, the given cycle is the one the statistics are of
 export const getClearsLink = (
   filters: StatsFilters,
-  scheduleId: number | undefined,
+  scheduleId: StatsFilters["scheduleId"],
   characters: string[],
   bossId = filters.bossId,
 ) => {
   const search = filtersToSearch({
     mode: "solo",
-    difficulty: Number(filters.difficulty) || undefined,
+    difficulty: filters.difficulty,
     scheduleId,
     bossId,
     characters: characters.map((key) => ({ key })),
