@@ -1,9 +1,9 @@
 // same normalization as react-select's default filter: case, accents and outer spaces are ignored
-const normalize = (text: string) =>
+export const normalize = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 // 0 = text starts with the query, 1 = a later word does, 2 = match inside a word, 3 = no match
-const getSearchRank = (text: string, normalizedQuery: string) => {
+export const getSearchRank = (text: string, normalizedQuery: string) => {
   const normalizedText = normalize(text);
   let index = normalizedText.indexOf(normalizedQuery);
   if (index === -1) return 3;

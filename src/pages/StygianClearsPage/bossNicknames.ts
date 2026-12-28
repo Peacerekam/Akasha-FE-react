@@ -1,5 +1,5 @@
-// What the community calls the bosses, by boss id. Only used by the search of
-// the boss select, a boss can have any number of them.
+// What the community calls the bosses, by boss id: found by the search of the
+// boss select and shown next to the names. A boss can have any number of them.
 export const BOSS_NICKNAMES: Record<string, string[]> = {
   aeonblight_drake: ["Drake"],
   battle_hardened_domovoy_sculptor: ["Grandpa"],

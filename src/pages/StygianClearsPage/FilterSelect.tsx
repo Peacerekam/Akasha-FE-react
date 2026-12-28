@@ -1,5 +1,8 @@
 import ReactSelect, { StylesConfig, createFilter } from "react-select";
 import React, { useId, useMemo, useState } from "react";
+import Highlighter from "react-highlight-words";
+
+import { getSearchRank, normalize } from "../../utils/searchRank";
 
 import { cssJoin } from "../../utils/helpers";
 
@@ -8,7 +11,7 @@ export type SelectOption = {
   label: string; // also what the search and screen readers use
   icon?: React.ReactNode;
   text?: string; // shown next to the icon instead of the label, "" = only the icon
-  nicknames?: string[]; // other names the search finds, not shown
+  nicknames?: string[]; // other names the search finds, shown muted after the label
 };
 
 // "hutao" finds "Hu Tao", the value ("hydro_tulpa") is there for the English name in
@@ -19,16 +22,41 @@ const matchesSearch = createFilter<SelectOption>({
     withoutSpaces([label, value, ...(data.nicknames || [])].join("|")),
 });
 
-// "bat" is a nickname, but also the start of every "Battle-Hardened ..."
-const hasNickname = ({ nicknames }: SelectOption, search: string) =>
-  !!nicknames?.some((name) => withoutSpaces(name).toLowerCase().startsWith(search));
-
-const nicknamesFirst = (options: SelectOption[], input: string) => {
-  const search = withoutSpaces(input).toLowerCase();
-  if (!search) return options;
-  return [...options].sort(
-    (a, b) => Number(hasNickname(b, search)) - Number(hasNickname(a, search)),
+// the search as a pattern that also finds "Hu Tao" with "hutao"
+const getHighlightPattern = (input: string) =>
+  Array.from(withoutSpaces(input), (char) => char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(
+    "\\s*",
   );
+
+// " battle hardened glacial wolf ", to compare whole words
+const toWords = (text: string) => ` ${text.toLowerCase().replace(/[\s:-]+/g, " ")} `;
+
+// without those the label already has: "Wolf" of "Battle-Hardened Glacial Wolf", but
+// not "Bat" of "Battle-Hardened Iktomisaurus"
+const getShownNicknames = ({ label, nicknames }: SelectOption) =>
+  (nicknames || []).filter((name) => !toWords(label).includes(toWords(name))).join(", ");
+
+// Best matches first, as in the filters of the tables: names that start with the search,
+// then those with a later word that does. The others keep their order.
+const sortBySearch = (options: SelectOption[], input: string) => {
+  const query = normalize(input);
+  const spacelessQuery = withoutSpaces(query);
+  if (!spacelessQuery) return options;
+
+  const rankOf = (name: string) =>
+    Math.min(getSearchRank(name, query), getSearchRank(withoutSpaces(name), spacelessQuery));
+
+  return options
+    .map((option) => {
+      const nicknameRank = Math.min(3, ...(option.nicknames || []).map(rankOf));
+      return {
+        option: { ...option }, // a new object, so that the focus goes back to the first one
+        rank: Math.min(nicknameRank, rankOf(option.label), rankOf(option.value)),
+        nicknameRank, // "bat" is a nickname, but also the start of every "Battle-Hardened ..."
+      };
+    })
+    .sort((a, b) => a.rank - b.rank || a.nicknameRank - b.nicknameRank)
+    .map(({ option }) => option);
 };
 
 // only the layout of react-select's own styles, the look is in style.scss (.sc-select)
@@ -80,26 +108,44 @@ export const FilterSelect: React.FC<FilterSelectProps> = ({
 }) => {
   const inputId = useId();
   const [input, setInput] = useState("");
-  const sortedOptions = useMemo(() => nicknamesFirst(options, input), [options, input]);
+  const sortedOptions = useMemo(() => sortBySearch(options, input), [options, input]);
+
+  const highlightPattern = getHighlightPattern(input);
+  const highlight = (text: string) => (
+    <Highlighter
+      highlightClassName="text-highlight-class"
+      searchWords={[highlightPattern]}
+      textToHighlight={text}
+    />
+  );
 
   const select = (
     <ReactSelect
       styles={LAYOUT_ONLY_STYLES}
       inputId={inputId}
       aria-label={label ? undefined : title}
-      className={cssJoin(["sc-select", className || ""])}
+      className={cssJoin(["sc-select", isSearchable ? "sc-searchable" : "", className || ""])}
       classNamePrefix="sc-select"
       options={sortedOptions}
       value={options.find((option) => option.value === value) ?? null}
       onChange={(option) => option && onChange(option.value)}
       onInputChange={(value) => setInput(value)}
       filterOption={(option, search) => matchesSearch(option, withoutSpaces(search))}
-      formatOptionLabel={({ label: optionLabel, icon, text = optionLabel }) => (
-        <span className="react-select-custom-option">
-          {icon}
-          {text && <span className="sc-select-text">{text}</span>}
-        </span>
-      )}
+      formatOptionLabel={(option) => {
+        const { label: optionLabel, icon, text = optionLabel } = option;
+        const nicknames = getShownNicknames(option);
+        return (
+          <span className="react-select-custom-option">
+            {icon}
+            {text && (
+              <span className="sc-select-text">
+                {highlight(text)}
+                {nicknames && <span className="sc-select-nickname"> {highlight(nicknames)}</span>}
+              </span>
+            )}
+          </span>
+        );
+      }}
       noOptionsMessage={() => "Nothing found"}
       placeholder={placeholder}
       isSearchable={isSearchable}

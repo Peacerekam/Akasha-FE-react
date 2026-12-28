@@ -406,7 +406,11 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       min-height: 40px;
     }
     &.sc-character-search {
-      width: 190px;
+      width: 330px; // room for a long name and the hint of the focused option
+
+      @media (max-width: 500px) {
+        width: 190px;
+      }
     }
 
     .react-select-custom-option {
@@ -416,6 +420,11 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     .sc-select-text {
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .sc-select-nickname {
+      margin-left: 4px;
+      opacity: 0.3;
     }
 
     .react-select-custom-option > img {
@@ -520,6 +529,20 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
 
   .sc-select__option--is-selected {
     background: #40839b99;
+  }
+
+  // same hint as in the filters of the tables, there is no room for it on phones
+  @media (min-width: 501px) {
+    .sc-searchable .sc-select__option--is-focused::after {
+      content: "Press enter to apply";
+      flex: 1;
+      width: 0; // only takes the space that is left, the menu keeps its width
+      margin-left: 20px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13px;
+      opacity: 0.2;
+    }
   }
 
   // the fields are as wide as the page there, long names wrap
