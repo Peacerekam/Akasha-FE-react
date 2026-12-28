@@ -524,11 +524,13 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
 
   // the fields are as wide as the page there, long names wrap
   @media (max-width: 500px) {
-    .sc-field .sc-select__menu {
+    .sc-field .sc-select__menu,
+    .sc-boss-select .sc-select__menu {
       width: 100%;
     }
 
-    .sc-field .sc-select__option {
+    .sc-field .sc-select__option,
+    .sc-boss-select .sc-select__option {
       white-space: normal;
     }
   }

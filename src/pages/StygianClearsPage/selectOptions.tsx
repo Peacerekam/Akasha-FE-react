@@ -3,6 +3,7 @@
 import { BossIcon, DifficultyBadge } from "../StygianHistoryPage/StygianHistoryParts";
 import { DIFFICULTY_NAMES, versionPillClass } from "../StygianHistoryPage/stygianHistoryUtils";
 
+import { BOSS_NICKNAMES } from "./bossNicknames";
 import { SelectOption } from "./FilterSelect";
 import { StygianBossesData } from "../StygianHistoryPage/types";
 
@@ -48,7 +49,12 @@ export const bossOption = (
   id: string,
   label: string,
   boss?: StygianBossesData["bosses"][string],
-): SelectOption => ({ value: id, label, icon: <BossIcon boss={boss} /> });
+): SelectOption => ({
+  value: id,
+  label,
+  icon: <BossIcon boss={boss} />,
+  nicknames: BOSS_NICKNAMES[id],
+});
 
 // no constellation filter
 export const ANY_CONSTELLATION_OPTION: SelectOption = {

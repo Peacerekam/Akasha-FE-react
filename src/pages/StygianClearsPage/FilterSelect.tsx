@@ -1,5 +1,5 @@
 import ReactSelect, { StylesConfig, createFilter } from "react-select";
-import React, { useId } from "react";
+import React, { useId, useMemo, useState } from "react";
 
 import { cssJoin } from "../../utils/helpers";
 
@@ -8,13 +8,28 @@ export type SelectOption = {
   label: string; // also what the search and screen readers use
   icon?: React.ReactNode;
   text?: string; // shown next to the icon instead of the label, "" = only the icon
+  nicknames?: string[]; // other names the search finds, not shown
 };
 
-// "hutao" finds "Hu Tao", the value is there for the English name in other languages
-const withoutSpaces = (text: string) => text.replace(/\s/g, "");
-const matchesLabel = createFilter<SelectOption>({
-  stringify: ({ label, value }) => withoutSpaces(`${label}|${value}`),
+// "hutao" finds "Hu Tao", the value ("hydro_tulpa") is there for the English name in
+// other languages
+const withoutSpaces = (text: string) => text.replace(/[\s_]/g, "");
+const matchesSearch = createFilter<SelectOption>({
+  stringify: ({ label, value, data }) =>
+    withoutSpaces([label, value, ...(data.nicknames || [])].join("|")),
 });
+
+// "bat" is a nickname, but also the start of every "Battle-Hardened ..."
+const hasNickname = ({ nicknames }: SelectOption, search: string) =>
+  !!nicknames?.some((name) => withoutSpaces(name).toLowerCase().startsWith(search));
+
+const nicknamesFirst = (options: SelectOption[], input: string) => {
+  const search = withoutSpaces(input).toLowerCase();
+  if (!search) return options;
+  return [...options].sort(
+    (a, b) => Number(hasNickname(b, search)) - Number(hasNickname(a, search)),
+  );
+};
 
 // only the layout of react-select's own styles, the look is in style.scss (.sc-select)
 const valueArea = { gridArea: "1 / 1 / 2 / 3", overflow: "hidden" };
@@ -64,6 +79,8 @@ export const FilterSelect: React.FC<FilterSelectProps> = ({
   closeMenuOnSelect = true,
 }) => {
   const inputId = useId();
+  const [input, setInput] = useState("");
+  const sortedOptions = useMemo(() => nicknamesFirst(options, input), [options, input]);
 
   const select = (
     <ReactSelect
@@ -72,10 +89,11 @@ export const FilterSelect: React.FC<FilterSelectProps> = ({
       aria-label={label ? undefined : title}
       className={cssJoin(["sc-select", className || ""])}
       classNamePrefix="sc-select"
-      options={options}
+      options={sortedOptions}
       value={options.find((option) => option.value === value) ?? null}
       onChange={(option) => option && onChange(option.value)}
-      filterOption={(option, input) => matchesLabel(option, withoutSpaces(input))}
+      onInputChange={(value) => setInput(value)}
+      filterOption={(option, search) => matchesSearch(option, withoutSpaces(search))}
       formatOptionLabel={({ label: optionLabel, icon, text = optionLabel }) => (
         <span className="react-select-custom-option">
           {icon}

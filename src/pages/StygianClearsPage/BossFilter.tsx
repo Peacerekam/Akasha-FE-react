@@ -5,6 +5,7 @@ import { FilterSelect } from "./FilterSelect";
 import { SegmentedSwitch } from "../../components/SegmentedSwitch";
 import { StygianBossesData } from "../StygianHistoryPage/types";
 import { bossOption } from "./selectOptions";
+import { getRecentBossIds } from "./clearsFilters";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 type BossFilterProps = {
@@ -24,15 +25,20 @@ export const BossFilter: React.FC<BossFilterProps> = ({
 }) => {
   const { translate } = useStygianTranslate();
 
-  const allOptions = useMemo(
-    () => [
+  const allOptions = useMemo(() => {
+    const recentIds = getRecentBossIds(bosses);
+    // bosses that haven't appeared yet go last
+    const position = (id: string) => {
+      const index = recentIds.indexOf(id);
+      return index === -1 ? recentIds.length : index;
+    };
+    return [
       { value: "", label: "All bosses" },
       ...Object.entries(bosses?.bosses || {})
         .map(([id, boss]) => bossOption(id, translate(boss.name), boss))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    ],
-    [bosses, translate],
-  );
+        .sort((a, b) => position(a.value) - position(b.value) || a.label.localeCompare(b.label)),
+    ];
+  }, [bosses, translate]);
 
   if (!bosses || !stageBosses) {
     return (

@@ -46,6 +46,12 @@ export const getStartedCycles = (bosses?: StygianBossesData) =>
     .map(([id, stage]) => ({ id: +id, stage }))
     .sort((a, b) => b.id - a.id);
 
+// boss ids by their last appearance: latest cycle first, then by battlefield
+export const getRecentBossIds = (bosses?: StygianBossesData) => {
+  const ids = getStartedCycles(bosses).flatMap(({ stage }) => [...stage.solo, ...stage.coop]);
+  return Array.from(new Set(ids.filter((id): id is string => !!id)));
+};
+
 const CHARACTER_REGEX = /^([A-Za-z][A-Za-z0-9]{0,63})(?::([0-6])(?:-([0-6]))?)?$/;
 
 // "Furina,Neuvillette:0-2,Escoffier:6", invalid or duplicate entries are dropped
