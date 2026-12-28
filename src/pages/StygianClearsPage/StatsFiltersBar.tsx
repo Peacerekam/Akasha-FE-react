@@ -3,7 +3,7 @@ import React, { useMemo } from "react";
 import { cycleOption, getDifficultyOptions } from "./selectOptions";
 
 import { BossFilter } from "./BossFilter";
-import { CostRanges } from "./ClearsFiltersBar";
+import { CostRanges, MaxLimitedConstellation } from "./ClearsFiltersBar";
 import { FilterSelect } from "./FilterSelect";
 import { SegmentedSwitch } from "../../components/SegmentedSwitch";
 import { StygianBossesData } from "../StygianHistoryPage/types";
@@ -80,6 +80,9 @@ export const StatsFiltersBar: React.FC<StatsFiltersBarProps> = ({
 
         <div className="sc-field-group sc-costs">
           <CostRanges filters={filters} onChange={onChange} />
+          {isTeams && (
+            <MaxLimitedConstellation value={filters.maxLimitedConstellation} onChange={onChange} />
+          )}
         </div>
 
         <div className="sc-field-group sc-switches sc-rates">

@@ -43,7 +43,7 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
   .sc-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: center;
+    align-items: start; // the costs have a third row on some tabs
     justify-items: center;
     gap: 10px 8px;
 
@@ -93,6 +93,12 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
 
     &.sc-costs {
       --label-width: 75px;
+
+      // as wide as the two cost inputs
+      .sc-select {
+        flex: 1;
+        min-width: 0;
+      }
     }
 
     &.sc-switches {
@@ -337,6 +343,19 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     gap: 6px;
     min-width: 0;
 
+    &.sc-excluded {
+      .sc-character-search > .sc-select__control {
+        border: 1px solid #8f4242;
+      }
+    }
+
+    &:not(.sc-excluded) {
+      width: 100%;
+      .sc-character-search > .sc-select__control {
+        border: 1px solid #40839b;
+      }
+    }
+
     // the same width in both lists, their chips line up
     > .sc-filters-label {
       min-width: 90px;
@@ -381,7 +400,7 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     &.sc-select--is-disabled {
       display: none;
     }
-    
+
     // as tall as the switch it takes the place of (BossFilter)
     &.sc-boss-select .sc-select__control {
       min-height: 40px;

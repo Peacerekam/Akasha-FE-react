@@ -43,7 +43,7 @@ type FilterSelectProps = {
   value: string | null; // null = nothing is chosen, only the placeholder shows
   onChange: (value: string) => void;
   label?: string; // shown in front of the select
-  title?: string; // for selects without a label
+  title?: string; // the name of selects without a label, a tooltip for the others
   className?: string;
   placeholder?: string;
   isSearchable?: boolean;
@@ -95,7 +95,7 @@ export const FilterSelect: React.FC<FilterSelectProps> = ({
   if (!label) return title ? <span title={title}>{select}</span> : select;
 
   return (
-    <div className="sc-field">
+    <div className="sc-field" title={title}>
       <label htmlFor={inputId}>{label}</label>
       {select}
     </div>

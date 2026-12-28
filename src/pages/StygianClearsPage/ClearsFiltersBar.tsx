@@ -12,6 +12,7 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
 import {
   ANY_CONSTELLATION_OPTION,
+  MAX_CONSTELLATION_OPTIONS,
   constellationOption,
   cycleOption,
   getDifficultyOptions,
@@ -288,6 +289,24 @@ export const CostRanges: React.FC<Pick<CostRangeProps, "filters" | "onChange">> 
   </>
 );
 
+type MaxLimitedConstellationProps = {
+  value?: number;
+  onChange: (filters: { maxLimitedConstellation?: number }) => void;
+};
+
+export const MaxLimitedConstellation: React.FC<MaxLimitedConstellationProps> = ({
+  value,
+  onChange,
+}) => (
+  <FilterSelect
+    label="Limited 5★"
+    title="Highest constellation of any limited 5-star in the team. Standard 5-stars, 4-stars, Traveler and Aloy can have any"
+    options={MAX_CONSTELLATION_OPTIONS}
+    value={`${value ?? ""}`}
+    onChange={(next) => onChange({ maxLimitedConstellation: next === "" ? undefined : +next })}
+  />
+);
+
 type ClearsFiltersBarProps = {
   filters: ClearsFilters;
   bosses?: StygianBossesData;
@@ -348,6 +367,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
     !bossId &&
     characters.length === 0 &&
     excludedCharacters.length === 0 &&
+    filters.maxLimitedConstellation === undefined &&
     COST_FIELDS.every((field) => filters[field] === undefined);
 
   return (
@@ -379,6 +399,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
 
           <div className="sc-field-group sc-costs">
             <CostRanges filters={filters} onChange={onChange} />
+            <MaxLimitedConstellation value={filters.maxLimitedConstellation} onChange={onChange} />
           </div>
 
           <div className="sc-field-group sc-switches sc-modes">

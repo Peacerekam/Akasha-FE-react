@@ -5,6 +5,7 @@ import {
   DIFFICULTY_REGEX,
   filtersToSearch,
   getStartedCycles,
+  parseMaxLimitedConstellation,
 } from "./clearsFilters";
 import { faChartLine, faUser, faUsers } from "@fortawesome/free-solid-svg-icons";
 
@@ -16,8 +17,8 @@ export type StygianTab = "characters" | "teams" | "trends" | "clears";
 
 export const STYGIAN_TABS: { value: StygianTab; label: string; icon: IconDefinition }[] = [
   { value: "characters", label: "Characters", icon: faUser },
-  { value: "teams", label: "Teams", icon: faUsers },
   { value: "trends", label: "Trends", icon: faChartLine },
+  { value: "teams", label: "Teams", icon: faUsers },
   { value: "clears", label: "Clears", icon: crossedSwordsIcon },
 ];
 
@@ -39,6 +40,7 @@ export type StatsFilters = {
   bossId?: string;
   rate: RateMode;
   view: CharactersLayout;
+  maxLimitedConstellation?: number; // only on the teams tab
 } & Partial<Record<CostField, number>>;
 
 export const parseTab = (search: URLSearchParams): StygianTab =>
@@ -67,6 +69,8 @@ export const parseStatsFilters = (
     bossId: isKnownBoss ? bossId : undefined,
     rate: search.get("rate") === "use" ? "use" : "appearance",
     view: search.get("view") === "tiers" ? "tiers" : "table",
+    maxLimitedConstellation:
+      parseTab(search) === "teams" ? parseMaxLimitedConstellation(search) : undefined,
   };
   for (const field of COST_FIELDS) {
     const value = search.get(field) || "";
@@ -87,6 +91,9 @@ export const statsFiltersToSearch = (tab: StygianTab, filters: StatsFilters) => 
   for (const field of COST_FIELDS) {
     if (filters[field] !== undefined) search.set(field, `${filters[field]}`);
   }
+  if (filters.maxLimitedConstellation !== undefined) {
+    search.set("maxLimitedConstellation", `${filters.maxLimitedConstellation}`);
+  }
   return search;
 };
 
@@ -99,13 +106,20 @@ export const statsFiltersToApiParams = (filters: StatsFilters) => {
 export const switchTab = (search: URLSearchParams, from: StygianTab, to: StygianTab) => {
   const next = new URLSearchParams(search);
   if (from === "clears") {
-    const shared = ["difficulty", "scheduleId", "bossId", ...COST_FIELDS];
+    const shared = [
+      "difficulty",
+      "scheduleId",
+      "bossId",
+      "maxLimitedConstellation",
+      ...COST_FIELDS,
+    ];
     for (const key of Array.from(search.keys())) if (!shared.includes(key)) next.delete(key);
   }
   if (to === "clears") {
     next.delete("rate");
     next.delete("view");
   }
+  if (to !== "clears" && to !== "teams") next.delete("maxLimitedConstellation");
   if (to === "characters") next.delete("tab");
   else next.set("tab", to);
   return next;
@@ -128,6 +142,7 @@ export const getClearsLink = (
     maxCost: filters.maxCost,
     minLimitedCost: filters.minLimitedCost,
     maxLimitedCost: filters.maxLimitedCost,
+    maxLimitedConstellation: filters.maxLimitedConstellation,
   });
   return `/stygian?${search}`;
 };

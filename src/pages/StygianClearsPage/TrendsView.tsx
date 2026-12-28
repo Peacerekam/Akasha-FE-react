@@ -7,7 +7,7 @@ import {
   plural,
   statsFiltersToApiParams,
 } from "./statsFilters";
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TrendsCharacter, TrendsResponse } from "./statsTypes";
 
 import { CharacterSearch } from "./ClearsFiltersBar";
@@ -77,18 +77,50 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
   };
 
   const byKey = useMemo(() => new Map(characters.map((c) => [c.characterKey, c])), [characters]);
-  const nameOf = (key: string) => {
-    const character = byKey.get(key);
-    const name = character ? characterName({ ...character, key }) : translate(key);
-    const element = getTravelerElement({ key });
-    return element ? `${name} (${translate(element)})` : name;
-  };
-  const shown = slots.flatMap(({ key, color }) => {
-    const character = key ? byKey.get(key) : undefined;
-    return character ? [{ character, color }] : [];
-  });
+  const nameOf = useCallback(
+    (key: string) => {
+      const character = byKey.get(key);
+      const name = character ? characterName({ ...character, key }) : translate(key);
+      const element = getTravelerElement({ key });
+      return element ? `${name} (${translate(element)})` : name;
+    },
+    [byKey, characterName, translate],
+  );
+  const shown = useMemo(
+    () =>
+      slots.flatMap(({ key, color }) => {
+        const character = key ? byKey.get(key) : undefined;
+        return character ? [{ character, color }] : [];
+      }),
+    [slots, byKey],
+  );
 
   const cycles = data?.cycles || [];
+  const chartCycles = useMemo(() => (data?.cycles || []).map((c) => c.version || "?"), [data]);
+  const series = useMemo(
+    () =>
+      shown.map(({ character, color }) => ({
+        key: character.characterKey,
+        name: nameOf(character.characterKey),
+        color,
+        rates: character[rateField],
+      })),
+    [shown, nameOf, rateField],
+  );
+
+  // The character whose chip or row is pointed at or has keyboard focus, in the chart or not:
+  // a row that gets added stands out right away
+  const [active, setActive] = useState<string>();
+  const highlighted = shown.some(({ character }) => character.characterKey === active)
+    ? active
+    : undefined;
+  const highlightProps = (key: string) => ({
+    // a tap has no "leave", the other lines would stay faded
+    onPointerEnter: (e: React.PointerEvent) => e.pointerType !== "touch" && setActive(key),
+    onPointerLeave: () => setActive(undefined),
+    onFocus: (e: React.FocusEvent) => e.target.matches(":focus-visible") && setActive(key),
+    onBlur: () => setActive(undefined),
+  });
 
   // the newest cycles are on the right
   const tableRef = useRef<HTMLDivElement>(null);
@@ -112,13 +144,17 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
               key={character.characterKey}
               className="sc-series-chip"
               style={{ background: color }}
+              {...highlightProps(character.characterKey)}
             >
               <MiniCharacter character={{ ...character, key: character.characterKey }} size={18} />
               <span className="sc-chip-name">{nameOf(character.characterKey)}</span>
               <button
                 title="Remove from the chart"
                 aria-label={`Remove ${nameOf(character.characterKey)} from the chart`}
-                onClick={() => toggle(character.characterKey)}
+                onClick={() => {
+                  toggle(character.characterKey);
+                  setActive(undefined); // the chip is gone before the pointer leaves it
+                }}
               >
                 <components.CrossIcon size={14} />
               </button>
@@ -139,12 +175,9 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
           <Suspense fallback={null}>
             <UsageChart
               label={`${RATE_LABELS[rate]} of the chosen characters in each cycle, the values are in the table below`}
-              cycles={cycles.map((c) => c.version || "?")}
-              series={shown.map(({ character, color }) => ({
-                name: nameOf(character.characterKey),
-                color,
-                rates: character[rateField],
-              }))}
+              cycles={chartCycles}
+              series={series}
+              highlighted={highlighted}
             />
           </Suspense>
         </div>
@@ -170,11 +203,12 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
             {characters.map((c) => {
               const color = colorOf(c.characterKey);
               return (
-                <tr key={c.characterKey}>
+                <tr key={c.characterKey} {...highlightProps(c.characterKey)}>
                   <th className="name" scope="row">
                     <button
                       aria-pressed={!!color}
                       disabled={!color && isFull}
+                      style={{ color: color }}
                       title={
                         color
                           ? "Remove from the chart"

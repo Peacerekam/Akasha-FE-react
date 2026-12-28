@@ -30,36 +30,50 @@ const crosshair: Plugin<"line"> = {
   },
 };
 
-export type UsageSeries = { name: string; color: string; rates: (number | null)[] };
+export type UsageSeries = {
+  key: string;
+  name: string;
+  color: string; // #rrggbb
+  rates: (number | null)[];
+};
 
 type UsageChartProps = {
   cycles: string[];
   series: UsageSeries[];
+  highlighted?: string; // key of the series that stands out, the others fade
   label: string; // for screen readers
 };
 
-export const UsageChart: React.FC<UsageChartProps> = ({ cycles, series, label }) => (
+const FADED_ALPHA = "40"; // 25%
+
+// The page renders on every hovered row of the table, the chart only when its lines change
+export const UsageChart = React.memo<UsageChartProps>(({ cycles, series, highlighted, label }) => (
   <Line
     aria-label={label}
     role="img"
     plugins={[crosshair]}
     data={{
       labels: cycles,
-      datasets: series.map(({ name, color, rates }) => ({
-        label: name,
-        data: rates.map((rate) => (rate === null ? null : rate * 100)),
-        borderColor: color,
-        backgroundColor: color,
-        clip: 8, // the dots at 0% and 100% stay whole
-        borderWidth: 2,
-        borderJoinStyle: "round" as const,
-        borderCapStyle: "round" as const,
-        pointRadius: 2,
-        pointHoverRadius: 4,
-        pointHoverBackgroundColor: color,
-        // pointBorderColor: "#3a4648", // a faint halo, lighter than the background
-        pointBorderWidth: 2,
-      })),
+      datasets: series.map(({ key, name, color, rates }) => {
+        const isHighlighted = key === highlighted;
+        const lineColor = highlighted && !isHighlighted ? color + FADED_ALPHA : color;
+        return {
+          label: name,
+          data: rates.map((rate) => (rate === null ? null : rate * 100)),
+          order: isHighlighted ? -1 : 0, // the lowest is drawn on top
+          borderColor: lineColor,
+          backgroundColor: lineColor,
+          clip: 8, // the dots at 0% and 100% stay whole
+          borderWidth: isHighlighted ? 4 : 2,
+          borderJoinStyle: "round" as const,
+          borderCapStyle: "round" as const,
+          pointRadius: isHighlighted ? 3 : 2,
+          pointHoverRadius: 4,
+          pointHoverBackgroundColor: lineColor,
+          // pointBorderColor: "#3a4648", // a faint halo, lighter than the background
+          pointBorderWidth: 2,
+        };
+      }),
     }}
     options={{
       maintainAspectRatio: false,
@@ -99,4 +113,5 @@ export const UsageChart: React.FC<UsageChartProps> = ({ cycles, series, label })
       },
     }}
   />
-);
+));
+UsageChart.displayName = "UsageChart";

@@ -21,6 +21,7 @@ export type ClearsFilters = {
   maxCost?: number;
   minLimitedCost?: number;
   maxLimitedCost?: number;
+  maxLimitedConstellation?: number; // of every limited 5-star in the team, 0 to 5
 };
 
 export const COST_FIELDS = ["minCost", "maxCost", "minLimitedCost", "maxLimitedCost"] as const;
@@ -29,6 +30,12 @@ export type CostField = (typeof COST_FIELDS)[number];
 
 // the backend's format, "2" or "2.5"
 export const COST_REGEX = /^\d{1,3}(\.\d)?$/;
+
+// C6 would be the same as no limit
+export const parseMaxLimitedConstellation = (search: URLSearchParams) => {
+  const value = search.get("maxLimitedConstellation") || "";
+  return /^[0-5]$/.test(value) ? +value : undefined;
+};
 
 export const DIFFICULTY_REGEX = /^([1-6]|all)$/;
 
@@ -81,6 +88,7 @@ export const parseFilters = (search: URLSearchParams): ClearsFilters => {
     bossId: search.get("bossId") || undefined,
     characters: parseCharacters(search.get("characters"), MAX_CHARACTERS),
     excludedCharacters: parseCharacters(search.get("excludedCharacters"), MAX_EXCLUDED_CHARACTERS),
+    maxLimitedConstellation: parseMaxLimitedConstellation(search),
   };
   for (const field of COST_FIELDS) {
     const value = search.get(field) || "";
@@ -104,6 +112,9 @@ export const filtersToSearch = (filters: ClearsFilters) => {
   }
   for (const field of COST_FIELDS) {
     if (filters[field] !== undefined) search.set(field, `${filters[field]}`);
+  }
+  if (filters.maxLimitedConstellation !== undefined) {
+    search.set("maxLimitedConstellation", `${filters.maxLimitedConstellation}`);
   }
   return search;
 };
@@ -138,4 +149,5 @@ export const filtersToApiParams = (filters: ClearsFilters, latestCycleId?: numbe
   maxCost: filters.maxCost,
   minLimitedCost: filters.minLimitedCost,
   maxLimitedCost: filters.maxLimitedCost,
+  maxLimitedConstellation: filters.maxLimitedConstellation,
 });

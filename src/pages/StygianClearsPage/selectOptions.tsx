@@ -72,3 +72,16 @@ export const constellationOption = (constellation: number): SelectOption => ({
   ),
   text: "",
 });
+
+// highest constellation, C6 would be the same as any
+export const MAX_CONSTELLATION_OPTIONS: SelectOption[] = [
+  { ...ANY_CONSTELLATION_OPTION, text: "Any" },
+  ...[0, 1, 2, 3, 4, 5].map((constellation) => {
+    const text = constellation ? "or lower" : "only";
+    return {
+      ...constellationOption(constellation),
+      label: `C${constellation} ${text}`,
+      text,
+    };
+  }),
+];
