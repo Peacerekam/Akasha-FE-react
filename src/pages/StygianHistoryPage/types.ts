@@ -32,6 +32,7 @@ export type StygianArtifact = {
 export type StygianWeapon = {
   key: string;
   name: string; // English, added by the player endpoint
+  weaponId?: number | null; // for the tooltip, added like the name
   level: number;
   ascension: number;
   refinement: number;

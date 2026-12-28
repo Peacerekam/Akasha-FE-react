@@ -56,6 +56,32 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     @media (max-width: 600px) {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    // the clears and teams tabs: the switches fill the rows next to and below the
+    // costs, only the rates (with their hint) take a whole one
+    @media (min-width: 601px) and (max-width: 1080px) {
+      &:has(.sc-team-view) {
+        grid-auto-flow: row dense;
+
+        > .sc-field-group {
+          display: contents;
+
+          > * {
+            grid-column: 1;
+            justify-self: stretch;
+          }
+
+          &.sc-costs > *,
+          > .sh-rank-toggle {
+            grid-column: 2;
+          }
+
+          &.sc-rates > :not(.sc-team-view) {
+            grid-column: 1 / -1;
+          }
+        }
+      }
+    }
   }
 
   .sc-field,
@@ -76,7 +102,11 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     .sc-field > :first-child,
     > label > :first-child,
     .sh-rank-toggle > :first-child {
-      flex: 0 0 var(--label-width);
+      // not as the flex-basis: Firefox ignores it for the width of the group, and the
+      // costs end up wider than the select below them
+      flex: none;
+      box-sizing: border-box;
+      width: var(--label-width);
     }
 
     .sh-rank-toggle {
@@ -126,6 +156,21 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
         align-items: center;
         width: 325px;
       }
+
+      // the teams tab: the rates are where the other tabs have them, and the team
+      // view is where the clears tab has it
+      @media (min-width: 1081px) {
+        &:has(> .sc-team-view) > .sc-rate-hint {
+          height: 31px; // two lines
+        }
+      }
+
+      // as far from the hint as the fields are from each other
+      @media (max-width: 600px) {
+        > .sc-team-view {
+          margin-top: 4px;
+        }
+      }
     }
 
     // stays in place when co-op hides the ranks toggle
@@ -154,12 +199,6 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       &.sc-switches {
         grid-column: 1 / -1;
       }
-
-      &.sc-modes {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 24px;
-      }
     }
 
     // a column of labels and one of fields
@@ -168,10 +207,6 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       &.sc-costs,
       &.sc-switches {
         --label-width: 90px;
-      }
-
-      &.sc-modes {
-        grid-template-columns: minmax(0, 1fr);
       }
     }
   }
@@ -630,6 +665,30 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     gap: 12px;
   }
 
+  // a TeammatesCompact per character (44px wide), its weapon below it
+  .sc-bigger-team {
+    display: flex;
+    gap: 5px;
+    padding: 6px 0;
+
+    > div {
+      display: grid;
+      gap: 2px;
+    }
+
+    .sh-character-weapon {
+      height: 20px;
+      border-radius: 4px;
+      background: $sc-chip-inset;
+      font-size: 11px;
+    }
+
+    .sh-character-weapon-icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
   // ---------------- statistics ----------------
 
   // the chosen tab continues into the panel of filters below it
@@ -726,6 +785,9 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     &.is-loading {
       opacity: 0.5;
     }
+    .team-display {
+      width: fit-content;
+    }
   }
 
   .sc-stats-note {
@@ -773,6 +835,11 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
 
   .sc-stats-table {
     font-variant-numeric: tabular-nums;
+
+    // the blank rows of the last page too, as tall as in the clears tab
+    &.with-bigger-teams tbody tr:not(.expanded-tr) {
+      height: 56px;
+    }
 
     td {
       white-space: nowrap;

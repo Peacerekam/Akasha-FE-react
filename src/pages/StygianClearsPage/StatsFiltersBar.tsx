@@ -6,6 +6,7 @@ import { BossFilter } from "./BossFilter";
 import { CostRanges, MaxLimitedConstellation } from "./ClearsFiltersBar";
 import { FilterSelect } from "./FilterSelect";
 import { SegmentedSwitch } from "../../components/SegmentedSwitch";
+import { TeamViewToggle } from "./TeamViewToggle";
 import { StygianBossesData } from "../StygianHistoryPage/types";
 import { getStartedCycles } from "./clearsFilters";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
@@ -93,6 +94,7 @@ export const StatsFiltersBar: React.FC<StatsFiltersBarProps> = ({
             onChange={(mode) => onChange({ rate: mode })}
           />
           <p className="sc-rate-hint">{getRateHint(rate, isTeams)}</p>
+          {isTeams && <TeamViewToggle biggerTitle="Bigger character icons" />}
         </div>
       </div>
 

@@ -1,3 +1,5 @@
+import { BIGGER_TEAM_SCALE, useTeamView } from "./useTeamView";
+import { BossIcon, CharacterWeapon } from "../StygianHistoryPage/StygianHistoryParts";
 import {
   CalculationTeammate,
   CustomTable,
@@ -38,10 +40,10 @@ import {
   versionPillClass,
 } from "../StygianHistoryPage/stygianHistoryUtils";
 
-import { BossIcon } from "../StygianHistoryPage/StygianHistoryParts";
 import { ClearsFiltersBar } from "./ClearsFiltersBar";
 import { TableColumn } from "../../types/TableColumn";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { WeaponIconsContext } from "../StygianHistoryPage/WeaponIconsContext";
 import axios from "axios";
 
 // a row of /clears, co-op rows have no _id (it contains the players' uids)
@@ -69,7 +71,7 @@ type ClearRow = StygianBattle & {
 };
 
 // /clears only has GOOD keys for weapons and artifact sets (no icons), so the
-// teammates show without the weapon/set overlays
+// teammates show without the weapon/set overlays (see BiggerTeam for weapons)
 const toTeammate = (character: StygianCharacter): CalculationTeammate => ({
   character: {
     name: character.name || character.key,
@@ -81,10 +83,32 @@ const toTeammate = (character: StygianCharacter): CalculationTeammate => ({
 });
 
 // same look as the teams on /leaderboards, co-op shows both players' pairs
-const TeamCell: React.FC<{ battle: StygianBattle }> = ({ battle }) => (
-  <div className="sc-team">
-    {battle.teams.map((team, i) => (
-      <TeammatesCompact key={i} teammates={team.characters.map(toTeammate)} scale={1} />
+const TeamCell: React.FC<{ battle: StygianBattle }> = ({ battle }) => {
+  const isBigger = useTeamView() === "bigger";
+  return (
+    <div className="sc-team">
+      {battle.teams.map((team, i) =>
+        isBigger ? (
+          <BiggerTeam key={i} characters={team.characters} hasGear={battle.mode === "solo"} />
+        ) : (
+          <TeammatesCompact key={i} teammates={team.characters.map(toTeammate)} scale={1} />
+        ),
+      )}
+    </div>
+  );
+};
+
+// larger icons with the weapons below them, co-op records have no gear
+const BiggerTeam: React.FC<{ characters: StygianCharacter[]; hasGear: boolean }> = ({
+  characters,
+  hasGear,
+}) => (
+  <div className="sc-bigger-team">
+    {characters.map((character) => (
+      <div key={character.key}>
+        <TeammatesCompact teammates={[toTeammate(character)]} scale={BIGGER_TEAM_SCALE} />
+        {hasGear && <CharacterWeapon weapon={character.weapon} />}
+      </div>
     ))}
   </div>
 );
@@ -297,6 +321,8 @@ export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses })
   const [characterKeys, setCharacterKeys] = useState<string[]>([]);
   const [characterNames, setCharacterNames] = useState<Record<string, string>>({});
   const [characterIcons, setCharacterIcons] = useState<Record<string, string>>({});
+  const [weaponIcons, setWeaponIcons] = useState<Record<string, string>>({});
+  const teamView = useTeamView();
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -339,7 +365,8 @@ export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses })
     return () => controller.abort();
   }, [apiFilters.mode, apiFilters.difficulty]);
 
-  // the endpoint above has no icons, the character filter of the builds page does
+  // the endpoint above and /clears have no icons of characters and weapons, the
+  // filters of the builds page do
   useEffect(() => {
     const controller = new AbortController();
     axios
@@ -349,12 +376,16 @@ export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses })
           fieldKey: string;
           options: { name: string; icon?: string }[];
         }[] = response.data?.data || [];
-        const icons: Record<string, string> = {};
-        for (const { fieldKey, options } of groups) {
-          if (fieldKey !== "name") continue;
-          for (const { name, icon } of options) if (icon) icons[name] = icon;
-        }
-        setCharacterIcons(icons);
+        const getIcons = (key: string) => {
+          const icons: Record<string, string> = {};
+          for (const { fieldKey, options } of groups) {
+            if (fieldKey !== key) continue;
+            for (const { name, icon } of options) if (icon) icons[name] = icon;
+          }
+          return icons;
+        };
+        setCharacterIcons(getIcons("name"));
+        setWeaponIcons(getIcons("weapon.name"));
       })
       .catch(() => {}); // only names then
     return () => controller.abort();
@@ -378,16 +409,19 @@ export const ClearsView: React.FC<{ bosses?: StygianBossesData }> = ({ bosses })
         onReset={() => setSearchParams(new URLSearchParams({ tab: "clears" }), { replace: true })}
       />
 
-      <CustomTable
-        // new filters start over from the first page
-        key={JSON.stringify(apiFilters)}
-        fetchURL={FETCH_STYGIAN_CLEARS_URL}
-        fetchParams={apiFilters}
-        columns={columns}
-        defaultSort="clearedAt"
-        expandableRows
-        projectParamsToPath
-      />
+      {/* for the Team column and the expanded rows */}
+      <WeaponIconsContext.Provider value={teamView === "bigger" ? weaponIcons : null}>
+        <CustomTable
+          // new filters start over from the first page
+          key={JSON.stringify(apiFilters)}
+          fetchURL={FETCH_STYGIAN_CLEARS_URL}
+          fetchParams={apiFilters}
+          columns={columns}
+          defaultSort="clearedAt"
+          expandableRows
+          projectParamsToPath
+        />
+      </WeaponIconsContext.Provider>
     </>
   );
 };

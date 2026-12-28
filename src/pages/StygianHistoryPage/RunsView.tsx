@@ -1,6 +1,7 @@
 import {
   BossIcon,
   CharacterIcon,
+  CharacterWeapon,
   ConstellationBadge,
   DifficultyBadge,
   MiniCharacter,
@@ -35,6 +36,7 @@ import {
 } from "../../utils/helpers";
 
 import { AssetFallback } from "../../components/AssetFallback";
+import { WeaponIconsContext } from "./WeaponIconsContext";
 import { STAT_KEYS } from "../../components/StatIcon";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
 
@@ -118,6 +120,7 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, battleId, mode
   const { translate, characterName } = useStygianTranslate();
   const name = characterName(character);
   const { artifactsCount, hasWeapon, isComplete } = getGearStatus(character);
+  const showWeapon = useContext(WeaponIconsContext) !== null && isSolo;
 
   const content = (
     <>
@@ -154,10 +157,15 @@ const CharacterTile: React.FC<CharacterTileProps> = ({ character, battleId, mode
       <div className="sh-card-lv">
         {translate("Lv.")} {character.level}
       </div>
+      {showWeapon && <CharacterWeapon weapon={character.weapon} />}
     </>
   );
 
-  const className = cssJoin(["sh-card", character.rarity === 4 ? "r4" : ""]);
+  const className = cssJoin([
+    "sh-card",
+    character.rarity === 4 ? "r4" : "",
+    showWeapon ? "with-weapon" : "",
+  ]);
 
   // co-op records have no gear, so there is nothing to open
   if (!isSolo) {

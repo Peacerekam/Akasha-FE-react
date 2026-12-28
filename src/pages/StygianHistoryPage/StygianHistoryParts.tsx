@@ -16,6 +16,8 @@ import {
 import { ModalHostContext } from "../../context/ModalHost/ModalHostContext";
 import { FAST_DIRE_TIME, getStygianMedal } from "../../utils/stygianMedal";
 import { CharacterLike, useStygianTranslate } from "./useStygianTranslate";
+import { StygianWeapon } from "./types";
+import { WeaponIconsContext } from "./WeaponIconsContext";
 
 type DifficultyBadgeProps = {
   difficulty: number;
@@ -105,6 +107,41 @@ export const ConstellationBadge: React.FC<{ constellation?: number }> = ({ const
   constellation ? (
     <span className={constellation === 6 ? "sh-const is-c6" : "sh-const"}>{constellation}</span>
   ) : null;
+
+// icon and refinement, only inside a WeaponIconsContext (bigger team view)
+export const CharacterWeapon: React.FC<{ weapon: StygianWeapon | null }> = ({ weapon }) => {
+  const weaponIcons = useContext(WeaponIconsContext);
+  const { translate, language } = useStygianTranslate();
+  if (!weaponIcons) return null;
+
+  if (!weapon) {
+    return (
+      <span className="sh-character-weapon" title="Weapon missing from the upload">
+        ?
+      </span>
+    );
+  }
+
+  const icon = weaponIcons[weapon.name];
+  const tooltip = weapon.weaponId
+    ? {
+        title: "", // keeps the card's own title from covering the tooltip
+        "data-gi-type": "weapon",
+        "data-gi-id": weapon.weaponId,
+        "data-gi-level": weapon.level,
+        "data-gi-index": weapon.refinement,
+        "data-gi-lang": language,
+      }
+    : { title: `${translate(weapon.name)} R${weapon.refinement}` };
+
+  return (
+    <span className="sh-character-weapon" {...tooltip}>
+      {/* keeps its place while the icons load */}
+      <span className="sh-character-weapon-icon">{icon && <AssetFallback src={icon} />}</span>R
+      {weapon.refinement}
+    </span>
+  );
+};
 
 export const AttributionTag: React.FC<{ attribution?: string }> = ({ attribution }) => {
   if (!attribution) return null;

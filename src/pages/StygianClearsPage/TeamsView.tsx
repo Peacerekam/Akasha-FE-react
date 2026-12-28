@@ -11,8 +11,10 @@ import { RateBar, RelativeTime, SortHeader, StatsNote, StatsState, Times } from 
 import React, { useState } from "react";
 import { TeamStats, TeamsResponse } from "./statsTypes";
 
+import { BIGGER_TEAM_SCALE, useTeamView } from "./useTeamView";
 import { BossIcon } from "../StygianHistoryPage/StygianHistoryParts";
 import { Link } from "react-router-dom";
+import { cssJoin } from "../../utils/helpers";
 import { useStygianStats } from "./useStygianStats";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
@@ -59,6 +61,7 @@ type TeamsViewProps = {
 export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) => {
   const { rate } = filters;
   const isSingleBoss = !!filters.bossId;
+  const isBigger = useTeamView() === "bigger";
   const [sort, setSort] = useState({ field: "rate", order: -1 });
   // times of different bosses can't be compared, their column is only there for a single one
   const sortedBy = sort.field === "bestTime" && !isSingleBoss ? { field: "rate", order: -1 } : sort;
@@ -103,11 +106,17 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
           <StatsNote sample={response.sample} />
           <div className="custom-table-wrapper">
             <div className="table-overflow-wrapper">
-              <table className="custom-table sc-stats-table" cellSpacing={0}>
+              <table
+                className={cssJoin([
+                  "custom-table sc-stats-table",
+                  isBigger ? "with-bigger-teams" : "",
+                ])}
+                cellSpacing={0}
+              >
                 <thead>
                   <tr>
                     <th className="sc-index">#</th>
-                    <th>Team</th>
+                    <th style={{ width: 200 }}>Team</th>
                     <SortHeader field="rate" sort={sortedBy} onSort={onSort}>
                       {RATE_LABELS[rate]}
                     </SortHeader>
@@ -150,7 +159,10 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
                     <tr key={team.teamKey}>
                       <td className="sc-index">{firstRow + i + 1}</td>
                       <td>
-                        <TeammatesCompact teammates={team.characters.map(toTeammate)} />
+                        <TeammatesCompact
+                          teammates={team.characters.map(toTeammate)}
+                          scale={isBigger ? BIGGER_TEAM_SCALE : 1}
+                        />
                       </td>
                       <td>
                         <RateBar

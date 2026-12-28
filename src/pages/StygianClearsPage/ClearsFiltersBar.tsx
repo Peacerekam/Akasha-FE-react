@@ -10,6 +10,7 @@ import {
 } from "./clearsFilters";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { StygianBossesData, StygianMode } from "../StygianHistoryPage/types";
+import { TeamViewToggle } from "./TeamViewToggle";
 import {
   ANY_CONSTELLATION_OPTION,
   MAX_CONSTELLATION_OPTIONS,
@@ -413,6 +414,7 @@ export const ClearsFiltersBar: React.FC<ClearsFiltersBarProps> = ({
               />
             </div>
             {mode === "solo" && <RankModeToggle label="Top % ranks" />}
+            <TeamViewToggle biggerTitle="Bigger character icons with weapons" />
           </div>
         </div>
 
