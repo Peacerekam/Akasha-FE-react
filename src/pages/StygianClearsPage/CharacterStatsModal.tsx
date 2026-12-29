@@ -31,7 +31,7 @@ export const CharacterStatsModal: React.FC<CharacterStatsModalProps> = ({
   onClose,
 }) => {
   const { characterName, translate } = useStygianTranslate();
-  const { characterKey, name, icon, runs, constellations, weapons } = character;
+  const { characterKey, name, icon, runs, constellations, weapons, artifactSets = [] } = character;
   const key = { key: characterKey, name, icon };
   const rateField = RATE_FIELDS[filters.rate];
   const cycle = filters.scheduleId ?? latestCycleId;
@@ -116,6 +116,55 @@ export const CharacterStatsModal: React.FC<CharacterStatsModalProps> = ({
                       </th>
                       <td>
                         <RateBar rate={weapon.share} title={plural(weapon.clears, "clear")} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {artifactSets.length > 0 && (
+          <section>
+            <h4>Artifact sets</h4>
+            <div className="sc-modal-scroll">
+              <table>
+                <tbody>
+                  {artifactSets.map((set) => (
+                    <tr key={set.key}>
+                      <th scope="row">
+                        <span className="table-icon-text-pair">
+                          {set.name ? (
+                            <AssetFallback
+                              className="table-icon"
+                              src={set.icon || undefined}
+                              alt=""
+                              isArtifact
+                            />
+                          ) : (
+                            <span
+                              className="table-icon sc-set-pair"
+                              title={
+                                set.topCombination &&
+                                `Most used: ${set.topCombination.sets.map((s) => translate(s.name)).join(" + ")} (${plural(set.topCombination.clears, "clear")})`
+                              }
+                            >
+                              {set.topCombination?.sets.map((s) => (
+                                <AssetFallback
+                                  key={s.key}
+                                  src={s.icon || undefined}
+                                  alt=""
+                                  isArtifact
+                                />
+                              ))}
+                            </span>
+                          )}
+                          {set.name ? translate(set.name) : "2-pc + 2-pc"}
+                        </span>
+                      </th>
+                      <td>
+                        <RateBar rate={set.share} title={plural(set.clears, "clear")} />
                       </td>
                     </tr>
                   ))}

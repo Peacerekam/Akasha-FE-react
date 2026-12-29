@@ -1475,4 +1475,25 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
   .sc-modal-scroll {
     overflow-x: auto;
   }
+
+  // two artifact set icons in the space of one
+  .sc-set-pair {
+    position: relative;
+    flex-shrink: 0;
+
+    img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 17px;
+      height: 17px;
+
+      &:last-child {
+        top: auto;
+        left: auto;
+        right: 0;
+        bottom: 0;
+      }
+    }
+  }
 }

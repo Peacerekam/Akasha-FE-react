@@ -57,6 +57,21 @@ export type CharacterStats = StatsCharacterInfo &
     }[];
     weaponClears: number;
     weapons: { key: string; clears: number; share: number; name: string; icon: string | null }[];
+    // both are missing in responses of an older backend
+    artifactSetClears?: number;
+    // 4-pc sets, and every 2-pc + 2-pc combination as one row without a name
+    artifactSets?: {
+      key: string;
+      clears: number;
+      share: number;
+      name: string | null;
+      icon: string | null;
+      // only on the 2-pc + 2-pc row: its most used combination
+      topCombination?: {
+        clears: number;
+        sets: { key: string; name: string; icon: string | null }[];
+      };
+    }[];
   };
 
 export type CharactersResponse = {
