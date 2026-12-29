@@ -47,7 +47,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profileType }) => {
   const canSeeStygian = useCanSeeStygian();
 
   const relevantProfiles = useMemo(
-    () => allRelevantProfiles.filter((profile) => canSeeStygian || !profile?.isStygian),
+    () =>
+      allRelevantProfiles.filter((profile) =>
+        // the API always lists the requested uid, even with 0 builds
+        profile?.isStygian ? canSeeStygian : profile?.buildsCount > 0,
+      ),
     [allRelevantProfiles, canSeeStygian],
   );
 
@@ -64,17 +68,17 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profileType }) => {
   } as React.CSSProperties;
 
   const hideSelector = useMemo(() => {
-    const profilesWithCounts = relevantProfiles.filter((profile) => {
-      if (uid === profile.uid) return true;
-      const _count = profile?.buildsCount || profile?.stygianRunsCount || 0;
-      return _count > 0;
-    });
+    // the only way to the Stygian page, so it is worth showing even as a single tile
+    if (!isStygian && relevantProfiles.some((profile) => profile.isStygian)) return false;
+    if (relevantProfiles.length < 2) return true;
 
-    const sameBuildCounts =
-      profilesWithCounts[0]?.buildsCount === profilesWithCounts[1]?.buildsCount;
-
-    return sameBuildCounts || profilesWithCounts.length < 2;
-  }, [uid, relevantProfiles]);
+    // same builds behind every tile (e.g. Enka and Combined when the UID has none).
+    // Pages without a tile of their own still need the links
+    const hasOwnTile =
+      !isStygian &&
+      relevantProfiles.some((profile) => profile.uid.toLowerCase() === uid?.toLowerCase());
+    return hasOwnTile && relevantProfiles[0].buildsCount === relevantProfiles[1].buildsCount;
+  }, [uid, isStygian, relevantProfiles]);
 
   useEffect(() => {
     setEnkaErrorMessage(undefined);

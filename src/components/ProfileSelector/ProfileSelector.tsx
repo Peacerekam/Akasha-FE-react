@@ -117,7 +117,7 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
               </div>
             )}
             <div className={classNamesItem}>
-              {displayAvatarLink && (
+              {(stygianIcon || displayAvatarLink) && (
                 <div className="relative">
                   {isPatreon && isActive && (
                     <PatreonBorderInside
@@ -148,7 +148,7 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
                   )}
                 </div>
               )}
-              {isHoyolab ? "" : isStygian ? profile?.playerInfo?.nickname : label}
+              {isHoyolab ? "" : isStygian ? profile?.playerInfo?.nickname || label : label}
             </div>
           </div>
           <div className="responsive-p2">
@@ -177,7 +177,7 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({
     );
   };
 
-  if (profiles.length <= 1) {
+  if (profiles.length === 0) {
     return null;
   }
 
