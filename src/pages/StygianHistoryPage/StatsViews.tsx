@@ -372,6 +372,7 @@ export const TierView: React.FC<StatsViewProps> = ({
 
       {opened && (
         <StygianModal
+          className="sh-uses-modal"
           onClose={() => setOpened(undefined)}
           title={
             <span className="sh-modal-title">
@@ -411,7 +412,7 @@ export const TierView: React.FC<StatsViewProps> = ({
                         <span className="sh-uses-boss sh-uses-eminence">E</span>
                         <span>
                           {seasonLabel(bosses, run)}
-                          <span className="sh-muted sh-block">
+                          <span className="sh-muted sh-uses-name">
                             Eminence · Dire clear outside the best run
                           </span>
                         </span>
@@ -432,7 +433,7 @@ export const TierView: React.FC<StatsViewProps> = ({
                       <ModalBossIcon battle={battle} />
                       <span>
                         {seasonLabel(bosses, run)} · {battle.battleTime}s
-                        <span className="sh-muted sh-block">
+                        <span className="sh-muted sh-uses-name">
                           {/* {translate("Battlefield")} {battle.battlefield} */}
                           {/* {bossName ? ` · ${bossName}` : ""} */}
                           {bossName ? `${bossName}` : ""}
@@ -564,6 +565,7 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, getRunSea
 
       {opened && (
         <StygianModal
+          className="sh-uses-modal"
           onClose={() => setOpened(undefined)}
           title={
             <span className="sh-modal-title">
@@ -975,6 +977,7 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, getRunSearch
 
       {opened && (
         <StygianModal
+          className="sh-uses-modal"
           onClose={() => setOpenedPair(undefined)}
           title={
             <span className="sh-modal-title">
@@ -1005,7 +1008,7 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, getRunSearch
                     <ModalBossIcon battle={battle} />
                     <span>
                       {seasonLabel(bosses, run)} · {battle.battleTime}s
-                      {bossName && <span className="sh-muted sh-block">{bossName}</span>}
+                      {bossName && <span className="sh-muted sh-uses-name">{bossName}</span>}
                     </span>
                   </span>
                   <TeamMinis battle={battle} />

@@ -1460,6 +1460,15 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       border-top: 1px solid $sc-line;
     }
 
+    // same columns whatever the names are, so the bars of these tables line up
+    .sc-share-table {
+      table-layout: fixed;
+
+      td {
+        width: 50%;
+      }
+    }
+
     // names wrap, so that the numbers next to them fit
     @media (max-width: 800px) {
       .table-icon-text-pair {
@@ -1468,6 +1477,52 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       }
       .sc-rate {
         min-width: 90px;
+      }
+    }
+
+    // these scroll sideways on small screens instead of squeezing the columns
+    .sc-times-table {
+      .sc-rate {
+        min-width: 130px;
+      }
+      th,
+      td {
+        &:not(:first-child):not(:last-child) {
+          padding-right: 24px;
+        }
+      }
+
+      th:first-child {
+        width: 48px;
+      }
+      // everything after the rate is as narrow as it can be, the rate gets the rest
+      th:nth-child(n + 3) {
+        width: 1%;
+      }
+    }
+
+    .sc-bosses-table {
+      min-width: 640px;
+
+      .table-icon-text-pair {
+        white-space: nowrap;
+      }
+      th:first-child {
+        padding-right: 20px;
+        width: 36%; // longer names still widen it
+      }
+
+      // names on two lines, so that the rates are in view before scrolling
+      @media (max-width: 600px) {
+        min-width: 0;
+
+        .table-icon-text-pair {
+          min-width: 180px;
+          white-space: normal;
+        }
+        th:first-child {
+          width: 1%;
+        }
       }
     }
   }

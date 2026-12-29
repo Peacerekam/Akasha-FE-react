@@ -24,6 +24,7 @@ import Highlighter from "react-highlight-words";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { useMediaQuery } from "../../utils/useMediaQuery";
 import { useParams } from "react-router-dom";
 
 export type ProfileSettingsModalProps = {
@@ -58,6 +59,8 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
   const { profileObject } = useContext(SessionDataContext);
   const { translate } = useContext(TranslationContext);
   const isPatreon = !!profileObject.isPatreon;
+  // the list is below the preview, same breakpoint as .compact-table-wrapper
+  const isStacked = useMediaQuery("(max-width: 800px)");
 
   const { uid: pageUID } = useParams();
   const isCombinedPage = pageUID?.startsWith("@");
@@ -383,6 +386,14 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
 
     const statListPlaceholder = <div style={{ width: 342, height: 394 }} />;
 
+    const buildsList = (
+      <div className="compact-table">
+        {filteredBuilds.map((build) => {
+          return displayBuildSettingsRow(build);
+        })}
+      </div>
+    );
+
     return (
       <div className="compact-table-wrapper">
         {selectedBuild?._id ? (
@@ -488,13 +499,9 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
             />
             {!searchText && <span className="fake-placeholder">no filter</span>}
           </div>
-          <PerfectScrollbar>
-            <div className="compact-table">
-              {filteredBuilds.map((build) => {
-                return displayBuildSettingsRow(build);
-              })}
-            </div>
-          </PerfectScrollbar>
+          {/* stacked, the list scrolls with the rest of the modal. PerfectScrollbar would
+              block some swipes over it even with nothing to scroll */}
+          {isStacked ? buildsList : <PerfectScrollbar>{buildsList}</PerfectScrollbar>}
         </div>
       </div>
     );
@@ -507,6 +514,7 @@ export const BuildSettingsModal: React.FC<ProfileSettingsModalProps> = ({
     searchText,
     selectedBuildId,
     isPending,
+    isStacked,
   ]);
 
   if (!isOpen) return null;

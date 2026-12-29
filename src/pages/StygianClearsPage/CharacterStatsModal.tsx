@@ -15,6 +15,11 @@ import { Link } from "react-router-dom";
 import React from "react";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
+const MAX_BOSS_NAME_LENGTH = 36;
+
+const shortenBossName = (name: string) =>
+  name.length > MAX_BOSS_NAME_LENGTH ? `${name.slice(0, MAX_BOSS_NAME_LENGTH).trimEnd()}...` : name;
+
 type CharacterStatsModalProps = {
   character: CharacterStats;
   data: CharactersResponse["data"];
@@ -62,7 +67,7 @@ export const CharacterStatsModal: React.FC<CharacterStatsModalProps> = ({
         <section>
           <h4>Constellations</h4>
           <div className="sc-modal-scroll">
-            <table>
+            <table className="sc-times-table">
               <thead>
                 <tr>
                   <th />
@@ -100,7 +105,7 @@ export const CharacterStatsModal: React.FC<CharacterStatsModalProps> = ({
           <section>
             <h4>Weapons</h4>
             <div className="sc-modal-scroll">
-              <table>
+              <table className="sc-share-table">
                 <tbody>
                   {weapons.map((weapon) => (
                     <tr key={weapon.key}>
@@ -129,7 +134,7 @@ export const CharacterStatsModal: React.FC<CharacterStatsModalProps> = ({
           <section>
             <h4>Artifact sets</h4>
             <div className="sc-modal-scroll">
-              <table>
+              <table className="sc-share-table">
                 <tbody>
                   {artifactSets.map((set) => (
                     <tr key={set.key}>
@@ -177,7 +182,7 @@ export const CharacterStatsModal: React.FC<CharacterStatsModalProps> = ({
         <section>
           <h4>Bosses</h4>
           <div className="sc-modal-scroll">
-            <table>
+            <table className="sc-times-table sc-bosses-table">
               <thead>
                 <tr>
                   <th />
@@ -189,12 +194,13 @@ export const CharacterStatsModal: React.FC<CharacterStatsModalProps> = ({
               <tbody>
                 {bosses.map((b) => {
                   const boss = data.bosses.find(({ bossId }) => bossId === b.bossId);
+                  const bossName = translate(boss?.name || b.bossId);
                   return (
                     <tr key={b.bossId}>
                       <th scope="row">
-                        <span className="table-icon-text-pair">
+                        <span className="table-icon-text-pair" title={bossName}>
                           <BossIcon boss={boss} className="table-icon" />
-                          {translate(boss?.name || b.bossId)}
+                          {shortenBossName(bossName)}
                         </span>
                       </th>
                       <td>

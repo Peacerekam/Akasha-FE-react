@@ -173,7 +173,7 @@
       .modal-content {
         resize: vertical;
         height: 600px;
-        min-height: 350px;
+        min-height: min(350px, calc(100dvh - 61px));
         max-height: calc(100dvh - 200px);
         .build-search-input {
           position: absolute;
@@ -262,8 +262,11 @@
 }
 
 .card-preview-modal {
-  &.modal-wrapper .modal .modal-content {
-    max-height: calc(100dvh - 60px);
+  &.modal-wrapper .modal {
+    top: 50px; // modalReveal moves it up by as much, which would hide the header
+    .modal-content {
+      max-height: calc(100dvh - 61px);
+    }
   }
 }
 
@@ -326,6 +329,9 @@
     max-height: 390px;
     flex-grow: 1;
     width: 100%;
+    @media (max-width: 800px) {
+      max-height: none; // scrolls with the rest of the modal
+    }
     .compact-table-row {
       display: flex;
       justify-content: space-between;

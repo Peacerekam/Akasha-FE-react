@@ -1893,6 +1893,9 @@ $sh-bright: #5f97a5;
 // ---------------- modals ----------------
 
 .modal-wrapper .modal.sh-modal {
+  // the content shrinks to the space below the header, so only the content scrolls
+  display: flex;
+  flex-direction: column;
   width: min(900px, 94vw);
   max-height: 90vh;
   overflow: auto;
@@ -1915,6 +1918,10 @@ $sh-bright: #5f97a5;
   }
   .clickable {
     cursor: pointer;
+  }
+
+  .modal-header {
+    flex-shrink: 0;
   }
 
   .modal-content {
@@ -1940,12 +1947,20 @@ $sh-bright: #5f97a5;
     button:not(.toggled-conf-btn):hover {
       background-color: transparent;
     }
+  }
 
-    @media (max-width: 1100px) {
-      @media (orientation: portrait) {
-        width: 100dvw;
-        height: 100dvh;
-        max-height: 100dvh !important;
+  // fullscreen on phones and tablets
+  &.sh-modal-card,
+  &.sh-uses-modal,
+  &.sc-stats-modal {
+    @media (max-width: 1100px) and (orientation: portrait) {
+      width: 100dvw;
+      height: 100dvh;
+      max-height: 100dvh !important;
+
+      .modal-content {
+        flex: 1;
+        max-height: none;
       }
     }
   }
@@ -2319,6 +2334,7 @@ $sh-bright: #5f97a5;
   .sh-uses {
     display: grid;
     gap: 6px;
+    min-width: min-content; // rows too wide for a phone scroll sideways together
 
     > a {
       display: flex;
@@ -2356,6 +2372,16 @@ $sh-bright: #5f97a5;
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+
+  // boss names: at most two lines, wide enough for the longest ones
+  .sh-uses-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-width: 180px;
   }
 
   .sh-uses-boss {
