@@ -35,6 +35,8 @@ import {
   toShortThousands,
 } from "../../utils/helpers";
 
+import { GetRunSearch } from "./RunLink";
+import { Link } from "react-router-dom";
 import { AssetFallback } from "../../components/AssetFallback";
 import { WeaponIconsContext } from "./WeaponIconsContext";
 import { STAT_KEYS } from "../../components/StatIcon";
@@ -66,7 +68,7 @@ const RunRankNumBadge: React.FC<{ run: StygianRun; label?: string }> = ({ run, l
   const top = getTopRanking(ranking, outOf);
   return (
     <span
-      className={cssJoin(["sh-run-rank", top <= 1 ? "is-top1" : ""])}
+      className={cssJoin(["sh-run-rank", "sh-run-rank-num", top <= 1 ? "is-top1" : ""])}
       title={`${ranking} / ${outOf}`}
     >
       {label ? `${label} ` : ""}
@@ -321,7 +323,7 @@ type RunsViewProps = {
   bosses?: StygianBossesData;
   playerName?: string;
   selectedIndex: number;
-  onSelect: (index: number) => void;
+  getRunSearch: GetRunSearch;
   onOpenCharacter: (opened: OpenedCharacter) => void;
 };
 
@@ -331,7 +333,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
   bosses,
   playerName,
   selectedIndex,
-  onSelect,
+  getRunSearch,
   onOpenCharacter,
 }) => {
   const { translate } = useStygianTranslate();
@@ -366,10 +368,11 @@ export const RunsView: React.FC<RunsViewProps> = ({
         {runs.map((r, i) => {
           const v = getVersion(bosses, r);
           return (
-            <button
+            <Link
               key={`${r.scheduleId}-${i}`}
               className={cssJoin(["sh-run-item", r === run ? "active" : ""])}
-              onClick={() => onSelect(i)}
+              aria-current={r === run ? "page" : undefined}
+              to={{ search: getRunSearch(r) }}
             >
               <div className="sh-run-month">
                 {getSeasonMonth(bosses, r)}
@@ -386,7 +389,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
                 </span>
                 <RunRankBadge run={r} />
               </div>} */}
-            </button>
+            </Link>
           );
         })}
       </nav>

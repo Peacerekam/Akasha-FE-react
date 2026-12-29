@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Link } from "react-router-dom";
 import { StygianModal } from "./StygianHistoryParts";
 import { cssJoin } from "../../utils/helpers";
 import { faFileArrowUp } from "@fortawesome/free-solid-svg-icons";
@@ -15,12 +16,15 @@ export type UploadStatus = {
 
 type StygianUploadModalProps = {
   status?: UploadStatus;
+  // links the success message to /stygian/u/:uid, for uploads from other pages
+  linkedUid?: string;
   onUpload: (file: File) => void;
   onClose: () => void;
 };
 
 export const StygianUploadModal: React.FC<StygianUploadModalProps> = ({
   status,
+  linkedUid,
   onUpload,
   onClose,
 }) => {
@@ -122,6 +126,12 @@ export const StygianUploadModal: React.FC<StygianUploadModalProps> = ({
         role="status"
       >
         {status?.message}
+        {status?.type === "success" && linkedUid && (
+          <>
+            {" "}
+            <Link to={`/stygian/u/${linkedUid}`}>View your Stygian history</Link>
+          </>
+        )}
       </div>
     </StygianModal>
   );

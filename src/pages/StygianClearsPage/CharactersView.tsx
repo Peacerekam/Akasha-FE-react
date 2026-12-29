@@ -34,6 +34,13 @@ import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 // a column per boss up to the three of a cycle, the others are in the character's modal
 const MAX_BOSS_COLUMNS = 3;
 
+// 0 to 1, compared to the character's highest rate among the bosses
+const getBossShare = (
+  character: CharacterStats,
+  rateField: "appearanceRate" | "useRate",
+  rate: number,
+) => rate && rate / Math.max(...character.bosses.map((b) => b[rateField] ?? 0));
+
 const LAYOUTS: { value: CharactersLayout; label: string }[] = [
   { value: "table", label: "Table" },
   { value: "tiers", label: "Tier List" },
@@ -201,9 +208,23 @@ export const CharactersView: React.FC<CharactersViewProps> = ({
                         <td>{c.runs}</td>
                         {bossColumns.map(({ bossId }) => {
                           const boss = c.bosses.find((b) => b.bossId === bossId);
+                          const rawRate = boss?.[rateField];
+
+                          // @maybe: rates that would show as 0.0% count as none?
+                          // const bossRate = formatRate(rawRate) === "0.0%" ? null : rawRate;
+
                           return (
                             <td key={bossId} title={plural(boss?.clears || 0, "clear")}>
-                              {boss ? formatRate(boss[rateField]) : "-"}
+                              <span
+                                className="sc-boss-rate"
+                                style={
+                                  {
+                                    "--share": getBossShare(c, rateField, rawRate ?? 0),
+                                  } as React.CSSProperties
+                                }
+                              >
+                                {formatRate(rawRate)}
+                              </span>
                             </td>
                           );
                         })}

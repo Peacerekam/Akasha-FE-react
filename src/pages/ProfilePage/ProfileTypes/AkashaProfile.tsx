@@ -1078,6 +1078,7 @@ export const AkashaProfile: React.FC<AkashaProfileProps> = ({
       {isUploadOpen && (
         <StygianUploadModal
           status={uploadStatus}
+          linkedUid={uid}
           onUpload={handleUpload}
           onClose={closeUploadModal}
         />

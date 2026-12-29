@@ -149,23 +149,13 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     };
   }, [uid]);
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const location = useLocation();
   const tabParam = searchParams.get("tab");
   const requestedTab: Tab = isTab(tabParam) ? tabParam : "solo";
 
   // ?season=<scheduleId> of the selected run; absent = the newest one
   const seasonParam = searchParams.get("season");
-
-  // tab and season in one update: two separate setSearchParams calls in the
-  // same tick would overwrite each other. Each update is a new history entry,
-  // so the browser's back button returns to the previous tab/season
-  const updateView = useCallback(
-    (next: View) => {
-      setSearchParams((prev) => withView(prev, next));
-    },
-    [setSearchParams],
-  );
 
   const { addTab, setStygianMedal, lastProfiles } = useContext(LastProfilesContext);
   const { setTitle } = useContext(TitleContext);
@@ -337,21 +327,17 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     return withView(searchParams, { tab: next, season: null }).toString();
   };
 
-  const selectRun = (index: number) => {
-    if (index === selectedIndex) return;
-    updateView({
-      season: index > 0 ? (listedRuns[index]?.scheduleId ?? null) : null,
-    });
+  // the run on its own tab. As above, the shown run's link keeps the URL
+  const getRunSearch = (run: StygianRun) => {
+    const isCoop = coopRuns.includes(run);
+    const runTab: Tab = isCoop ? "coop" : "solo";
+    const index = (isCoop ? coopRuns : soloRuns).indexOf(run);
+    if (runTab === tab && index === selectedIndex) return location.search;
+    return withView(searchParams, {
+      tab: runTab,
+      season: index > 0 ? run.scheduleId : null,
+    }).toString();
   };
-
-  const goToRun = useCallback(
-    (run: StygianRun) => {
-      const index = soloRuns.indexOf(run);
-      updateView({ tab: "solo", season: index > 0 ? run.scheduleId : null });
-      window.scrollTo(0, 0);
-    },
-    [soloRuns, updateView],
-  );
 
   // the runs again, the shown ones stay until the new ones are here
   const refreshPlayerData = async () => {
@@ -502,7 +488,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
     bosses,
     releaseVersions: playerData?.releaseVersions,
     obtainedDates: playerData?.obtainedDates,
-    onGoToRun: goToRun,
+    getRunSearch,
   };
   const soloBattles = useMemo(() => soloRuns.flatMap((run) => run.battles), [soloRuns]);
 
@@ -548,7 +534,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
             runs={soloRuns}
             bosses={bosses}
             refreshKey={playerData}
-            onGoToRun={goToRun}
+            getRunSearch={getRunSearch}
           />
         );
       default:
@@ -561,7 +547,7 @@ export const StygianProfile: React.FC<StygianProfileProps> = ({
               bosses={bosses}
               playerName={nickname}
               selectedIndex={selectedIndex}
-              onSelect={selectRun}
+              getRunSearch={getRunSearch}
               onOpenCharacter={setOpenedCharacter}
             />
           </StygianRanksProvider>

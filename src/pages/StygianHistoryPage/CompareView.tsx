@@ -9,12 +9,13 @@ import { BossIcon, DifficultyBadge, MiniCharacter } from "./StygianHistoryParts"
 import React, { useContext } from "react";
 import { StygianBattle, StygianBattleComparison, StygianBossesData, StygianRun } from "./types";
 
+import { GetRunSearch, RunLink } from "./RunLink";
 import { Link } from "react-router-dom";
 import { SettingsContext } from "../../context/SettingsProvider/SettingsProvider";
 import { Spinner } from "../../components/Spinner";
-import { clickOnEnterOrSpace } from "../../utils/keyboard";
 import { filtersToSearch } from "../StygianClearsPage/clearsFilters";
 import { formatRate } from "../StygianClearsPage/statsFilters";
+import { scrollToTopOnClick } from "../../utils/scrollToTop";
 import { useStygianCompare } from "./useStygianCompare";
 import { useStygianTranslate } from "./useStygianTranslate";
 
@@ -64,7 +65,7 @@ const TeamUsage: React.FC<{ battle: StygianBattle; comparison: StygianBattleComp
         title={`${count} clears, click to show them`}
         onClick={(event) => {
           event.stopPropagation(); // the row opens the run
-          window.scrollTo(0, 0);
+          scrollToTopOnClick(event);
         }}
       >
         {outOf < MIN_CLEARS ? count : formatRate(teamClears / outOf)}
@@ -84,19 +85,13 @@ const TeamUsage: React.FC<{ battle: StygianBattle; comparison: StygianBattleComp
 const BattleRow: React.FC<{
   battle: StygianBattle;
   comparison?: StygianBattleComparison;
-  onClick: () => void;
-}> = ({ battle, comparison, onClick }) => {
+  runSearch: string;
+}> = ({ battle, comparison, runSearch }) => {
   const { bossName } = useStygianTranslate();
   const hasMedian = !!comparison && comparison.outOf >= MIN_CLEARS;
 
   return (
-    <div
-      className="sh-compare-row clickable"
-      role="button"
-      tabIndex={0}
-      onClick={onClick}
-      onKeyDown={clickOnEnterOrSpace}
-    >
+    <RunLink className="sh-compare-row clickable" search={runSearch}>
       <div className="sh-boss small" title={bossName(battle) || undefined}>
         <BossIcon boss={battle.boss} />
       </div>
@@ -124,14 +119,18 @@ const BattleRow: React.FC<{
               {comparison.outOf < 2 ? (
                 <span>No other clears yet</span>
               ) : (
-                <TeamUsage battle={battle} comparison={comparison} />
+                // It has its own link. One directly inside of the row's link is
+                // invalid; the <object>, which only shows its content, separates them
+                <object>
+                  <TeamUsage battle={battle} comparison={comparison} />
+                </object>
               )}
             </span>
           )}
         </div>
       </div>
       <div className="sh-compare-rank">{comparison ? <Rank comparison={comparison} /> : "-"}</div>
-    </div>
+    </RunLink>
   );
 };
 
@@ -140,7 +139,7 @@ type CompareViewProps = {
   runs: StygianRun[]; // solo runs, newest first
   bosses?: StygianBossesData;
   refreshKey?: unknown; // a new value loads the comparison again (after an upload)
-  onGoToRun: (run: StygianRun) => void;
+  getRunSearch: GetRunSearch;
 };
 
 // Each solo battle next to every other uploaded clear of the same fight
@@ -149,7 +148,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
   runs,
   bosses,
   refreshKey,
-  onGoToRun,
+  getRunSearch,
 }) => {
   const { comparisons, error } = useStygianCompare(uid, refreshKey);
 
@@ -188,7 +187,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                   key={battle.battlefield}
                   battle={battle}
                   comparison={battle._id ? comparisons[battle._id] : undefined}
-                  onClick={() => onGoToRun(run)}
+                  runSearch={getRunSearch(run)}
                 />
               ))}
             </section>

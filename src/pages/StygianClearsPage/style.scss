@@ -876,6 +876,12 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       align-items: center;
     }
 
+    // from gray at 0 to white at the character's highest rate among the bosses
+    .sc-boss-rate {
+      color: color-mix(in srgb, white calc(var(--share) * 100%), rgba(white, 0.3));
+      color: color-mix(in srgb, #5fe08a calc(var(--share) * 100%), rgba(white, 1));
+    }
+
     .sc-clears-link {
       // easier to hit than a digit, any taller overflows the last row (scrollbar)
       display: inline-block;

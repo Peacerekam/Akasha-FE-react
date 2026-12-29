@@ -42,7 +42,8 @@ const getFilledCells = (row: Element) =>
 
 // onKeyDown of a table with role="grid" and clickable td.filled cells: arrow keys
 // move between those, skipping the empty ones. Only one cell needs tabIndex={0},
-// the rest have -1, so Tab doesn't stop at every cell.
+// the rest have -1, so Tab doesn't stop at every cell. In cells that are links, that
+// goes on the <a> inside.
 export const moveBetweenCells = (event: React.KeyboardEvent<HTMLTableElement>) => {
   const cell = (event.target as HTMLElement).closest<HTMLTableCellElement>("td.filled");
   const row = cell?.parentElement;
@@ -67,5 +68,5 @@ export const moveBetweenCells = (event: React.KeyboardEvent<HTMLTableElement>) =
   }
 
   event.preventDefault(); // arrow keys scroll the table
-  next?.focus();
+  (next?.querySelector<HTMLElement>("a[href]") ?? next)?.focus();
 };

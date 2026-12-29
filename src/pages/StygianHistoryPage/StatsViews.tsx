@@ -29,6 +29,7 @@ import {
   StygianModal,
   TravelerElement,
 } from "./StygianHistoryParts";
+import { GetRunSearch, RunLink } from "./RunLink";
 import React, { useMemo, useState } from "react";
 import { StygianBattle, StygianBossesData, StygianRun } from "./types";
 import { applyModalBodyStyle, getRelativeCoords, splitStygianEnemyName } from "../../utils/helpers";
@@ -44,7 +45,7 @@ type StatsViewProps = {
   bosses?: StygianBossesData;
   releaseVersions?: Record<string, string | null>; // character key -> "6.7"
   obtainedDates?: Record<string, string>; // character key -> ISO date
-  onGoToRun: (run: StygianRun) => void;
+  getRunSearch: GetRunSearch;
 };
 
 const seasonLabel = (bosses: StygianBossesData | undefined, run: StygianRun) => {
@@ -146,7 +147,7 @@ export const TierView: React.FC<StatsViewProps> = ({
   bosses,
   releaseVersions,
   obtainedDates,
-  onGoToRun,
+  getRunSearch,
 }) => {
   const [opened, setOpened] = useState<RankedUsage>();
   const {
@@ -398,20 +399,12 @@ export const TierView: React.FC<StatsViewProps> = ({
                   .map((battle) => ({ run, battle }));
               })
               .map(({ run, battle }) => {
-                const goToRun = () => {
-                  setOpened(undefined);
-                  onGoToRun(run);
-                };
-
                 if (!battle) {
                   return (
-                    <div
+                    <RunLink
                       key={`${run.scheduleId}-eminence`}
                       className="clickable"
-                      role="button"
-                      tabIndex={0}
-                      onClick={goToRun}
-                      onKeyDown={clickOnEnterOrSpace}
+                      search={getRunSearch(run)}
                     >
                       <span className="sh-uses-main">
                         <DifficultyBadge difficulty={6} />
@@ -423,19 +416,16 @@ export const TierView: React.FC<StatsViewProps> = ({
                           </span>
                         </span>
                       </span>
-                    </div>
+                    </RunLink>
                   );
                 }
 
                 const bossName = getBossName(battle);
                 return (
-                  <div
+                  <RunLink
                     key={`${run.scheduleId}-${battle.battlefield}`}
                     className="clickable"
-                    role="button"
-                    tabIndex={0}
-                    onClick={goToRun}
-                    onKeyDown={clickOnEnterOrSpace}
+                    search={getRunSearch(run)}
                   >
                     <span className="sh-uses-main">
                       <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />
@@ -450,7 +440,7 @@ export const TierView: React.FC<StatsViewProps> = ({
                       </span>
                     </span>
                     <TeamMinis battle={battle} />
-                  </div>
+                  </RunLink>
                 );
               })}
           </div>
@@ -476,7 +466,7 @@ type BossTier = {
   items: BossClears[];
 };
 
-export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) => {
+export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, getRunSearch }) => {
   const [opened, setOpened] = useState<BossClears>();
   const { bossName: getBossName } = useStygianTranslate();
   const difficultyFilter = useDifficultyFilter(runs);
@@ -593,16 +583,10 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun
         >
           <div className="sh-uses">
             {opened.fights.map(({ run, battle }) => (
-              <div
+              <RunLink
                 key={`${run.scheduleId}-${battle.battlefield}`}
                 className="clickable"
-                role="button"
-                tabIndex={0}
-                onKeyDown={clickOnEnterOrSpace}
-                onClick={() => {
-                  setOpened(undefined);
-                  onGoToRun(run);
-                }}
+                search={getRunSearch(run)}
               >
                 <span className="sh-uses-main">
                   <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />
@@ -612,7 +596,7 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun
                   </span>
                 </span>
                 <TeamMinis battle={battle} />
-              </div>
+              </RunLink>
             ))}
           </div>
         </StygianModal>
@@ -625,7 +609,7 @@ export const BossTierView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun
 // Rematches: same boss, same difficulty, different rotation
 // ------------------------------------------------------------------
 
-export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) => {
+export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, getRunSearch }) => {
   const groups = useMemo(() => getRematches(runs), [runs]);
   const { translate, language } = useStygianTranslate();
 
@@ -684,13 +668,10 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                 const deltaClass = delta === null || delta === 0 ? "eq" : delta < 0 ? "up" : "dn";
 
                 return (
-                  <div
+                  <RunLink
                     className="sh-rematch-row clickable"
                     key={`${run.scheduleId}-${battle.battlefield}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => onGoToRun(run)}
-                    onKeyDown={clickOnEnterOrSpace}
+                    search={getRunSearch(run)}
                   >
                     <div className="sh-when">
                       <b>v{getVersion(bosses, run) || "?"}</b>
@@ -716,7 +697,7 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                           ? "±0s"
                           : `${delta < 0 ? "−" : "+"}${Math.abs(delta)}s`}
                     </div>
-                  </div>
+                  </RunLink>
                 );
               })}
             </section>
@@ -734,7 +715,7 @@ export const RematchView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
 // Heatmap: characters x rotations, cell = battlefield
 // ------------------------------------------------------------------
 
-export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) => {
+export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, getRunSearch }) => {
   const seasons = useMemo(() => chronological(runs), [runs]);
   const { translate, characterName, bossName: getBossName } = useStygianTranslate();
 
@@ -825,18 +806,20 @@ export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
                       style={{
                         background: BATTLEFIELD_COLORS[battle.battlefield] || "#999",
                       }}
-                      title={`${characterName(row.character)} · v${getVersion(bosses, run) || "?"} · ${translate("Battlefield")} ${battle.battlefield}${bossName ? ` · ${bossName}` : ""}`}
-                      // Tab goes to the first cell, arrow keys to the others
-                      tabIndex={
-                        ri === 0 && !seasons.some((_, i) => i < si && row.cells[i]) ? 0 : -1
-                      }
-                      onClick={() => onGoToRun(run)}
-                      onKeyDown={clickOnEnterOrSpace}
                     >
-                      <div className="sh-cell-boss">
-                        {battle.boss ? <BossIcon boss={battle.boss} /> : battle.battlefield}
-                      </div>
-                      {isTop && <sup>★</sup>}
+                      <RunLink
+                        search={getRunSearch(run)}
+                        title={`${characterName(row.character)} · v${getVersion(bosses, run) || "?"} · ${translate("Battlefield")} ${battle.battlefield}${bossName ? ` · ${bossName}` : ""}`}
+                        // Tab goes to the first cell, arrow keys to the others
+                        tabIndex={
+                          ri === 0 && !seasons.some((_, i) => i < si && row.cells[i]) ? 0 : -1
+                        }
+                      >
+                        <div className="sh-cell-boss">
+                          {battle.boss ? <BossIcon boss={battle.boss} /> : battle.battlefield}
+                        </div>
+                        {isTop && <sup>★</sup>}
+                      </RunLink>
                     </td>
                   );
                 })}
@@ -853,7 +836,7 @@ export const HeatmapView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun 
 // Pairs: in how many rotations two characters shared a team
 // ------------------------------------------------------------------
 
-export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun }) => {
+export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, getRunSearch }) => {
   const [minUses, setMinUses] = useState(2);
   const [openedPair, setOpenedPair] = useState<string>();
   const { characterName, bossName: getBossName } = useStygianTranslate();
@@ -1012,16 +995,10 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
             {[...openedFights].reverse().map(({ run, battle }) => {
               const bossName = getBossName(battle);
               return (
-                <div
+                <RunLink
                   key={`${run.scheduleId}-${battle.battlefield}`}
                   className="clickable"
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={clickOnEnterOrSpace}
-                  onClick={() => {
-                    setOpenedPair(undefined);
-                    onGoToRun(run);
-                  }}
+                  search={getRunSearch(run)}
                 >
                   <span className="sh-uses-main">
                     <DifficultyBadge difficulty={run.difficulty} totalTime={run.totalTime} />
@@ -1032,7 +1009,7 @@ export const PairsView: React.FC<StatsViewProps> = ({ runs, bosses, onGoToRun })
                     </span>
                   </span>
                   <TeamMinis battle={battle} />
-                </div>
+                </RunLink>
               );
             })}
           </div>

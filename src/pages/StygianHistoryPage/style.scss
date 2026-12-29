@@ -130,6 +130,15 @@ $sh-bright: #5f97a5;
     cursor: pointer;
   }
 
+  // rows and cells that open a run look like the rest of the page, not like links
+  .sh-run-item,
+  .sh-compare-row,
+  .sh-rematch-row,
+  .sh-heatmap td.cell a {
+    color: inherit;
+    text-decoration: none;
+  }
+
   // selected options outlined in cyan, as the active tab
   &.patreon-profile {
     --switch-outline: rgba(0, 255, 255, 0.6);
@@ -324,11 +333,12 @@ $sh-bright: #5f97a5;
 
   // ---------------- runs ----------------
 
-  $cycle-tile-width: 170px;
+  $cycle-tile-width: 170px; // in the sideways strip
+  $cycle-column-width: 156px; // odd widths put a 1px line on the share image's character tiles
 
   .sh-runs {
     display: grid;
-    grid-template-columns: $cycle-tile-width minmax(0, 1fr);
+    grid-template-columns: $cycle-column-width minmax(0, 1fr);
     gap: 10px;
 
     font-family: "GenshinFont";
@@ -344,6 +354,19 @@ $sh-bright: #5f97a5;
       // screen's width (see "narrow run layout" below)
       container: sh-run-detail / inline-size;
 
+      // when the run list is taller, the battlefields share the extra height
+      display: flex;
+      flex-direction: column;
+
+      .sh-battlefield {
+        // flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+      }
+      .sh-battle-row {
+        flex: 1 0 auto;
+      }
+
       .sh-rank-toggle {
         margin-top: 10px;
       }
@@ -353,7 +376,7 @@ $sh-bright: #5f97a5;
   .sh-run-list {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     overflow: auto;
     flex-wrap: wrap;
 
@@ -362,6 +385,7 @@ $sh-bright: #5f97a5;
     @media (max-width: 800px) {
       flex-direction: row;
       flex-wrap: nowrap;
+      gap: 5px;
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x proximity;
@@ -376,9 +400,8 @@ $sh-bright: #5f97a5;
   }
 
   .sh-run-item {
-    text-align: left;
+    box-sizing: border-box;
     background: $sh-panel;
-    color: $sh-ink;
     border: 1px solid $sh-line;
     border-left: 4px solid transparent;
     padding: 5px 7px;
@@ -386,7 +409,8 @@ $sh-bright: #5f97a5;
     font: inherit;
     flex-shrink: 0;
 
-    max-height: 63px;
+    // max-height: 63px;
+    max-height: 53px;
 
     // @at-root .stygian-history-page .mode-solo .sh-run-item {
     //   max-height: 83px;
@@ -401,6 +425,11 @@ $sh-bright: #5f97a5;
 
     &:not(.active):hover {
       background: rgba(112, 129, 129, 0.25) !important;
+    }
+
+    &:focus-visible {
+      outline: 2px solid orange;
+      outline-offset: -2px; // the list clips what is outside of it
     }
 
     &.active {
@@ -445,6 +474,24 @@ $sh-bright: #5f97a5;
       // margin-left: auto;
       padding: 1px 4px;
       font-size: 11px;
+    }
+
+    // a bit lower in the column next to the run, so that a long list of
+    // seasons doesn't reach far below it
+    @media not all and (max-width: 800px) {
+      min-width: 0;
+      padding: 4px 6px;
+
+      .sh-run-time {
+        gap: 6px;
+        margin-top: 2px;
+      }
+      .sh-difficulty {
+        // width: 24px;
+        // height: 24px;
+        width: 22px;
+        height: 22px;
+      }
     }
   }
 
@@ -1165,6 +1212,11 @@ $sh-bright: #5f97a5;
 
   // the long values (16160888) as 16.2M, leaving the labels some room
   @container sh-run-detail (max-width: 420px) {
+    // "7332 / 162k" doesn't fit next to the top % (which has it as its title)
+    .sh-best .sh-run-rank-num {
+      display: none;
+    }
+
     .sh-damage-stats > div {
       .sh-stat-full {
         display: none;
@@ -1443,6 +1495,9 @@ $sh-bright: #5f97a5;
     &:hover {
       background: rgba(255, 255, 255, 0.03);
     }
+    &:focus-visible {
+      outline: 2px solid orange;
+    }
 
     .sh-when {
       font-size: 13px;
@@ -1694,6 +1749,23 @@ $sh-bright: #5f97a5;
 
         &:hover {
           outline: 2px solid #fff;
+        }
+      }
+      // the link covers the whole cell
+      a {
+        border-radius: inherit;
+      }
+      a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+      a:focus-visible {
+        outline: none;
+
+        &::after {
+          outline: 2px solid orange;
         }
       }
       sup {
@@ -2248,7 +2320,7 @@ $sh-bright: #5f97a5;
     display: grid;
     gap: 6px;
 
-    > div {
+    > a {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -2256,9 +2328,14 @@ $sh-bright: #5f97a5;
       background: rgba(255, 255, 255, 0.05);
       padding: 8px 12px;
       border-radius: 6px;
+      color: inherit;
+      text-decoration: none;
 
-      &.clickable:hover {
+      &:hover {
         background: rgba(255, 255, 255, 0.09);
+      }
+      &:focus-visible {
+        outline: 2px solid orange;
       }
     }
   }
