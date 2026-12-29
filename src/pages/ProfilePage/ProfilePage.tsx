@@ -46,14 +46,21 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profileType }) => {
   const { hoverElement } = useContext(HoverElementContext);
   const canSeeStygian = useCanSeeStygian();
 
-  const relevantProfiles = useMemo(
-    () =>
-      allRelevantProfiles.filter((profile) =>
-        // the API always lists the requested uid, even with 0 builds
-        profile?.isStygian ? canSeeStygian : profile?.buildsCount > 0,
-      ),
-    [allRelevantProfiles, canSeeStygian],
-  );
+  const relevantProfiles = useMemo(() => {
+    const isCombined = (profile: any) => profile.uid.startsWith("@");
+    // the API always lists the requested uid, even with 0 builds
+    const withBuilds = allRelevantProfiles.filter((p) => !p.isStygian && p.buildsCount > 0);
+
+    return allRelevantProfiles.filter((profile) => {
+      if (profile.isStygian) return canSeeStygian;
+      if (!withBuilds.includes(profile)) return false;
+      // same count = the other profile already has every build of the combined one
+      return (
+        !isCombined(profile) ||
+        !withBuilds.some((p) => !isCombined(p) && p.buildsCount === profile.buildsCount)
+      );
+    });
+  }, [allRelevantProfiles, canSeeStygian]);
 
   const isStygian = profileType === "stygian";
   const isHoyolab = !isStygian && !!uid?.startsWith("!");
@@ -67,18 +74,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profileType }) => {
     })`,
   } as React.CSSProperties;
 
-  const hideSelector = useMemo(() => {
-    // the only way to the Stygian page, so it is worth showing even as a single tile
-    if (!isStygian && relevantProfiles.some((profile) => profile.isStygian)) return false;
-    if (relevantProfiles.length < 2) return true;
-
-    // same builds behind every tile (e.g. Enka and Combined when the UID has none).
-    // Pages without a tile of their own still need the links
-    const hasOwnTile =
-      !isStygian &&
-      relevantProfiles.some((profile) => profile.uid.toLowerCase() === uid?.toLowerCase());
-    return hasOwnTile && relevantProfiles[0].buildsCount === relevantProfiles[1].buildsCount;
-  }, [uid, isStygian, relevantProfiles]);
+  // nothing to select when the only tile is the current page
+  const hideSelector = relevantProfiles.every(
+    (profile) =>
+      !!profile.isStygian === isStygian && profile.uid.toLowerCase() === uid?.toLowerCase(),
+  );
 
   useEffect(() => {
     setEnkaErrorMessage(undefined);
