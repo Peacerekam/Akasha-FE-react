@@ -68,7 +68,7 @@ export const parseStatsFilters = (
     difficulty: DIFFICULTY_REGEX.test(difficulty) ? difficulty : undefined,
     scheduleId,
     bossId: isKnownBoss ? bossId : undefined,
-    rate: search.get("rate") === "use" ? "use" : "appearance",
+    rate: search.get("rate") === "appearance" ? "appearance" : "use",
     view: search.get("view") === "tiers" ? "tiers" : "table",
     maxLimitedConstellation:
       parseTab(search) === "teams" ? parseMaxLimitedConstellation(search) : undefined,
@@ -87,7 +87,7 @@ export const statsFiltersToSearch = (tab: StygianTab, filters: StatsFilters) => 
   if (filters.difficulty) search.set("difficulty", filters.difficulty);
   if (filters.scheduleId) search.set("scheduleId", `${filters.scheduleId}`);
   if (filters.bossId) search.set("bossId", filters.bossId);
-  if (filters.rate !== "appearance") search.set("rate", filters.rate);
+  if (filters.rate !== "use") search.set("rate", filters.rate);
   if (filters.view !== "table") search.set("view", filters.view);
   for (const field of COST_FIELDS) {
     if (filters[field] !== undefined) search.set(field, `${filters[field]}`);

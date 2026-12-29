@@ -11,7 +11,7 @@ import { StygianBossesData } from "../StygianHistoryPage/types";
 import { getStartedCycles } from "./clearsFilters";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
-const RATES: RateMode[] = ["appearance", "use"];
+const RATES: RateMode[] = ["use", "appearance"];
 
 const getRateHint = (rate: RateMode, isTeams?: boolean) => {
   const share = `Share of runs that used the ${isTeams ? "team" : "character"}`;
