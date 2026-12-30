@@ -951,8 +951,47 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       position: sticky;
       top: 0;
       z-index: 2;
-      padding: 6px 4px;
+      padding: 0;
       text-align: center;
+
+      button {
+        width: 100%;
+        padding: 6px 4px;
+        background: none;
+        border: none;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: pointer;
+
+        &:hover {
+          color: orange;
+        }
+        &:focus-visible {
+          outline: 1px solid orange;
+          outline-offset: -1px;
+        }
+      }
+
+      &.sorted {
+        color: orange;
+      }
+
+      // next to the version, which stays centered
+      .version {
+        position: relative;
+      }
+      .sort-icon {
+        position: absolute;
+        top: 50%;
+        left: calc(100% + 4px);
+        font-size: 9px;
+        transform: translateY(-50%);
+
+        &.descending {
+          transform: translateY(-50%) rotate(180deg);
+        }
+      }
 
       small {
         display: block;
@@ -963,8 +1002,11 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       &.corner {
         left: 0;
         z-index: 3;
-        padding: 6px 10px;
         text-align: left;
+
+        button {
+          padding: 6px 10px;
+        }
       }
     }
 

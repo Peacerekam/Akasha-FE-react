@@ -11,9 +11,11 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import { TrendsCharacter, TrendsResponse } from "./statsTypes";
 
 import { CharacterSearch } from "./ClearsFiltersBar";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { MiniCharacter } from "../StygianHistoryPage/StygianHistoryParts";
 import { components } from "react-select";
 import { cssJoin } from "../../utils/helpers";
+import { faChevronUp } from "@fortawesome/free-solid-svg-icons";
 import { getTravelerElement } from "../StygianHistoryPage/stygianHistoryUtils";
 import { useStygianStats } from "./useStygianStats";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
@@ -96,6 +98,27 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
   );
 
   const cycles = data?.cycles || [];
+
+  // The rows by their rate in a cycle, undefined: the most used lately first.
+  // The chart's default characters don't depend on it
+  const [sort, setSort] = useState<{ scheduleId: number; order: 1 | -1 }>();
+  const sortIndex = cycles.findIndex((c) => c.scheduleId === sort?.scheduleId);
+  const rows = useMemo(() => {
+    if (!sort || sortIndex === -1) return characters;
+    return [...characters].sort((a, b) => {
+      const rateA = a[rateField][sortIndex];
+      const rateB = b[rateField][sortIndex];
+      // empty cells stay at the bottom in both directions
+      if (rateA === null || rateB === null) return Number(rateA === null) - Number(rateB === null);
+      return (rateA - rateB) * sort.order;
+    });
+  }, [characters, rateField, sort, sortIndex]);
+  const sortBy = (scheduleId: number) =>
+    setSort((prev) => ({
+      scheduleId,
+      order: prev?.scheduleId === scheduleId && prev.order === -1 ? 1 : -1,
+    }));
+
   const chartCycles = useMemo(() => (data?.cycles || []).map((c) => c.version || "?"), [data]);
   const series = useMemo(
     () =>
@@ -187,20 +210,39 @@ export const TrendsView: React.FC<{ filters: StatsFilters }> = ({ filters }) => 
         <table className="sc-trends-table">
           <thead>
             <tr>
-              <th className="corner">{RATE_LABELS[rate]}</th>
+              <th className="corner">
+                <button title="Reset sorting" onClick={() => setSort(undefined)}>
+                  {RATE_LABELS[rate]}
+                </button>
+              </th>
               {cycles.map((c) => {
                 const runs = rate === "use" ? c.ownershipRuns : c.runs;
+                const order = c.scheduleId === sort?.scheduleId ? sort.order : undefined;
                 return (
-                  <th key={c.scheduleId}>
-                    {c.version || "?"}
-                    <small>{plural(runs, "run")}</small>
+                  <th
+                    key={c.scheduleId}
+                    className={cssJoin([order ? "sorted" : ""])}
+                    aria-sort={order && (order === -1 ? "descending" : "ascending")}
+                  >
+                    <button onClick={() => sortBy(c.scheduleId)}>
+                      <span className="version">
+                        {c.version || "?"}
+                        {order && (
+                          <FontAwesomeIcon
+                            className={cssJoin(["sort-icon", order === -1 ? "descending" : ""])}
+                            icon={faChevronUp}
+                          />
+                        )}
+                      </span>
+                      <small>{plural(runs, "run")}</small>
+                    </button>
                   </th>
                 );
               })}
             </tr>
           </thead>
           <tbody>
-            {characters.map((c) => {
+            {rows.map((c) => {
               const color = colorOf(c.characterKey);
               return (
                 <tr key={c.characterKey} {...highlightProps(c.characterKey)}>
