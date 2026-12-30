@@ -64,6 +64,8 @@ export const UsageChart = React.memo<UsageChartProps>(({ cycles, series, highlig
           borderColor: lineColor,
           backgroundColor: lineColor,
           clip: 8, // the dots at 0% and 100% stay whole
+          // smooth, but never above or below the real values
+          cubicInterpolationMode: "monotone" as const,
           borderWidth: isHighlighted ? 4 : 2,
           borderJoinStyle: "round" as const,
           borderCapStyle: "round" as const,
