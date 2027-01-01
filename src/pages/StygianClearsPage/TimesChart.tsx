@@ -2,7 +2,8 @@ import { BarElement, Chart as ChartJS, LinearScale, Tooltip } from "chart.js";
 
 import { Bar } from "react-chartjs-2";
 import React, { useState } from "react";
-import { MARK_ROW_HEIGHT, TimesMark, getMarksPlugin } from "./timesMarks";
+import { MARKS_HEIGHT, TimesMark, getMarksPlugin } from "./timesMarks";
+import { cssJoin } from "../../utils/helpers";
 
 ChartJS.register(LinearScale, BarElement, Tooltip);
 
@@ -29,12 +30,11 @@ type TimesChartProps = {
 };
 
 export const TimesChart = React.memo<TimesChartProps>(({ bins, marks, label }) => {
-  const [markRows, setMarkRows] = useState(0);
   // only read when the chart is created
-  const [plugins] = useState(() => [getMarksPlugin(setMarkRows)]);
+  const [plugins] = useState(() => [getMarksPlugin()]);
   const animation = matchMedia("(prefers-reduced-motion: reduce)").matches ? false : TRANSITION;
   return (
-    <div className="sc-chart" style={{ "--mark-rows": markRows } as React.CSSProperties}>
+    <div className={cssJoin(["sc-chart", marks.length ? "with-marks" : ""])}>
       <Bar
         plugins={plugins}
         aria-label={label}
@@ -61,7 +61,7 @@ export const TimesChart = React.memo<TimesChartProps>(({ bins, marks, label }) =
           animations: { base: { duration: 0 } }, // the bars stay on the axis when it moves
           transitions: {
             active: { animation: { duration: 0 } },
-            // more rows of marks make the chart higher, that would end the running transition
+            // the first marks make the chart higher, that would end the running transition
             resize: { animation: animation || { duration: 0 } },
           },
           interaction: { mode: "nearest", axis: "x", intersect: false },
@@ -91,7 +91,7 @@ export const TimesChart = React.memo<TimesChartProps>(({ bins, marks, label }) =
               ticks: { color: TEXT_COLOR, precision: 0, maxTicksLimit: 6 },
             },
           },
-          layout: { padding: { top: 8 + markRows * MARK_ROW_HEIGHT } },
+          layout: { padding: { top: marks.length ? MARKS_HEIGHT : 8 } },
           plugins: {
             legend: { display: false },
             timesMarks: { marks },

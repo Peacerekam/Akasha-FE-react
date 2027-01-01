@@ -1,11 +1,12 @@
 // The user's own times in TimesChart: a vertical line each, with the profile picture and
-// the name on top of it
+// the name on top of it. The labels are always in one row, the chart doesn't get higher with them
 
 import { Chart, ChartType, Plugin } from "chart.js";
 
 export type TimesMark = {
   position: number; // seconds, at most the end of the chart
   label: string;
+  shortLabel: string; // where the label doesn't fit
   color: string;
   picture?: string; // url of the profile picture
 };
@@ -19,76 +20,76 @@ declare module "chart.js" {
   }
 }
 
-export const MARK_ROW_HEIGHT = 48; // same as in style.scss (--mark-rows)
+export const MARKS_HEIGHT = 56; // of the labels and the start of their lines
 
 const FONT = "600 12px sans-serif";
 const PICTURE_SIZE = 28;
 const LABEL_GAP = 12;
-const MAX_LINE_OFFSET = 8; // how far next to its label a line can be
+const SHORT_LABEL_GAP = 6;
+const LINE_TOP = 47; // below the text
+const LINE_INSET = 8; // from the sides of the label
+const MAX_LINE_OFFSET = 80; // how far next to a label that isn't short its line can be
 
-type Label = { x: number; width: number }; // x of its line
-type PlacedLabel = { start: number; row: number }; // row 0 is the top one
+type Label = { x: number; width: number; shortWidth: number }; // x of its line
+type PlacedLabel = { start: number; width: number; isShort: boolean };
+type Group = { labels: (Label & PlacedLabel)[]; width: number; start: number };
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
-// Labels that would overlap move apart as a group, as evenly as possible around their lines.
-// null when a label would end up too far from its line
-const placeSideBySide = (labels: Label[], left: number, right: number): PlacedLabel[] | null => {
-  type Group = { labels: Label[]; width: number; start: number };
-  const toGroup = (members: Label[]): Group => {
-    // where the group can start so that every line is at its label
-    let min = -Infinity;
-    let max = Infinity;
-    let offset = 0;
-    for (const { x, width } of members) {
-      min = Math.max(min, x - offset - width);
-      max = Math.min(max, x - offset);
-      offset += width + LABEL_GAP;
-    }
-    const width = offset - LABEL_GAP;
-    return { labels: members, width, start: clamp((min + max) / 2, left, right - width) };
-  };
+const toGroup = (labels: Group["labels"], left: number, right: number): Group => {
+  // where the group can start so that every line is at its label
+  let min = -Infinity;
+  let max = Infinity;
+  let width = 0;
+  const placed = labels.map((label, i) => {
+    if (i) width += label.isShort && labels[i - 1].isShort ? SHORT_LABEL_GAP : LABEL_GAP;
+    min = Math.max(min, label.x - width - label.width);
+    max = Math.min(max, label.x - width);
+    const offset = width;
+    width += label.width;
+    return { ...label, start: offset };
+  });
+  const start = clamp((min + max) / 2, left, Math.max(left, right - width));
+  return { labels: placed.map((l) => ({ ...l, start: start + l.start })), width, start };
+};
 
+// Labels that would overlap move apart as a group, as evenly as possible around their lines
+const toGroups = (labels: Group["labels"], left: number, right: number): Group[] => {
   const groups: Group[] = [];
   for (const label of labels) {
-    let group = toGroup([label]);
+    let group = toGroup([label], left, right);
     let previous = groups[groups.length - 1];
     while (previous && previous.start + previous.width + LABEL_GAP > group.start) {
       groups.pop();
-      group = toGroup([...previous.labels, ...group.labels]);
+      group = toGroup([...previous.labels, ...group.labels], left, right);
       previous = groups[groups.length - 1];
     }
     groups.push(group);
   }
+  return groups;
+};
 
-  const placed: PlacedLabel[] = [];
-  for (const group of groups) {
-    let { start } = group;
-    if (group.labels.length > 1 && group.width > right - left) return null;
-    for (const { x, width } of group.labels) {
-      if (x < start - MAX_LINE_OFFSET || x > start + width + MAX_LINE_OFFSET) return null;
-      placed.push({ start, row: 0 });
-      start += width + LABEL_GAP;
-    }
+// Labels are sorted by x. The groups that are too wide, or too far from their lines, get the
+// short labels
+export const placeLabels = (labels: Label[], left: number, right: number): PlacedLabel[] => {
+  let placed = labels.map((label) => ({ ...label, start: 0, isShort: false }));
+  for (;;) {
+    const groups = toGroups(placed, left, right);
+    const isCrowded = (group: Group) =>
+      group.labels.some(({ isShort }) => !isShort) &&
+      (group.width > right - left ||
+        group.labels.some(
+          ({ x, start, width }) =>
+            x < start - MAX_LINE_OFFSET || x > start + width + MAX_LINE_OFFSET,
+        ));
+    placed = groups.flatMap((group) =>
+      isCrowded(group)
+        ? group.labels.map((label) => ({ ...label, width: label.shortWidth, isShort: true }))
+        : group.labels,
+    );
+    if (!groups.some(isCrowded)) return placed;
   }
-  return placed;
 };
-
-// each on its line, those that would overlap below each other
-const placeStacked = (labels: Label[], left: number, right: number): PlacedLabel[] => {
-  const rowEnds: number[] = [];
-  return labels.map(({ x, width }) => {
-    const start = Math.max(left, Math.min(right - width, x - width / 2));
-    const free = rowEnds.findIndex((end) => end + LABEL_GAP <= start);
-    const row = free === -1 ? rowEnds.length : free;
-    rowEnds[row] = start + width;
-    return { start, row };
-  });
-};
-
-// labels are sorted by x
-export const placeLabels = (labels: Label[], left: number, right: number) =>
-  placeSideBySide(labels, left, right) ?? placeStacked(labels, left, right);
 
 const drawPicture = (
   ctx: CanvasRenderingContext2D,
@@ -114,11 +115,10 @@ const drawPicture = (
 };
 
 // The marks are in the options of the chart (plugins.timesMarks), so that it can stay when they
-// change. onRows gets the number of rows the labels take, the chart needs that much room on top
-export const getMarksPlugin = (onRows: (rows: number) => void): Plugin<"bar", MarksOptions> => {
+// change
+export const getMarksPlugin = (): Plugin<"bar", MarksOptions> => {
   const pictures = new Map<string, HTMLImageElement>();
   let labels: (TimesMark & Label & PlacedLabel)[] = [];
-  let rows = 0;
 
   return {
     id: "timesMarks",
@@ -136,41 +136,44 @@ export const getMarksPlugin = (onRows: (rows: number) => void): Plugin<"bar", Ma
       const sorted = [...marks].sort((a, b) => a.position - b.position);
       ctx.save();
       ctx.font = FONT;
+      const getWidth = (text: string) => Math.max(PICTURE_SIZE, ctx.measureText(text).width);
       const measured = sorted.map((mark) => ({
         ...mark,
         x: scales.x.getPixelForValue(mark.position),
-        width: Math.max(PICTURE_SIZE, ctx.measureText(mark.label).width),
+        width: getWidth(mark.label),
+        shortWidth: getWidth(mark.shortLabel),
       }));
       ctx.restore();
       const placed = placeLabels(measured, left, right);
       labels = measured.map((label, i) => ({ ...label, ...placed[i] }));
-      rows = Math.max(0, ...placed.map(({ row }) => row + 1));
-      onRows(rows);
     },
     afterDatasetsDraw: ({ ctx, chartArea: { top, bottom } }) => {
-      const getTop = (row: number) => top - MARK_ROW_HEIGHT * (rows - row);
+      const labelTop = top - MARKS_HEIGHT;
       ctx.save();
-      for (const { x, row, color } of labels) {
-        // not through the stacked labels below its own
-        const crossed = labels.filter(({ start, width }) => x > start - 3 && x < start + width + 3);
-        const lineTop =
-          getTop(Math.max(row, ...crossed.map((label) => label.row))) + MARK_ROW_HEIGHT;
-        ctx.fillStyle = "rgba(0, 0, 0, 0.6)"; // an edge, the bars can be as light as the line
-        ctx.fillRect(x - 2, lineTop, 4, bottom - lineTop);
-        ctx.fillStyle = color;
-        ctx.fillRect(x - 1, lineTop, 2, bottom - lineTop);
+      ctx.lineJoin = "round";
+      for (const { x, start, width, color } of labels) {
+        // from the label to its time, they can be apart
+        ctx.beginPath();
+        ctx.moveTo(clamp(x, start + LINE_INSET, start + width - LINE_INSET), labelTop + LINE_TOP);
+        ctx.lineTo(x, top);
+        ctx.lineTo(x, bottom);
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.6)"; // an edge, the bars can be as light as the line
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
       ctx.font = FONT;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      for (const { label, color, picture, start, width, row } of labels) {
-        const labelTop = getTop(row);
+      for (const { label, shortLabel, isShort, color, picture, start, width } of labels) {
         const center = start + width / 2;
         const image = picture ? pictures.get(picture) : undefined;
         // only the text without a picture, or until it has loaded
         if (image?.naturalWidth) drawPicture(ctx, image, color, center, labelTop + 1);
         ctx.fillStyle = color;
-        ctx.fillText(label, center, labelTop + PICTURE_SIZE + 11);
+        ctx.fillText(isShort ? shortLabel : label, center, labelTop + PICTURE_SIZE + 11);
       }
       ctx.restore();
     },

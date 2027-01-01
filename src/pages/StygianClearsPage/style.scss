@@ -1221,8 +1221,13 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     }
 
     .sc-chart {
-      // room for the labels of the user's times
-      height: max(230px, 206px + 48px * var(--mark-rows, 0));
+      height: 230px;
+      max-height: 255px; // also where it fills a block (Stygian leaderboards)
+
+      // room for the labels of the user's times, always one row
+      &.with-marks {
+        height: 254px;
+      }
     }
   }
 

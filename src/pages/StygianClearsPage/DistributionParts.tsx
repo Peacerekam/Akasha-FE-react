@@ -130,6 +130,7 @@ export const ClearTimes: React.FC<ClearTimesProps> = ({
     return own.map((clear) => ({
       position: Math.min(clear.seconds, end),
       label: `${clear.name} ${clear.seconds}s`,
+      shortLabel: `${clear.seconds}s`,
       color: clear.color,
       picture: clear.picture,
     }));
