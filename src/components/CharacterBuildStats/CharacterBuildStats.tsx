@@ -72,11 +72,22 @@ const SCOPES: { value: BuildsScope; label: string; title: string }[] = [
 // for this tab, the page mounts again when switching to a sub-category
 const SCOPE_KEY = "build-stats-scope";
 
+// [text, field, value] of each filter that can make the statistics differ
+const parseFilter = (filter: string) =>
+  Array.from(filter.matchAll(/\[([^\]]+)\]([^[]+)/g)).filter(
+    ([, field]) => !IGNORED_FILTERS.includes(field),
+  );
+
 type CharacterBuildStatsProps = {
   character: string; // an id or an English name
   filter?: string; // of CustomTable: "[name]Arlecchino[constellation]6"
   // adds a switch to the top 1% of this leaderboard
-  leaderboard?: { calculationId: string; variant?: string };
+  leaderboard?: {
+    calculationId: string;
+    variant?: string;
+    filter?: string; // the filter with the sub-category's, undefined while that one is loading
+    topFilter?: string; // only the sub-category's, the table filters don't apply to the top builds
+  };
   // called once the statistics have loaded, null: no namecard or they failed to load
   onNamecard?: (character: string, namecard: string | null) => void;
 };
@@ -88,19 +99,17 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
   leaderboard,
   onNamecard,
 }) => {
-  const filters = Array.from(filter.matchAll(/\[([^\]]+)\]([^[]+)/g)).filter(
-    ([, field]) => !IGNORED_FILTERS.includes(field),
-  );
-  const supported = filters.filter(([, field]) => SUPPORTED_FILTERS.includes(field));
-  const supportedFilter = supported.map(([text]) => text).join("");
-
   const [scope, setScope] = useState<BuildsScope>(() =>
     sessionStorage.getItem(SCOPE_KEY) === "all" ? "all" : "top1",
   );
   const isTop = !!leaderboard && scope === "top1";
-  // the filters don't apply to the top builds
+
+  const allFilter = leaderboard ? leaderboard.filter : filter; // of all builds
+  const filters = parseFilter((isTop ? leaderboard.topFilter : allFilter) ?? "");
+  const supported = filters.filter(([, field]) => SUPPORTED_FILTERS.includes(field));
+  const supportedFilter = supported.map(([text]) => text).join("");
   const isFilteredBy = (field: string, value: string) =>
-    !isTop && supported.some(([, f, v]) => f === field && v === value);
+    supported.some(([, f, v]) => f === field && v === value);
 
   // only on phones, where everything below the constellations is collapsed at first
   const [isExpanded, setIsExpanded] = useState(false);
@@ -108,7 +117,9 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
   const { stats, isError } = useBuildStats(
     isTop
       ? `${FETCH_TOP_BUILD_STATS_URL}${leaderboard.calculationId}`
-      : `${FETCH_BUILD_STATS_URL}${encodeURIComponent(character)}`,
+      : allFilter === undefined
+        ? undefined
+        : `${FETCH_BUILD_STATS_URL}${encodeURIComponent(character)}`,
     isTop
       ? { variant: leaderboard.variant || "" }
       : supportedFilter
@@ -159,8 +170,8 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
     );
   }
 
-  // the sub-category does apply to the top builds
-  const isTableFiltered = filters.some(([, field]) => field !== "variant");
+  // without the sub-category, that one does apply to the top builds
+  const isTableFiltered = parseFilter(filter).length > 0;
   const note = isTop
     ? isTableFiltered && "the table filters don't apply here"
     : supported.length < filters.length &&

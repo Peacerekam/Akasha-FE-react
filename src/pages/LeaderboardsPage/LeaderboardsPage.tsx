@@ -27,6 +27,7 @@ import {
   timeAgo,
   uidsToQuery,
 } from "../../utils/helpers";
+import { LeaderboardVariant, addVariantToFilter } from "../../utils/variantFilter";
 import React, {
   Suspense,
   lazy,
@@ -68,12 +69,7 @@ type CategoryWeaponInfo = {
   teammates: CalculationTeammate[];
   short: string;
   weaponId: string;
-  filters?: {
-    displayName: string;
-    displayGroup: string;
-    name: string;
-    query: any;
-  }[];
+  filters?: LeaderboardVariant[];
 };
 
 type CalculationInfoResponse = {
@@ -149,6 +145,7 @@ export const LeaderboardsPage: React.FC = () => {
   }, [thisCalc]);
 
   const thisVariant = thisWeaponCalc?.filters?.find((x) => x.name === variant);
+  const tableFilter = new URLSearchParams(location.search).get("filter") || "";
   const isNiche = thisCalc?.label === "niche";
 
   const LEADERBOARDS_COLUMNS: TableColumn<BuildsColumns>[] = useMemo(
@@ -902,12 +899,20 @@ export const LeaderboardsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* follows the filters of the main table, the sub-category counts as one of them */}
+          {/* follows the filters of the main table and the sub-category */}
           {characterId && (
             <CharacterBuildStats
               character={characterId}
-              leaderboard={{ calculationId: currentCategory, variant }}
-              filter={`${new URLSearchParams(location.search).get("filter") || ""}${variant ? `[variant]${variant}` : ""}`}
+              filter={tableFilter}
+              leaderboard={{
+                calculationId: currentCategory,
+                variant,
+                filter:
+                  variant && !calculationInfo
+                    ? undefined
+                    : addVariantToFilter(tableFilter, variant, thisVariant),
+                topFilter: addVariantToFilter("", variant, thisVariant),
+              }}
             />
           )}
 

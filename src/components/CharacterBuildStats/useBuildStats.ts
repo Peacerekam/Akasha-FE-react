@@ -33,8 +33,8 @@ export type BuildStats = {
   mainStats: Record<"sands" | "goblet" | "circlet", StatShare[]>; // top 3
 };
 
-// null: the backend doesn't have these yet
-export const useBuildStats = (url: string, params: Record<string, string>) => {
+// null: the backend doesn't have these yet. Without a url it keeps loading
+export const useBuildStats = (url: string | undefined, params: Record<string, string>) => {
   const [stats, setStats] = useState<BuildStats | null>();
   const [isError, setIsError] = useState(false);
 
@@ -42,6 +42,7 @@ export const useBuildStats = (url: string, params: Record<string, string>) => {
     const controller = new AbortController();
     setStats(undefined);
     setIsError(false);
+    if (!url) return;
     axios
       .get(url, { signal: controller.signal, params })
       .then(({ data: { data } }) => {
