@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 // key - name of the red dot
 // value - incrementable number
 const NEW_FEATURES = {
-  characters: 7,
+  characters: 10,
 };
 
 export type NewFeature = keyof typeof NEW_FEATURES;

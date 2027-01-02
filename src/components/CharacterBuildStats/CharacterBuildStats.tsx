@@ -8,7 +8,12 @@ import { SegmentedSwitch } from "../SegmentedSwitch";
 import { Spinner } from "../Spinner";
 import { StatIcon } from "../StatIcon";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
-import { FETCH_BUILD_STATS_URL, FETCH_TOP_BUILD_STATS_URL, cssJoin } from "../../utils/helpers";
+import {
+  FETCH_BUILD_STATS_URL,
+  FETCH_TOP_BUILD_STATS_URL,
+  artifactIdFromIcon,
+  cssJoin,
+} from "../../utils/helpers";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { StatShare, useBuildStats } from "./useBuildStats";
 
@@ -27,6 +32,7 @@ type StatsRow = {
   key: React.Key;
   label: React.ReactNode;
   title?: string;
+  tooltip?: Record<string, string | number>; // Enka tooltip, replaces the title
   share: number;
   builds: number;
   isFiltered?: boolean; // the table is filtered by it
@@ -38,11 +44,12 @@ const StatsList: React.FC<StatsListProps> = ({ title, rows, className }) => (
   <section className={className}>
     <h4>{title}</h4>
     <ul>
-      {rows.map(({ key, label, title, share, builds, isFiltered }) => (
+      {rows.map(({ key, label, title, tooltip, share, builds, isFiltered }) => (
         <li key={key}>
           <span
             className={cssJoin(["build-stats-label", isFiltered ? "is-filtered" : ""])}
-            title={title}
+            title={tooltip ? undefined : title}
+            {...tooltip}
           >
             {label}
           </span>
@@ -83,17 +90,18 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
   );
   const supported = filters.filter(([, field]) => SUPPORTED_FILTERS.includes(field));
   const supportedFilter = supported.map(([text]) => text).join("");
-  const isFilteredBy = (field: string, value: string) =>
-    supported.some(([, f, v]) => f === field && v === value);
 
   const [scope, setScope] = useState<BuildsScope>(() =>
     sessionStorage.getItem(SCOPE_KEY) === "top1" ? "top1" : "all",
   );
   const isTop = !!leaderboard && scope === "top1";
+  // the filters don't apply to the top builds
+  const isFilteredBy = (field: string, value: string) =>
+    !isTop && supported.some(([, f, v]) => f === field && v === value);
 
   // only on phones, where everything below the constellations is collapsed at first
   const [isExpanded, setIsExpanded] = useState(false);
-  const { translate } = useContext(TranslationContext);
+  const { translate, language } = useContext(TranslationContext);
   const { stats, isError } = useBuildStats(
     isTop
       ? `${FETCH_TOP_BUILD_STATS_URL}${leaderboard.calculationId}`
@@ -151,14 +159,21 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
     : supported.length < filters.length &&
       "only the constellation, weapon and 4-piece set filters apply here";
 
+  // undefined without an id, e.g. for weapons the backend doesn't know yet
+  const toTooltip = (type: string, id: string | number | null | undefined, rest: object) =>
+    id ? { "data-gi-type": type, "data-gi-id": id, "data-gi-lang": language, ...rest } : undefined;
+
   const toRows = (rows: typeof stats.weapons, isArtifact: boolean): StatsRow[] =>
-    rows.slice(0, MAX_ROWS).map(({ key, name, icon, share, builds, topCombination }) => {
+    rows.slice(0, MAX_ROWS).map(({ key, name, icon, weaponId, share, builds, topCombination }) => {
       const label = name ? translate(name) : "2-pc + 2-pc";
       return {
         key,
         title: topCombination
           ? `Most used: ${topCombination.sets.map((set) => translate(set.name)).join(" + ")} (${formatBuilds(topCombination.builds)})`
           : label,
+        tooltip: isArtifact
+          ? toTooltip("artifact", artifactIdFromIcon(icon || ""), { "data-gi-index": 0 }) // Flower
+          : toTooltip("weapon", weaponId, { "data-gi-level": 90, "data-gi-index": 1 }), // R1
         label: (
           <>
             {icon ? (
@@ -215,6 +230,13 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
             return {
               key: constellation,
               label: `C${constellation}`,
+              tooltip:
+                constellation > 0 && stats.element !== "None"
+                  ? toTooltip("constellation", stats.characterId, {
+                      "data-gi-index": constellation,
+                      "data-gi-args": "enhanced", // as on the cards of level 70+
+                    })
+                  : undefined,
               share: row?.share ?? 0,
               builds: row?.builds ?? 0,
               isFiltered: isFilteredBy("constellation", `${constellation}`),

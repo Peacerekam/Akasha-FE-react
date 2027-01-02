@@ -10,6 +10,7 @@ type ShareRow = {
   share: number;
   name: string | null; // null: the row of all 2-pc + 2-pc combinations
   icon: string | null;
+  weaponId?: number | null; // only on weapons, for the tooltip
   // only on the 2-pc + 2-pc row: its most used combination
   topCombination?: {
     builds: number;
@@ -20,6 +21,7 @@ type ShareRow = {
 export type BuildStats = {
   characterId: number;
   name: string;
+  element: string; // "None" for the Traveler, whose builds have different ones
   icon: string;
   builds: number;
   avgConstellation: number | null;

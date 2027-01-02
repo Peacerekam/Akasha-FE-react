@@ -192,6 +192,7 @@ $row-height: 32px;
     align-items: center;
     gap: 8px;
     min-width: 20px;
+    align-self: stretch; // the tooltip opens anywhere in the row's height
 
     &.is-filtered {
       color: orange;
