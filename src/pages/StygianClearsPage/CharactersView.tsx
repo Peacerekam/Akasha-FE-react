@@ -2,6 +2,7 @@ import {
   CharacterName,
   RateBar,
   RelativeTime,
+  SortCell,
   SortHeader,
   StatsNote,
   StatsState,
@@ -195,7 +196,7 @@ export const CharactersView: React.FC<CharactersViewProps> = ({
                         <td className="sc-sticky">
                           <CharacterName character={c} iconSize={25} />
                         </td>
-                        <td>
+                        <SortCell field="rate" sort={sortedBy}>
                           <RateBar
                             rate={c[rateField]}
                             title={
@@ -204,8 +205,10 @@ export const CharactersView: React.FC<CharactersViewProps> = ({
                                 : `Used in ${c.runs} of ${data.sample.runs} runs`
                             }
                           />
-                        </td>
-                        <td>{c.runs}</td>
+                        </SortCell>
+                        <SortCell field="runs" sort={sortedBy}>
+                          {c.runs}
+                        </SortCell>
                         {bossColumns.map(({ bossId }) => {
                           const boss = c.bosses.find((b) => b.bossId === bossId);
                           const rawRate = boss?.[rateField];
@@ -214,7 +217,12 @@ export const CharactersView: React.FC<CharactersViewProps> = ({
                           // const bossRate = formatRate(rawRate) === "0.0%" ? null : rawRate;
 
                           return (
-                            <td key={bossId} title={plural(boss?.clears || 0, "clear")}>
+                            <SortCell
+                              key={bossId}
+                              field={`boss:${bossId}`}
+                              sort={sortedBy}
+                              title={plural(boss?.clears || 0, "clear")}
+                            >
                               <span
                                 className="sc-boss-rate"
                                 style={
@@ -225,20 +233,20 @@ export const CharactersView: React.FC<CharactersViewProps> = ({
                               >
                                 {formatRate(rawRate)}
                               </span>
-                            </td>
+                            </SortCell>
                           );
                         })}
-                        <td>
+                        <SortCell field="avgConstellation" sort={sortedBy}>
                           <ConstellationSplit character={c} />
-                        </td>
+                        </SortCell>
                         {isSingleBoss && (
                           <td>
                             <Times times={c.bosses[0]?.times || []} />
                           </td>
                         )}
-                        <td>
+                        <SortCell field="relativeTime" sort={sortedBy}>
                           <RelativeTime value={c.relativeTime} clears={c.clears} />
-                        </td>
+                        </SortCell>
                       </tr>
                     ))}
                   </tbody>

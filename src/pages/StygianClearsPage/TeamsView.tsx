@@ -7,7 +7,15 @@ import {
   plural,
   statsFiltersToApiParams,
 } from "./statsFilters";
-import { RateBar, RelativeTime, SortHeader, StatsNote, StatsState, Times } from "./StatsParts";
+import {
+  RateBar,
+  RelativeTime,
+  SortCell,
+  SortHeader,
+  StatsNote,
+  StatsState,
+  Times,
+} from "./StatsParts";
 import React, { useState } from "react";
 import { TeamStats, TeamsResponse } from "./statsTypes";
 
@@ -164,7 +172,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
                           scale={isBigger ? BIGGER_TEAM_SCALE : 1}
                         />
                       </td>
-                      <td>
+                      <SortCell field="rate" sort={sortedBy}>
                         <RateBar
                           rate={team[RATE_FIELDS[rate]]}
                           title={
@@ -173,7 +181,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
                               : `Used in ${team.runs} of ${plural(response.sample.runs, "run")}`
                           }
                         />
-                      </td>
+                      </SortCell>
                       <td>
                         <Link
                           className="sc-clears-link"
@@ -188,18 +196,22 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ filters, latestCycleId }) 
                           {team.clears}
                         </Link>
                       </td>
-                      <td>
+                      <SortCell field="bestTime" sort={sortedBy}>
                         {isSingleBoss ? (
                           <Times times={team.times} showBest />
                         ) : (
                           <TeamBosses bosses={team.bosses} />
                         )}
-                      </td>
-                      <td>
+                      </SortCell>
+                      <SortCell field="relativeTime" sort={sortedBy}>
                         <RelativeTime value={team.relativeTime} clears={team.clears} />
-                      </td>
-                      <td>{team.medianCost ?? "-"}</td>
-                      <td>{team.medianLimitedCost ?? "-"}</td>
+                      </SortCell>
+                      <SortCell field="cost" sort={sortedBy}>
+                        {team.medianCost ?? "-"}
+                      </SortCell>
+                      <SortCell field="limitedCost" sort={sortedBy}>
+                        {team.medianLimitedCost ?? "-"}
+                      </SortCell>
                     </tr>
                   ))}
                   {Array.from({ length: fillerRowCount }, (_, i) => (

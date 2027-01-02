@@ -121,6 +121,20 @@ export const SortHeader: React.FC<SortHeaderProps> = ({
   );
 };
 
+type SortCellProps = {
+  field: string;
+  sort: { field: string };
+  title?: string;
+  children: React.ReactNode;
+};
+
+// a cell under a SortHeader, highlighted together with it
+export const SortCell: React.FC<SortCellProps> = ({ field, sort, title, children }) => (
+  <td className={sort.field === field ? "highlight-cell" : undefined} title={title}>
+    {children}
+  </td>
+);
+
 type StatsNoteProps = { sample: Pick<StatsSample, "runs"> & { players?: number } };
 
 export const StatsNote: React.FC<StatsNoteProps> = ({ sample: { runs, players } }) => (
