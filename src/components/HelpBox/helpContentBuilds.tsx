@@ -12,7 +12,23 @@ export const getIconElement = (name: string) => (
 export const helpContentBuilds = (
   <>
     <div className="help-box-header">
-      Builds page is essentially <b>just</b> a builds browser.
+      Filter the table for to see <b>character statistics</b>.
+    </div>
+    <div className="help-box-p">
+      Character statistics show usage for:
+      <div className="page-description-list">
+        <div className="list-element">Weapons - what are the most used weapons?</div>
+        <div className="list-element">
+          Constellations - which constellations are the most common?
+        </div>
+        <div className="list-element">Artifact Sets - what sets do people use?</div>
+        <div className="list-element">
+          Artifact Main Stats - which Sands/Goblet/Circlet do people go for?
+        </div>
+      </div>
+    </div>
+    <div className="help-box-header">
+      Characters page is essentially <b>just</b> a builds browser.
     </div>
     <div className="help-box-p">
       Entries on this page happen to be sorted by CV by default, however

@@ -18,6 +18,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { HamburgerMenu } from "./HamburgerMenu";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { LogInModal } from "./LogInModal";
+import { NewDot } from "../NewDot";
+import { NewFeature, markAsSeen } from "../../utils/newFeatures";
 import { SessionDataContext } from "../../context/SessionData/SessionDataContext";
 import { Spinner } from "../Spinner";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
@@ -33,6 +35,7 @@ export type NavElement = {
   onClick?: (event: React.MouseEvent<HTMLElement, MouseEvent>) => void;
   hideName?: boolean;
   badge?: string;
+  newFeature?: NewFeature; // red dot until the user has seen it
 };
 
 export const Navbar: React.FC = () => {
@@ -123,8 +126,9 @@ export const Navbar: React.FC = () => {
         path: "/artifacts",
       },
       {
-        name: "Builds",
-        path: "/builds",
+        name: "Characters",
+        path: "/characters",
+        newFeature: "characters",
       },
       {
         name: "Leaderboards",
@@ -213,15 +217,21 @@ export const Navbar: React.FC = () => {
         target={nav.external ? "_blank" : undefined}
         rel="noreferrer"
         href={nav.external ? nav.path : `${nav.path}`}
+        onAuxClick={(event) => {
+          // middle click opens the link in a new tab
+          if (event.button === 1 && nav.newFeature) markAsSeen(nav.newFeature);
+        }}
         onClick={(event) => {
           if (nav.external) return;
           event.preventDefault();
+          if (nav.newFeature) markAsSeen(nav.newFeature);
           if (nav.path) navigate(nav.path);
           if (nav.onClick) nav.onClick(event);
         }}
       >
         {nav.icon ? <>{nav.icon}</> : ""} {nav.hideName ? "" : nav.name}
         {nav.badge && <span className="nav-badge">{nav.badge}</span>}
+        {nav.newFeature && <NewDot features={[nav.newFeature]} />}
       </a>
     );
   };
@@ -295,6 +305,7 @@ export const Navbar: React.FC = () => {
         }}
       >
         <FontAwesomeIcon className="hamburger-icon" icon={faBars} size="1x" title="Menu" />
+        <NewDot features={NAVIGATION.flatMap((nav) => nav.newFeature ?? [])} />
       </a>
     </>
   );

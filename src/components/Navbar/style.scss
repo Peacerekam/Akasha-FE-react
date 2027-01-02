@@ -134,6 +134,19 @@
       right: 6px;
     }
   }
+  // next to the text on desktop and on the corner of the hamburger icon, out of the flow as well
+  &.desktop-nav a:has(> .new-dot),
+  .hamburger-wrapper {
+    position: relative;
+    > .new-dot {
+      position: absolute;
+      top: 20px;
+      right: 6px;
+    }
+  }
+  .hamburger-wrapper > .new-dot {
+    right: 20px;
+  }
   .active-tab {
     transition: 0.2s !important;
     background-color: #426a74 !important;

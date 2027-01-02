@@ -1,0 +1,250 @@
+$row-height: 32px;
+
+.character-build-stats {
+  position: relative;
+  margin: 10px;
+  // margin-bottom: 0;
+  padding: 12px 15px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  // All / Top 1%, next to the name
+  .build-stats-scope {
+    position: absolute;
+    top: 12px;
+    right: 10px;
+
+    @media (max-width: 600px) {
+      position: relative;
+      top: 0;
+      right: 0;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    // the text stays next to it
+    + * {
+      padding-right: 150px;
+
+      @media (max-width: 600px) {
+        padding-right: 0;
+      }
+    }
+  }
+
+  .build-stats-message {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    margin: 0;
+  }
+
+  // as high as the loaded statistics, so the content below stays in place
+  .build-stats-spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 450px;
+
+    @media (max-width: 1000px) {
+      height: 721px;
+    }
+    @media (max-width: 600px) {
+      height: 359px;
+    }
+  }
+  @media (max-width: 600px) {
+    &.is-expanded .build-stats-spinner {
+      height: 1040px;
+    }
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+
+    img {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .build-stats-note {
+    opacity: 0.6;
+  }
+
+  h3,
+  h4 {
+    margin: 0;
+    font-weight: 600;
+  }
+  h3 {
+    font-size: 18px;
+  }
+  h4 {
+    margin-bottom: 4px;
+    font-size: 15px;
+  }
+
+  .build-stats-lists {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr);
+    gap: 16px 28px;
+
+    @media (max-width: 1000px) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+
+      section {
+        grid-column: span 3;
+
+        &:first-child {
+          grid-column: 1 / -1;
+        }
+        // next to each other, too narrow for the bars
+        &.build-stats-main {
+          grid-column: span 2;
+
+          .build-stats-label {
+            flex: 1;
+          }
+          .build-stats-bar {
+            display: none;
+          }
+        }
+      }
+    }
+
+    @media (max-width: 600px) {
+      column-gap: 16px;
+
+      section {
+        grid-column: 1 / -1;
+
+        // only the icons of the stats
+        &.build-stats-main .stat-icon + span {
+          display: none;
+        }
+      }
+    }
+  }
+
+  // only the constellations until it is expanded, the rest takes a lot of space on phones
+  @media (max-width: 600px) {
+    &:not(.is-expanded) section:not(:first-child) {
+      display: none;
+    }
+  }
+
+  // looks like "Show substat priority" etc. in the expanded rows
+  .build-stats-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 40px;
+    margin-top: 8px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:hover {
+      color: orange;
+    }
+
+    &:focus-visible {
+      outline: 2px solid orange;
+      outline-offset: -2px;
+    }
+
+    .chevron-down-icon {
+      margin-left: 0;
+      color: orange;
+    }
+
+    @media (max-width: 600px) {
+      display: flex;
+    }
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: $row-height;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .build-stats-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 20px;
+
+    // next to an icon
+    > span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    // same width whatever the names are, so the bars line up
+    &:has(.table-icon, .stat-icon) {
+      width: 62%;
+    }
+  }
+
+  .table-icon {
+    flex-shrink: 0;
+  }
+
+  // two artifact set icons in the space of one
+  .build-stats-set-pair {
+    position: relative;
+
+    img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 17px;
+      height: 17px;
+
+      &:last-child {
+        top: auto;
+        left: auto;
+        right: 0;
+        bottom: 0;
+      }
+    }
+  }
+
+  .build-stats-bar {
+    flex: 1;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.06);
+
+    i {
+      display: block;
+      height: 100%;
+      min-width: 1px;
+      background: #5f97a5;
+      border-radius: 0 4px 4px 0;
+    }
+  }
+
+  .build-stats-share {
+    width: 44px;
+    text-align: right;
+  }
+}

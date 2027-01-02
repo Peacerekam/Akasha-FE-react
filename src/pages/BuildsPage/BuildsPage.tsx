@@ -1,6 +1,7 @@
 import {
   AdsComponentManager,
   AssetFallback,
+  CharacterBuildStats,
   CritRatio,
   CustomTable,
   DisplaySets,
@@ -8,6 +9,7 @@ import {
   RegionBadge,
   ReplaceRowDataOnHover,
   RowIndex,
+  Spinner,
   StatIcon,
   StylizedContentBlock,
   WeaponMiniDisplay,
@@ -15,6 +17,7 @@ import {
 import {
   FETCH_BUILDS_URL,
   FETCH_CHARACTER_FILTERS_URL,
+  FETCH_NEWEST_CHARACTER_URL,
   cssJoin,
   getGenderFromIcon,
   getRelevantCharacterStats,
@@ -22,13 +25,14 @@ import {
   normalizeText,
   timeAgo,
 } from "../../utils/helpers";
-import { Link, useNavigate } from "react-router-dom";
-import React, { useContext, useMemo } from "react";
+import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import React, { useContext, useEffect, useMemo, useRef } from "react";
 
 import DomainBackground from "../../assets/images/Concept_Art_Liyue_Harbor.webp";
 import { HoverElementContext } from "../../context/HoverElement/HoverElementContext";
 import { TableColumn } from "../../types/TableColumn";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import axios from "axios";
 
 export type BuildsColumns = {
   _id: string;
@@ -54,10 +58,41 @@ const BUILDS_PAGE_WARNING = (
   </div>
 );
 
+// names of the characters the table is filtered by, CustomTable keeps its filters in the URL:
+// ?filter=[name]Arlecchino[constellation]6
+const getFilteredCharacters = (filter: string) =>
+  Array.from(new Set(Array.from(filter.matchAll(/\[name\]([^[]+)/g), ([, name]) => name)));
+
 export const BuildsPage: React.FC = () => {
   const { hoverElement } = useContext(HoverElementContext);
   const { translate } = useContext(TranslationContext);
   const navigate = useNavigate();
+  const { search, key: locationKey } = useLocation();
+  const navigationType = useNavigationType();
+  const filter = new URLSearchParams(search).get("filter") || "";
+  const characters = getFilteredCharacters(filter);
+
+  // Opened without any filters: starts with the newest character. Removing the filters replaces
+  // the URL (in CustomTable), so that still shows every character.
+  const needsDefaultFilter = navigationType !== "REPLACE" && !search;
+
+  // CustomTable only reads the URL when it mounts: a new one after a link, back or forward
+  const tableKey = useRef(locationKey);
+  if (navigationType !== "REPLACE") tableKey.current = locationKey;
+
+  useEffect(() => {
+    if (!needsDefaultFilter) return;
+    const controller = new AbortController();
+    axios
+      .get(FETCH_NEWEST_CHARACTER_URL, { signal: controller.signal })
+      .then(({ data }) => data.data?.name)
+      .catch(() => undefined)
+      .then((name) => {
+        if (controller.signal.aborted) return;
+        navigate(name ? `?filter=[name]${name}` : "", { replace: true });
+      });
+    return () => controller.abort();
+  }, [needsDefaultFilter]);
 
   const BUILDS_COLUMNS: TableColumn<BuildsColumns>[] = useMemo(
     () => [
@@ -312,16 +347,30 @@ export const BuildsPage: React.FC = () => {
     [translate],
   );
 
+  if (needsDefaultFilter) {
+    return (
+      <div className="page-loading">
+        <Spinner />
+      </div>
+    );
+  }
+
   return (
     <div className="flex">
       {hoverElement}
       <div className="content-block w-100" id="content-container">
         {/* <NotificationBar /> */}
         <StylizedContentBlock overrideImage={DomainBackground} />
-        <div className="flex-special-container">
-          <HelpBox page="builds" />
-          <AdsComponentManager adType="Video" />
-        </div>
+        {characters.length > 0 ? (
+          characters.map((name) => (
+            <CharacterBuildStats key={name} character={name} filter={filter} />
+          ))
+        ) : (
+          <div className="flex-special-container">
+            <HelpBox page="builds" />
+            <AdsComponentManager adType="Video" />
+          </div>
+        )}
         {/* <AdsComponentManager
           adType="LeaderboardBTF"
           dataAdSlot="6204085735"
@@ -329,6 +378,7 @@ export const BuildsPage: React.FC = () => {
           hideOnDesktop
         /> */}
         <CustomTable
+          key={tableKey.current}
           fetchURL={FETCH_BUILDS_URL}
           filtersURL={FETCH_CHARACTER_FILTERS_URL}
           columns={BUILDS_COLUMNS}

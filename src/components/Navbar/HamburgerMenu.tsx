@@ -8,6 +8,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { LastProfilesContext } from "../../context/LastProfiles/LastProfilesContext";
 import { NavElement } from "./Navbar";
+import { NewDot } from "../NewDot";
+import { markAsSeen } from "../../utils/newFeatures";
 
 type HamburgerMenuProps = {
   isOpen: boolean;
@@ -61,9 +63,14 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
         target={nav.external ? "_blank" : undefined}
         rel="noreferrer"
         href={nav.external ? nav.path : `${nav.path}`}
+        onAuxClick={(event) => {
+          // middle click opens the link in a new tab
+          if (event.button === 1 && nav.newFeature) markAsSeen(nav.newFeature);
+        }}
         onClick={(event) => {
           if (nav.external) return;
           event.preventDefault();
+          if (nav.newFeature) markAsSeen(nav.newFeature);
           if (nav.path) navigate(nav.path);
           if (nav.onClick) nav.onClick(event);
 
@@ -78,6 +85,7 @@ export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
         {nav.icon ? <>{nav.icon}</> : ""}
         {nav.name}
         {nav.badge && <span className="nav-badge">{nav.badge}</span>}
+        {nav.newFeature && <NewDot features={[nav.newFeature]} />}
         {/* {nav.name.includes("LootBar") ? "" : nav.name} */}
       </a>
     );

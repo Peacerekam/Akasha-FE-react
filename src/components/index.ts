@@ -1,5 +1,6 @@
 export * from "./Navbar";
 export * from "./NavbarTabs";
+export * from "./NewDot";
 export * from "./Footer";
 export * from "./CustomTable";
 export * from "./StatIcon";
@@ -23,6 +24,7 @@ export * from "./CalculationResultWidget";
 export * from "./GenshinUserCard";
 export * from "./RollList";
 export * from "./HelpBox";
+export * from "./CharacterBuildStats";
 export * from "./PageMessage";
 export * from "./PageErrorBoundary";
 export * from "./ARBadge";

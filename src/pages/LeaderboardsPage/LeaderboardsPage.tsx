@@ -3,6 +3,7 @@ import "./style.scss";
 import {
   AssetFallback,
   CalculationTeammate,
+  CharacterBuildStats,
   CritRatio,
   CustomTable,
   DisplaySets,
@@ -900,6 +901,15 @@ export const LeaderboardsPage: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* follows the filters of the main table, the sub-category counts as one of them */}
+          {characterId && (
+            <CharacterBuildStats
+              character={characterId}
+              leaderboard={{ calculationId: currentCategory, variant }}
+              filter={`${new URLSearchParams(location.search).get("filter") || ""}${variant ? `[variant]${variant}` : ""}`}
+            />
+          )}
 
           {/* <AdsComponentManager
             adType="LeaderboardBTF"

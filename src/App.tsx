@@ -1,16 +1,3 @@
-import {
-  AdsComponentManager,
-  ContentWrapper,
-  Footer,
-  Giveaway,
-  Navbar,
-  NavbarTabs,
-  PageErrorBoundary,
-  PageMessage,
-  Spinner,
-} from "./components";
-// Pages use each other's styles (e.g. .block-highlight), so all of them are loaded up front,
-// in this order, even though the pages themselves are lazy.
 import "./pages/AccountsPage/style.scss";
 import "./pages/ProfilePage/style.scss";
 import "./pages/StygianHistoryPage/share.scss";
@@ -22,6 +9,17 @@ import "./pages/DashboardPage/style.scss";
 import "./pages/PrivacyPolicy/style.scss";
 import "./pages/SettingsPage/style.scss";
 
+import {
+  AdsComponentManager,
+  ContentWrapper,
+  Footer,
+  Giveaway,
+  Navbar,
+  NavbarTabs,
+  PageErrorBoundary,
+  PageMessage,
+  Spinner,
+} from "./components";
 import { BASENAME, IS_PRODUCTION, MAINTENANCE_MODE } from "./utils/maybeEnv";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import React, { Suspense, lazy, useEffect } from "react";
@@ -36,7 +34,8 @@ import { TitleContextProvider } from "./context/TitleProvider/TitleProviderConte
 import { TranslationContextProvider } from "./context/TranslationProvider/TranslationProviderContext";
 import axios from "axios";
 
-// import { QueryClient, QueryClientProvider } from "react-query";
+// Pages use each other's styles (e.g. .block-highlight), so all of them are loaded up front,
+// in this order, even though the pages themselves are lazy.
 
 // every page is downloaded when it is first opened
 const lazyPage = <Name extends string>(
@@ -130,7 +129,8 @@ const appRoutes: {
   { path: "/", Element: DashboardPage },
   { path: "/faq", Element: FAQPage },
   { path: "/artifacts", Element: ArtifactsPage },
-  { path: "/builds", Element: BuildsPage },
+  { path: "/builds", Element: BuildsPage }, // - legacy url
+  { path: "/characters", Element: BuildsPage },
   { path: "/profiles", Element: AccountsPage },
   { path: "/profile/:uid", Element: ProfilePage },
   // { path: "/u/:uid", Element: ProfilePage },

@@ -67,6 +67,7 @@ export const HelpBox: React.FC<HelpBoxProps> = ({ page, hideHeader, noBackground
     "relative page-description-wrapper",
     hideHeader ? "hide-header" : "",
     noBackground ? "" : "block-highlight",
+    page === "builds" ? "higher" : "",
   ]);
 
   return (

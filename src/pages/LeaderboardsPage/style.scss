@@ -136,3 +136,8 @@
     }
   }
 }
+
+// the block above already has a margin
+.flex-special-container + .character-build-stats {
+  margin-top: 0;
+}

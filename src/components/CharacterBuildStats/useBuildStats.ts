@@ -1,0 +1,55 @@
+import { useEffect, useState } from "react";
+
+import axios from "axios";
+
+export type StatShare = { key: string; builds: number; share: number }; // key: "ATK%"
+
+type ShareRow = {
+  key: string;
+  builds: number;
+  share: number;
+  name: string | null; // null: the row of all 2-pc + 2-pc combinations
+  icon: string | null;
+  // only on the 2-pc + 2-pc row: its most used combination
+  topCombination?: {
+    builds: number;
+    sets: { key: string; name: string; icon: string | null }[];
+  } | null;
+};
+
+export type BuildStats = {
+  characterId: number;
+  name: string;
+  icon: string;
+  builds: number;
+  avgConstellation: number | null;
+  constellations: { constellation: number; builds: number; share: number }[];
+  // most used first
+  weapons: ShareRow[];
+  artifactSets: ShareRow[];
+  mainStats: Record<"sands" | "goblet" | "circlet", StatShare[]>; // top 3
+};
+
+// null: the backend doesn't have these yet
+export const useBuildStats = (url: string, params: Record<string, string>) => {
+  const [stats, setStats] = useState<BuildStats | null>();
+  const [isError, setIsError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setStats(undefined);
+    setIsError(false);
+    axios
+      .get(url, { signal: controller.signal, params })
+      .then(({ data: { data } }) => {
+        setStats(data);
+        setIsError(data === undefined); // a backend without this endpoint
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setIsError(true);
+      });
+    return () => controller.abort();
+  }, [url, JSON.stringify(params)]);
+
+  return { stats, isError };
+};

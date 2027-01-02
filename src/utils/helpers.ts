@@ -12,6 +12,9 @@ export const LOOTBAR_URL =
 
 export const FETCH_ARTIFACTS_URL = `/api/artifacts`;
 export const FETCH_BUILDS_URL = `/api/builds/`;
+export const FETCH_BUILD_STATS_URL = `/api/builds/stats/`;
+export const FETCH_TOP_BUILD_STATS_URL = `/api/charts/topBuildStats/`;
+export const FETCH_NEWEST_CHARACTER_URL = `/api/builds/newestCharacter`;
 export const FETCH_ACCOUNTS_URL = `/api/accounts`;
 export const FETCH_LEADERBOARDS_URL = `/api/leaderboards`;
 export const FETCH_STYGIAN_LB_URL = `/api/leaderboards/stygian`;

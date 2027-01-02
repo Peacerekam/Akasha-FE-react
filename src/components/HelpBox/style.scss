@@ -32,6 +32,10 @@
     }
   }
 
+  &.higher {
+    min-height: 470px !important;
+  }
+
   .help-box-header {
     font-size: 30px;
     margin: 10px;

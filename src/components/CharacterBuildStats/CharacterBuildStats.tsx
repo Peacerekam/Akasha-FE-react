@@ -1,0 +1,237 @@
+import "./style.scss";
+
+import React, { useContext, useState } from "react";
+
+import { AssetFallback } from "../AssetFallback";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { SegmentedSwitch } from "../SegmentedSwitch";
+import { Spinner } from "../Spinner";
+import { StatIcon } from "../StatIcon";
+import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { FETCH_BUILD_STATS_URL, FETCH_TOP_BUILD_STATS_URL, cssJoin } from "../../utils/helpers";
+import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
+import { StatShare, useBuildStats } from "./useBuildStats";
+
+const CONSTELLATIONS = [0, 1, 2, 3, 4, 5, 6];
+const MAX_ROWS = CONSTELLATIONS.length; // every list is as long as the constellations
+
+// of the table filters, the other ones don't change the statistics
+const SUPPORTED_FILTERS = ["constellation", "weapon.name", "artifactSets_4"];
+// these can't make the statistics differ: the character, and several builds per UID (they
+// always count)
+const IGNORED_FILTERS = ["name", "all"];
+
+const formatBuilds = (count: number) => `${count.toLocaleString()} build${count === 1 ? "" : "s"}`;
+
+type StatsRow = {
+  key: React.Key;
+  label: React.ReactNode;
+  title?: string;
+  share: number;
+  builds: number;
+};
+
+type StatsListProps = { title: string; rows: StatsRow[]; className?: string };
+
+const StatsList: React.FC<StatsListProps> = ({ title, rows, className }) => (
+  <section className={className}>
+    <h4>{title}</h4>
+    <ul>
+      {rows.map(({ key, label, title, share, builds }) => (
+        <li key={key}>
+          <span className="build-stats-label" title={title}>
+            {label}
+          </span>
+          <span className="build-stats-bar" title={formatBuilds(builds)}>
+            {share > 0 && <i style={{ width: `${share * 100}%` }} />}
+          </span>
+          <span className="build-stats-share">{(share * 100).toFixed(1)}%</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
+
+type BuildsScope = "all" | "top1";
+
+const SCOPES: { value: BuildsScope; label: string; title: string }[] = [
+  { value: "all", label: "All", title: "Every build of this character" },
+  { value: "top1", label: "Top 1%", title: "The top 1% of this leaderboard, updated once a day" },
+];
+// for this tab, the page mounts again when switching to a sub-category
+const SCOPE_KEY = "build-stats-scope";
+
+type CharacterBuildStatsProps = {
+  character: string; // an id or an English name
+  filter?: string; // of CustomTable: "[name]Arlecchino[constellation]6"
+  // adds a switch to the top 1% of this leaderboard
+  leaderboard?: { calculationId: string; variant?: string };
+};
+
+// Constellations, weapons, artifact sets and main stats of a character's builds
+export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
+  character,
+  filter = "",
+  leaderboard,
+}) => {
+  const filters = Array.from(filter.matchAll(/\[([^\]]+)\]([^[]+)/g)).filter(
+    ([, field]) => !IGNORED_FILTERS.includes(field),
+  );
+  const supported = filters.filter(([, field]) => SUPPORTED_FILTERS.includes(field));
+  const supportedFilter = supported.map(([text]) => text).join("");
+
+  const [scope, setScope] = useState<BuildsScope>(() =>
+    sessionStorage.getItem(SCOPE_KEY) === "top1" ? "top1" : "all",
+  );
+  const isTop = !!leaderboard && scope === "top1";
+
+  // only on phones, where everything below the constellations is collapsed at first
+  const [isExpanded, setIsExpanded] = useState(false);
+  const { translate } = useContext(TranslationContext);
+  const { stats, isError } = useBuildStats(
+    isTop
+      ? `${FETCH_TOP_BUILD_STATS_URL}${leaderboard.calculationId}`
+      : `${FETCH_BUILD_STATS_URL}${encodeURIComponent(character)}`,
+    isTop
+      ? { variant: leaderboard.variant || "" }
+      : supportedFilter
+        ? { filter: supportedFilter }
+        : ({} as Record<string, string>),
+  );
+
+  const classNames = ["character-build-stats block-highlight", isExpanded ? "is-expanded" : ""];
+
+  const scopeSwitch = leaderboard && (
+    <SegmentedSwitch
+      className="build-stats-scope"
+      label="Builds"
+      options={SCOPES}
+      value={scope}
+      onChange={(next) => {
+        setScope(next);
+        sessionStorage.setItem(SCOPE_KEY, next);
+      }}
+    />
+  );
+
+  if (isError || stats === null) {
+    return (
+      <div className={cssJoin(classNames)}>
+        {scopeSwitch}
+        <p className="build-stats-message">
+          {isError
+            ? "Could not load the character statistics, try again later."
+            : "No top 1% statistics for this leaderboard yet, they are updated once a day."}
+        </p>
+      </div>
+    );
+  }
+
+  if (!stats) {
+    return (
+      <div className={cssJoin([...classNames, "is-loading"])} aria-busy>
+        {scopeSwitch}
+        <div className="build-stats-spinner">
+          <Spinner />
+        </div>
+      </div>
+    );
+  }
+
+  // the sub-category does apply to the top builds
+  const isTableFiltered = filters.some(([, field]) => field !== "variant");
+  const note = isTop
+    ? isTableFiltered && "the table filters don't apply here"
+    : supported.length < filters.length &&
+      "only the constellation, weapon and 4-piece set filters apply here";
+
+  const toRows = (rows: typeof stats.weapons, isArtifact: boolean): StatsRow[] =>
+    rows.slice(0, MAX_ROWS).map(({ key, name, icon, share, builds, topCombination }) => {
+      const label = name ? translate(name) : "2-pc + 2-pc";
+      return {
+        key,
+        title: topCombination
+          ? `Most used: ${topCombination.sets.map((set) => translate(set.name)).join(" + ")} (${formatBuilds(topCombination.builds)})`
+          : label,
+        label: (
+          <>
+            {icon ? (
+              <AssetFallback className="table-icon" src={icon} alt="" isArtifact={isArtifact} />
+            ) : (
+              <span className="table-icon build-stats-set-pair">
+                {topCombination?.sets.map((set) => (
+                  <AssetFallback key={set.key} src={set.icon || undefined} alt="" isArtifact />
+                ))}
+              </span>
+            )}
+            <span>{label}</span>
+          </>
+        ),
+        share,
+        builds,
+      };
+    });
+
+  const toMainStatRows = (rows: StatShare[]): StatsRow[] =>
+    rows.map(({ key, share, builds }) => ({
+      key,
+      title: translate(key),
+      label: (
+        <>
+          <StatIcon name={key} />
+          <span>{translate(key)}</span>
+        </>
+      ),
+      share,
+      builds,
+    }));
+
+  const { sands, goblet, circlet } = stats.mainStats;
+
+  return (
+    <div className={cssJoin(classNames)}>
+      {scopeSwitch}
+      <header>
+        <AssetFallback src={stats.icon} alt="" />
+        <div>
+          <h3>{translate(stats.name)}</h3>
+          {formatBuilds(stats.builds)}
+          {stats.avgConstellation !== null && ` · average constellation ${stats.avgConstellation}`}
+          {note && <span className="build-stats-note"> · {note}</span>}
+        </div>
+      </header>
+      <div className="build-stats-lists">
+        <StatsList
+          title="Constellations"
+          rows={CONSTELLATIONS.map((constellation) => {
+            const row = stats.constellations.find((c) => c.constellation === constellation);
+            return {
+              key: constellation,
+              label: `C${constellation}`,
+              share: row?.share ?? 0,
+              builds: row?.builds ?? 0,
+            };
+          })}
+        />
+        <StatsList title="Weapons" rows={toRows(stats.weapons, false)} />
+        <StatsList title="Artifact sets" rows={toRows(stats.artifactSets, true)} />
+        <StatsList className="build-stats-main" title="Sands" rows={toMainStatRows(sands)} />
+        <StatsList className="build-stats-main" title="Goblet" rows={toMainStatRows(goblet)} />
+        <StatsList className="build-stats-main" title="Circlet" rows={toMainStatRows(circlet)} />
+      </div>
+      <button
+        type="button"
+        className="build-stats-toggle"
+        aria-expanded={isExpanded}
+        onClick={() => setIsExpanded((prev) => !prev)}
+      >
+        {isExpanded ? "Hide" : "Show"} weapons and artifacts
+        <FontAwesomeIcon
+          className={cssJoin(["chevron-down-icon", isExpanded ? "rotate-180deg" : ""])}
+          icon={faChevronDown}
+          size="1x"
+        />
+      </button>
+    </div>
+  );
+};
