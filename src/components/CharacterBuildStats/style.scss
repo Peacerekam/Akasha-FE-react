@@ -205,14 +205,23 @@ $row-height: 32px;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    // same width whatever the names are, so the bars line up
-    &:has(.table-icon, .stat-icon) {
-      width: 62%;
-    }
+  }
+  // same width whatever the names are, so the bars line up. The constellations already do
+  section:not(:first-child) .build-stats-label {
+    width: 62%;
   }
 
   .table-icon {
     flex-shrink: 0;
+  }
+
+  .build-stats-locked {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    opacity: 0.6;
+    font-weight: 600;
   }
 
   // two artifact set icons in the space of one

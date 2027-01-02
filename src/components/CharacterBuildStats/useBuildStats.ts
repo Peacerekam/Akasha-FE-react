@@ -24,6 +24,7 @@ export type BuildStats = {
   element: string; // "None" for the Traveler, whose builds have different ones
   icon: string;
   namecard?: string | null; // file name, null for the Traveler
+  constellationIcons?: string[] | null; // C1 to C6, null for the Traveler
   builds: number;
   avgConstellation: number | null;
   constellations: { constellation: number; builds: number; share: number }[];

@@ -8,6 +8,7 @@ import {
 } from "../../utils/helpers";
 import React, { useContext, useEffect, useState } from "react";
 import { StatShare, useBuildStats } from "./useBuildStats";
+import { faChevronDown, faCircle, faLock } from "@fortawesome/free-solid-svg-icons";
 
 import { AssetFallback } from "../AssetFallback";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -15,7 +16,6 @@ import { SegmentedSwitch } from "../SegmentedSwitch";
 import { Spinner } from "../Spinner";
 import { StatIcon } from "../StatIcon";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
-import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 
 const CONSTELLATIONS = [0, 1, 2, 3, 4, 5, 6];
 const MAX_ROWS = CONSTELLATIONS.length; // every list is as long as the constellations
@@ -247,7 +247,26 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
             const row = stats.constellations.find((c) => c.constellation === constellation);
             return {
               key: constellation,
-              label: `C${constellation}`,
+              label: (
+                <>
+                  {stats.constellationIcons &&
+                    (constellation > 0 ? (
+                      <AssetFallback
+                        className="table-icon"
+                        src={stats.constellationIcons[constellation - 1]}
+                        alt=""
+                      />
+                    ) : (
+                      // C0 has no image, the cards have this one on locked constellations
+                      <span className="table-icon build-stats-locked">
+                        {/* <FontAwesomeIcon icon={faCircle} /> */}
+                        {/* ••• */}
+                        ×
+                      </span>
+                    ))}
+                  <span>{`C${constellation}`}</span>
+                </>
+              ),
               tooltip:
                 constellation > 0 && stats.element !== "None"
                   ? toTooltip("constellation", stats.characterId, {
