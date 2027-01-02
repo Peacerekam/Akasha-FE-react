@@ -22,6 +22,7 @@ import React, { useContext, useMemo } from "react";
 import DomainBackground from "../../assets/images/Grand_Narukami_Shrine_Concept_Art.webp";
 import { TableColumn } from "../../types/TableColumn";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
+import { formatCount } from "../StygianClearsPage/distribution";
 import { useNavigate } from "react-router-dom";
 
 // import DomainBackground from "../../assets/images/Depths_of_Mt._Yougou_Concept_Art.webp";
@@ -210,10 +211,10 @@ export const CategorySelectionPage: React.FC = () => {
         sortField: "count",
         cell: (row) => {
           // const element = row?.element || "";
-          const count = row?.count || "";
+          const count = formatCount(row?.count || "");
 
           return (
-            <div className="table-icon-text-pair">
+            <div className="table-icon-text-pair ml-auto">
               {/* <StatIcon name={`${element} DMG Bonus`} /> */}
               <div>{count || "-"}</div>
             </div>
@@ -359,10 +360,10 @@ export const CategorySelectionPage: React.FC = () => {
         sortField: "count",
         cell: (row) => {
           // const element = row?.element || "";
-          const count = row?.count || "";
+          const count = formatCount(row?.count || "");
 
           return (
-            <div className="table-icon-text-pair">
+            <div className="table-icon-text-pair ml-auto">
               {/* <StatIcon name={`${element} DMG Bonus`} /> */}
               <div>{count || "-"}</div>
             </div>

@@ -1,9 +1,8 @@
 import { BarElement, Chart as ChartJS, LinearScale, Tooltip } from "chart.js";
+import { MARKS_HEIGHT, TimesMark, getMarksPlugin } from "./timesMarks";
+import React, { useState } from "react";
 
 import { Bar } from "react-chartjs-2";
-import React, { useState } from "react";
-import { MARKS_HEIGHT, TimesMark, getMarksPlugin } from "./timesMarks";
-import { cssJoin } from "../../utils/helpers";
 
 ChartJS.register(LinearScale, BarElement, Tooltip);
 
@@ -34,7 +33,7 @@ export const TimesChart = React.memo<TimesChartProps>(({ bins, marks, label }) =
   const [plugins] = useState(() => [getMarksPlugin()]);
   const animation = matchMedia("(prefers-reduced-motion: reduce)").matches ? false : TRANSITION;
   return (
-    <div className={cssJoin(["sc-chart", marks.length ? "with-marks" : ""])}>
+    <div className="sc-chart">
       <Bar
         plugins={plugins}
         aria-label={label}
@@ -61,8 +60,6 @@ export const TimesChart = React.memo<TimesChartProps>(({ bins, marks, label }) =
           animations: { base: { duration: 0 } }, // the bars stay on the axis when it moves
           transitions: {
             active: { animation: { duration: 0 } },
-            // the first marks make the chart higher, that would end the running transition
-            resize: { animation: animation || { duration: 0 } },
           },
           interaction: { mode: "nearest", axis: "x", intersect: false },
           scales: {

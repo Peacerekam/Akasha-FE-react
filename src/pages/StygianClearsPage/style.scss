@@ -951,8 +951,8 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
       position: sticky;
       top: 0;
       z-index: 2;
-      padding: 0;
-      text-align: center;
+      // padding: 6px 4px;
+      text-align: center;  
 
       button {
         width: 100%;
@@ -1003,6 +1003,7 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
         left: 0;
         z-index: 3;
         text-align: left;
+        text-align: center;
 
         button {
           padding: 6px 10px;
@@ -1221,13 +1222,9 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     }
 
     .sc-chart {
-      height: 230px;
+      // the same with and without the user's times, the page would move between difficulties
+      height: 254px;
       max-height: 255px; // also where it fills a block (Stygian leaderboards)
-
-      // room for the labels of the user's times, always one row
-      &.with-marks {
-        height: 254px;
-      }
     }
   }
 
@@ -1270,7 +1267,8 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-left: auto;
+    // margin-left: auto;
+    width: 100%;
 
     &:empty {
       display: none;
@@ -1327,6 +1325,12 @@ $sc-control-height: 32px; // same as the filters bar and rows of the other table
     }
   }
 
+  .sc-cycles-table {
+    thead th {
+      padding: 6px 4px;
+    }
+  }
+  
   .sc-cycles-table td.filled {
     position: relative;
     cursor: pointer;

@@ -431,6 +431,10 @@ $characterStats:
     text-overflow: ellipsis;
     overflow: hidden;
   }
+
+  &.ml-auto {
+    margin-left: auto;
+  }
 }
 
 .row-link-element {

@@ -10,6 +10,7 @@ import {
 } from "./distribution";
 import React, { Suspense, lazy, useEffect, useMemo, useRef } from "react";
 import { clickOnEnterOrSpace, moveBetweenCells } from "../../utils/keyboard";
+import { setProfileMarkers, useMarkedClears, useProfileMarkers } from "./useProfileMarkers";
 
 import { DIFFICULTY_NAMES } from "../StygianHistoryPage/stygianHistoryUtils";
 import { DifficultyBadge } from "../StygianHistoryPage/StygianHistoryParts";
@@ -19,7 +20,6 @@ import { Link } from "react-router-dom";
 import { RateBar } from "./StatsParts";
 import { cssJoin } from "../../utils/helpers";
 import { formatRate } from "./statsFilters";
-import { setProfileMarkers, useMarkedClears, useProfileMarkers } from "./useProfileMarkers";
 import { useStygianTranslate } from "../StygianHistoryPage/useStygianTranslate";
 
 const TimesChart = lazy(() => import("./TimesChart").then((m) => ({ default: m.TimesChart })));
