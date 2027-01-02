@@ -407,6 +407,7 @@ export const iconUrlToNamecardUrl = (url: string, ext = "png") => {
 
   return url
     .replace("UI_AvatarIcon", "UI_NameCardPic")
+    .replace("Momoka", "Kirara") // her icon has a different name than her namecard
     .replace(`.${ext}`, `${iDontFuckingEven}_P.${ext}`);
 };
 

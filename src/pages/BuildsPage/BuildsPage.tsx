@@ -26,7 +26,7 @@ import {
   timeAgo,
 } from "../../utils/helpers";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import React, { useContext, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import DomainBackground from "../../assets/images/Concept_Art_Liyue_Harbor.webp";
 import { HoverElementContext } from "../../context/HoverElement/HoverElementContext";
@@ -71,6 +71,21 @@ export const BuildsPage: React.FC = () => {
   const navigationType = useNavigationType();
   const filter = new URLSearchParams(search).get("filter") || "";
   const characters = getFilteredCharacters(filter);
+
+  // by character, null: has none
+  const [namecards, setNamecards] = useState<Record<string, string | null>>({});
+  const handleNamecard = useCallback(
+    (character: string, namecard: string | null) =>
+      // keeps a known one when the statistics fail to load with another filter
+      setNamecards((prev) => ({ ...prev, [character]: namecard ?? prev[character] ?? null })),
+    [],
+  );
+
+  // the first character's namecard, undefined until it's known
+  const namecard = characters.length > 0 ? namecards[characters[0]] : null;
+  const backgroundImage = namecard
+    ? `${axios.defaults.baseURL}/public/genshin_namecards/1280/${namecard}.jpg`
+    : DomainBackground;
 
   // Opened without any filters: starts with the newest character. Removing the filters replaces
   // the URL (in CustomTable), so that still shows every character.
@@ -360,10 +375,19 @@ export const BuildsPage: React.FC = () => {
       {hoverElement}
       <div className="content-block w-100" id="content-container">
         {/* <NotificationBar /> */}
-        <StylizedContentBlock overrideImage={DomainBackground} />
+        <StylizedContentBlock
+          key={backgroundImage} // fades in again when it changes
+          revealCondition={namecard !== undefined}
+          overrideImage={backgroundImage}
+        />
         {characters.length > 0 ? (
           characters.map((name) => (
-            <CharacterBuildStats key={name} character={name} filter={filter} />
+            <CharacterBuildStats
+              key={name}
+              character={name}
+              filter={filter}
+              onNamecard={handleNamecard}
+            />
           ))
         ) : (
           <div className="flex-special-container">

@@ -1,6 +1,6 @@
 import "./style.scss";
 
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 
 import { AssetFallback } from "../AssetFallback";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -77,6 +77,8 @@ type CharacterBuildStatsProps = {
   filter?: string; // of CustomTable: "[name]Arlecchino[constellation]6"
   // adds a switch to the top 1% of this leaderboard
   leaderboard?: { calculationId: string; variant?: string };
+  // called once the statistics have loaded, null: no namecard or they failed to load
+  onNamecard?: (character: string, namecard: string | null) => void;
 };
 
 // Constellations, weapons, artifact sets and main stats of a character's builds
@@ -84,6 +86,7 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
   character,
   filter = "",
   leaderboard,
+  onNamecard,
 }) => {
   const filters = Array.from(filter.matchAll(/\[([^\]]+)\]([^[]+)/g)).filter(
     ([, field]) => !IGNORED_FILTERS.includes(field),
@@ -112,6 +115,10 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
         ? { filter: supportedFilter }
         : ({} as Record<string, string>),
   );
+
+  useEffect(() => {
+    if (stats !== undefined || isError) onNamecard?.(character, stats?.namecard ?? null);
+  }, [stats, isError, character, onNamecard]);
 
   const classNames = ["character-build-stats block-highlight", isExpanded ? "is-expanded" : ""];
 
