@@ -193,6 +193,11 @@ $row-height: 32px;
     gap: 8px;
     min-width: 20px;
 
+    &.is-filtered {
+      color: orange;
+      font-weight: 600;
+    }
+
     // next to an icon
     > span:last-child {
       overflow: hidden;

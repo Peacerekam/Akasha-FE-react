@@ -29,6 +29,7 @@ type StatsRow = {
   title?: string;
   share: number;
   builds: number;
+  isFiltered?: boolean; // the table is filtered by it
 };
 
 type StatsListProps = { title: string; rows: StatsRow[]; className?: string };
@@ -37,9 +38,12 @@ const StatsList: React.FC<StatsListProps> = ({ title, rows, className }) => (
   <section className={className}>
     <h4>{title}</h4>
     <ul>
-      {rows.map(({ key, label, title, share, builds }) => (
+      {rows.map(({ key, label, title, share, builds, isFiltered }) => (
         <li key={key}>
-          <span className="build-stats-label" title={title}>
+          <span
+            className={cssJoin(["build-stats-label", isFiltered ? "is-filtered" : ""])}
+            title={title}
+          >
             {label}
           </span>
           <span className="build-stats-bar" title={formatBuilds(builds)}>
@@ -79,6 +83,8 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
   );
   const supported = filters.filter(([, field]) => SUPPORTED_FILTERS.includes(field));
   const supportedFilter = supported.map(([text]) => text).join("");
+  const isFilteredBy = (field: string, value: string) =>
+    supported.some(([, f, v]) => f === field && v === value);
 
   const [scope, setScope] = useState<BuildsScope>(() =>
     sessionStorage.getItem(SCOPE_KEY) === "top1" ? "top1" : "all",
@@ -169,6 +175,7 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
         ),
         share,
         builds,
+        isFiltered: isFilteredBy(isArtifact ? "artifactSets_4" : "weapon.name", key),
       };
     });
 
@@ -210,6 +217,7 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
               label: `C${constellation}`,
               share: row?.share ?? 0,
               builds: row?.builds ?? 0,
+              isFiltered: isFilteredBy("constellation", `${constellation}`),
             };
           })}
         />
