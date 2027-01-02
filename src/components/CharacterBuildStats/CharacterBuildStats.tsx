@@ -1,6 +1,13 @@
 import "./style.scss";
 
+import {
+  FETCH_BUILD_STATS_URL,
+  FETCH_TOP_BUILD_STATS_URL,
+  artifactIdFromIcon,
+  cssJoin,
+} from "../../utils/helpers";
 import React, { useContext, useEffect, useState } from "react";
+import { StatShare, useBuildStats } from "./useBuildStats";
 
 import { AssetFallback } from "../AssetFallback";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -8,14 +15,7 @@ import { SegmentedSwitch } from "../SegmentedSwitch";
 import { Spinner } from "../Spinner";
 import { StatIcon } from "../StatIcon";
 import { TranslationContext } from "../../context/TranslationProvider/TranslationProviderContext";
-import {
-  FETCH_BUILD_STATS_URL,
-  FETCH_TOP_BUILD_STATS_URL,
-  artifactIdFromIcon,
-  cssJoin,
-} from "../../utils/helpers";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import { StatShare, useBuildStats } from "./useBuildStats";
 
 const CONSTELLATIONS = [0, 1, 2, 3, 4, 5, 6];
 const MAX_ROWS = CONSTELLATIONS.length; // every list is as long as the constellations
@@ -95,7 +95,7 @@ export const CharacterBuildStats: React.FC<CharacterBuildStatsProps> = ({
   const supportedFilter = supported.map(([text]) => text).join("");
 
   const [scope, setScope] = useState<BuildsScope>(() =>
-    sessionStorage.getItem(SCOPE_KEY) === "top1" ? "top1" : "all",
+    sessionStorage.getItem(SCOPE_KEY) === "all" ? "all" : "top1",
   );
   const isTop = !!leaderboard && scope === "top1";
   // the filters don't apply to the top builds
