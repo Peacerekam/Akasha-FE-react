@@ -1975,6 +1975,18 @@ $sh-bright: #5f97a5;
     width: fit-content;
   }
 
+  // the spinner of a loading build, first alone and then inside the card's frame:
+  // in the middle of the modal, or of its section when there are two
+  .modal-content:has(> .lds-ellipsis),
+  .modal-content:has(> .sh-saved-build > .custom-table > .expanded-row > .lds-ellipsis) {
+    display: grid;
+    place-content: center;
+  }
+  .sh-build > .lds-ellipsis,
+  .sh-build > .sh-saved-build:has(> .custom-table > .expanded-row > .lds-ellipsis) {
+    justify-self: center;
+  }
+
   .buttons-row button {
     overflow: initial;
   }
